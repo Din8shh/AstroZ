@@ -37,6 +37,7 @@
 
 /* Person chips: a row that scrolls sideways when the family is large. */
 .people {
+  position: relative; /* paint over the header's wave, which it tucks 2 px under */
   display: flex;
   gap: 8px;
   margin-top: -2px;
