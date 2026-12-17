@@ -80,7 +80,9 @@ export function TodayScreen() {
     () => (p ? periods.map((x, i) => ({ key: i, start: toMinutes(x.start, p.date), end: toMinutes(x.end, p.date), status: x.status })) : []),
     [p, periods],
   );
-  const verdict = statusAt(tNow, arcs);
+  // The period last tapped in the timeline names the pill when it overlaps another of the same kind.
+  const [prefer, setPrefer] = useState<number | null>(null);
+  const verdict = statusAt(tNow, arcs, prefer);
   const verdictKind: WheelVerdict = verdict.kind;
   const verdictKey = verdict.kind === 'clear' ? 'clear' : `${verdict.kind}-${verdict.period.key}`;
   const statusName = verdict.kind === 'clear' ? t('today.wheel.clear') : name(periods[verdict.period.key]!.name);
@@ -161,6 +163,7 @@ export function TodayScreen() {
 
   const rows = p && sun ? timelineRows(p, periods, sun, t, name) : [];
   const pick = (r: TimelineRow) => {
+    setPrefer(r.id.startsWith('p') ? Number(r.id.slice(1)) : null);
     clock.glideTo(r.start + 1, 700);
     window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
   };
@@ -263,7 +266,7 @@ export function TodayScreen() {
             <section className={s.day} aria-labelledby="day-h">
               <h2 className={s.h2} id="day-h">{t('today.throughDay')}</h2>
               <p className={s.sub}>{t('today.throughDaySub')}</p>
-              <DayTimeline rows={rows} t={tNow} currentId={verdict.kind === 'clear' ? null : `p${verdict.period.key}`} nowTag={t('ribbon.now')} onPick={pick} />
+              <DayTimeline rows={rows} t={tNow} nowTag={t('ribbon.now')} onPick={pick} />
               <WhyLink label={t('mhd.whyTimes')} onClick={() => setWhy('times')} />
             </section>
           </>

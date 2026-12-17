@@ -97,10 +97,34 @@ test.describe('Today: day wheel', () => {
   });
 
   test('timeline: current row marked, tapping Gulika jumps the wheel to 09:26', async ({ page }) => {
+    // Wait for the 2 s intro: while the wheel sweeps from sunrise, overlapping periods can both be current.
+    await expect(page.getByTestId('day-wheel-clock')).toHaveText('13:50');
     await expect(page.locator('[data-testid="timeline-row"][data-current="true"]')).toContainText('Rahu kalam');
     await page.locator('[data-testid="timeline-row"]').filter({ hasText: 'Gulika' }).click();
     await expect(page.getByTestId('day-wheel-clock')).toHaveText('09:26');
     await expect(page.getByTestId('day-wheel-status')).toHaveText('Gulika kalam');
+  });
+
+  test('timeline: every row containing t is tagged; the tapped period names the pill', async ({ page }) => {
+    await expect(page.getByTestId('day-wheel-clock')).toHaveText('13:50');
+    // Durmuhurtham (10:21) runs inside Gulika kalam (09:25 – 10:48): both rows are current, the pill names the tap.
+    await page.locator('[data-testid="timeline-row"]').filter({ hasText: 'Durmuhurtham' }).first().click();
+    await expect(page.getByTestId('day-wheel-status')).toHaveText('Durmuhurtham');
+    const current = page.locator('[data-testid="timeline-row"][data-current="true"]');
+    await expect(current).toHaveCount(2);
+    await expect(current.filter({ hasText: 'Gulika' })).toHaveCount(1);
+    await expect(current.filter({ hasText: 'Durmuhurtham' })).toHaveCount(1);
+  });
+
+  test('dark theme: text on a day sky stays dark ink', async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await page.reload();
+    await expect(page.getByTestId('day-wheel-clock')).toHaveText('13:50', { timeout: 15_000 });
+    await expect(page.getByTestId('sky')).toHaveAttribute('data-tone', 'light');
+    for (const id of ['day-wheel-clock', 'day-wheel-label', 'day-wheel-sub']) await expect(page.getByTestId(id)).toHaveCSS('color', 'rgb(43, 29, 20)');
+    await page.mouse.wheel(0, 600);
+    await expect(page.getByTestId('mini-header')).toBeVisible();
+    await expect(page.getByTestId('mini-header')).toHaveCSS('color', 'rgb(43, 29, 20)');
   });
 
   test('night: at 02:00 the sky is dark and Varjyam shows', async ({ page }) => {

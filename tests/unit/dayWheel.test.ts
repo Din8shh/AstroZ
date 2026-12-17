@@ -101,6 +101,13 @@ describe('status at t (avoid beats good beats clear)', () => {
     expect(statusAt(1000, P)).toMatchObject({ kind: 'clear', next: { key: 'varjyam' }, nextIn: 522 });
     expect(statusAt(1700, P)).toEqual({ kind: 'clear', next: null, nextIn: null });
   });
+  it('a tapped period names the verdict where it overlaps another of the same kind', () => {
+    expect(statusAt(622, P)).toMatchObject({ kind: 'avoid', period: { key: 'gulika' } });
+    expect(statusAt(622, P, 'durmuhurtham')).toMatchObject({ kind: 'avoid', period: { key: 'durmuhurtham' }, endsIn: 43 });
+    // A preference never makes a good period beat an avoid one, and is ignored where it does not run.
+    expect(statusAt(450, P, 'amrita')).toMatchObject({ kind: 'avoid', period: { key: 'yamagandam' } });
+    expect(statusAt(830, P, 'gulika')).toMatchObject({ kind: 'avoid', period: { key: 'rahu' } });
+  });
   it('02:00 the next morning is Varjyam', () => {
     expect(statusAt(1560, P)).toMatchObject({ kind: 'avoid', period: { key: 'varjyam' } });
   });

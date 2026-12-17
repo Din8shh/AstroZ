@@ -1,6 +1,6 @@
 // Design 2.0 "Through the day" (design/handoff-2/Main.dc.html): sunrise, every period in start order, sunset,
-// the night periods and the next sunrise, on one rail. Rows before t are dimmed; the row that sets the verdict
-// at t is tinted and tagged Now. Tapping a row moves the wheel there. This is the text-first, accessible version of the wheel.
+// the night periods and the next sunrise, on one rail. Rows before t are dimmed; every row that contains t is
+// tinted and tagged Now (the board's isNow), while the wheel's pill keeps the avoid-beats-good verdict. Tapping a row moves the wheel there. This is the text-first, accessible version of the wheel.
 import { hm } from '../dayWheel';
 import s from './DayTimeline.module.css';
 
@@ -21,17 +21,16 @@ export type TimelineRow = {
 type Props = {
   rows: TimelineRow[];
   t: number;
-  /** The row that sets the wheel's verdict at t (avoid beats good where periods overlap): one Now row at most. */
-  currentId: string | null;
   nowTag: string;
   onPick: (row: TimelineRow) => void;
 };
 
-export function DayTimeline({ rows, t, currentId, nowTag, onPick }: Props) {
+export function DayTimeline({ rows, t, nowTag, onPick }: Props) {
   return (
     <ol className={s.list}>
       {rows.map((r) => {
-        const on = r.id === currentId;
+        const tm = Math.floor(t);
+        const on = tm >= r.start && tm < r.end;
         const past = !on && (r.mark ? r.start : r.end) <= t;
         const kind = r.mark ? 'mark' : r.status;
         return (

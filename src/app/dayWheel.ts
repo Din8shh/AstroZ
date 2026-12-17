@@ -82,11 +82,16 @@ const contains = (p: WheelPeriod<unknown>, t: number) => t >= p.start && t < p.e
  * The verdict at minute t. Avoid beats good, good beats clear. For avoid and good: whole minutes until it
  * ends. For clear: the next period to start (either kind) and whole minutes until it does, or none.
  */
-export function statusAt<K>(t: number, periods: readonly WheelPeriod<K>[]): WheelStatus<K> {
+export function statusAt<K>(t: number, periods: readonly WheelPeriod<K>[], prefer?: K | null): WheelStatus<K> {
   const tm = Math.floor(t);
-  const avoid = periods.find((p) => p.status === 'avoid' && contains(p, tm));
+  // Among overlapping periods of the winning kind, the one the person tapped (prefer) names the verdict.
+  const pickOf = (status: 'good' | 'avoid') => {
+    const all = periods.filter((p) => p.status === status && contains(p, tm));
+    return all.find((p) => prefer !== undefined && prefer !== null && p.key === prefer) ?? all[0];
+  };
+  const avoid = pickOf('avoid');
   if (avoid) return { kind: 'avoid', period: avoid, endsIn: avoid.end - tm };
-  const good = periods.find((p) => p.status === 'good' && contains(p, tm));
+  const good = pickOf('good');
   if (good) return { kind: 'good', period: good, endsIn: good.end - tm };
   const next = periods.filter((p) => p.start > tm).sort((a, b) => a.start - b.start)[0] ?? null;
   return { kind: 'clear', next, nextIn: next ? next.start - tm : null };

@@ -5,10 +5,11 @@
 .top {
   position: relative;
   z-index: 1;
-  --fg: var(--az-ink);
+  /* Theme-independent: the sky follows the clock, so a dark theme on a day sky still needs dark ink. */
+  --fg: var(--az-sky-ink);
   --az-chip-bg: rgba(255, 255, 255, 0.55);
   --az-chip-line: rgba(184, 134, 11, 0.25);
-  --az-on-chip: var(--az-ink);
+  --az-on-chip: var(--az-sky-ink);
   color: var(--fg);
   transition: color 400ms ease;
 }
@@ -19,7 +20,7 @@
   --az-on-chip: var(--az-starlight);
 }
 
-.chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 14px 16px 0; animation: global(az2-blur-in) 550ms var(--az-ease-out) 200ms backwards; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 2px 16px 0; animation: global(az2-blur-in) 550ms var(--az-ease-out) 200ms backwards; }
 /* 32 px chips as on the board; the ::after extends the tap area to 44 px. */
 .chip {
   position: relative;
@@ -44,7 +45,7 @@
 .wheelSpace { display: grid; place-items: center; width: 340px; height: 340px; margin: 26px auto 0; }
 .status { margin: 0; font-size: calc(15px * var(--az-scale)); }
 
-.hintRow { display: flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 16px; color: var(--az-ink); }
+.hintRow { display: flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 16px; color: var(--az-sky-ink); }
 .hintRow[data-tone='dark'] { color: var(--az-starlight); }
 .hint { display: inline-flex; align-items: center; gap: 8px; padding: 0 8px; font-size: calc(13px * var(--az-scale)); line-height: 1.4; text-align: center; opacity: 0.85; animation: global(az2-fade) 800ms ease-out 1.8s backwards; }
 .hand { flex: none; animation: global(az2-float) 4s ease-in-out infinite; }

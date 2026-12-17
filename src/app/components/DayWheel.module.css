@@ -1,7 +1,7 @@
 /* Design 2.0 day wheel (design/handoff-2/Main.dc.html). Colours switch with the sky's tone (data-tone):
    ink and day colours on a light sky, starlight and night colours on a dark one. */
 .wheel {
-  --fg: var(--az-ink);
+  --fg: var(--az-sky-ink);
   --fg-soft: rgba(43, 29, 20, 0.62);
   --fg-faint: rgba(43, 29, 20, 0.28);
   --good: var(--az-good-day);
@@ -106,7 +106,7 @@
 .avoid.pill .dot { background: #ffd3d6; }
 .good.pill { background: var(--az-good-day); color: #fff; }
 .good.pill .dot { background: #b9f6c1; }
-.clear.pill { background: rgba(43, 29, 20, 0.08); color: var(--fg, var(--az-ink)); }
+.clear.pill { background: rgba(43, 29, 20, 0.08); color: var(--fg, var(--az-sky-ink)); }
 .clear.pill .dot { background: #b8860b; }
 [data-tone='dark'] .clear.pill, [data-tone='dark'].clear.pill { background: rgba(255, 255, 255, 0.14); color: var(--az-starlight); }
 [data-tone='dark'] .clear.pill .dot, [data-tone='dark'].clear.pill .dot { background: var(--az-sun); }
