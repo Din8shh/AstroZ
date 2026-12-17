@@ -5,7 +5,7 @@
 .hero {
   position: relative;
   min-height: 600px;
-  padding-bottom: 40px;
+  padding-bottom: 23px; /* the sheet then starts at 578, as on the board (600 − 22) */
   overflow-x: clip;
   background: radial-gradient(90% 55% at 50% 52%, #3a2a7a 0%, #1a1447 55%, var(--az-night-1) 100%);
   color: var(--az-starlight);

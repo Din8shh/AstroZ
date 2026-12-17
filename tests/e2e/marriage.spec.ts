@@ -63,6 +63,12 @@ test('lotus: petals and rows share one selection; Enter on a focused petal selec
   await expect(yoni).toHaveAttribute('aria-pressed', 'true');
   await expect(gana).not.toHaveAttribute('data-selected', 'true');
   await expect(page.getByTestId('match-detail')).toContainText('Yoni');
+  // Board layout: the 600 px night hero, with the paper sheet rising 22 px over it.
+  await page.evaluate(() => window.scrollTo(0, 0));
+  expect(Math.round((await page.locator('#main').boundingBox())!.y)).toBe(578);
+  // The hero is always night, so the centre disc stays cream with dark ink in the dark theme too.
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await expect(page.getByTestId('guna-score')).toHaveCSS('color', 'rgb(43, 29, 20)');
 });
 
 test('Why sheet opens for a koota and closes with Escape', async ({ page }) => {

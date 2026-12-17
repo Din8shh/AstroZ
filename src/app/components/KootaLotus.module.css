@@ -20,7 +20,7 @@
 .petal:focus-visible .outline { stroke: var(--az-sun); stroke-width: 3; stroke-dasharray: none; }
 .vein { fill: none; stroke: rgba(255, 246, 230, 0.35); stroke-width: 1; }
 
-.disc { fill: var(--az-bg); transform-box: fill-box; transform-origin: center; animation: global(az2-pop) 600ms var(--az-ease-spring) 200ms backwards; }
+.disc { fill: #fff8ee; /* the night hero does not follow the theme: always the board's cream disc */ transform-box: fill-box; transform-origin: center; animation: global(az2-pop) 600ms var(--az-ease-spring) 200ms backwards; }
 .ring { fill: none; stroke: var(--az-sun); stroke-width: 2; stroke-dasharray: 3 4; }
 .spark { fill: var(--az-lotus-tip); opacity: 0; animation: global(az2-burst) 1s var(--az-ease-out) 2.3s both; }
 .sparkGold { fill: #FFE7A3; }
@@ -51,7 +51,7 @@
   align-items: center;
   justify-content: center;
   pointer-events: none;
-  color: var(--az-ink);
+  color: var(--az-sky-ink);
 }
 .score { font-family: var(--az-font-numerals); font-variant-numeric: tabular-nums; font-size: 38px; font-weight: 600; line-height: 1; }
-.of { margin-top: 2px; font-size: 12px; line-height: 1.3; color: var(--az-ink-muted); text-align: center; }
+.of { margin-top: 2px; font-size: 12px; line-height: 1.3; color: #6b5848; text-align: center; }
