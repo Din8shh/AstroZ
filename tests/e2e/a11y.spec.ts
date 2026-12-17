@@ -18,6 +18,21 @@ async function seed(page: Page) {
   await expect(page.getByRole('heading', { name: 'Your chart is ready' })).toBeVisible({ timeout: 15_000 });
 }
 
+/** The language saved by the settings store (idb-keyval's default database). */
+function storedLang(page: Page) {
+  return page.evaluate(() => new Promise<string | undefined>((resolve) => {
+    const open = indexedDB.open('keyval-store');
+    open.onerror = () => resolve(undefined);
+    open.onsuccess = () => {
+      const db = open.result;
+      if (!db.objectStoreNames.contains('keyval')) { db.close(); resolve(undefined); return; }
+      const req = db.transaction('keyval').objectStore('keyval').get('settings');
+      req.onsuccess = () => { db.close(); resolve((req.result as { lang?: string } | undefined)?.lang); };
+      req.onerror = () => { db.close(); resolve(undefined); };
+    };
+  }));
+}
+
 const SCREENS: [string, string][] = [
   ['today', './'], ['wishes', './#/wishes'], ['family', './#/family'], ['settings', './#/more'],
   ['method', './#/more/method'], ['privacy', './#/more/privacy'], ['match', './#/wishes/marriage'],
@@ -36,6 +51,9 @@ for (const scheme of ['light', 'dark'] as const) {
     for (const lang of ['te', 'en'] as const) {
       await page.goto('./#/wishes');
       await page.getByRole('radio', { name: lang === 'te' ? 'తెలుగు' : 'English' }).click();
+      // Settings reach IndexedDB a moment after the tap and the first screen below reloads the page, so wait until
+      // the choice is stored (without this the Telugu pass ran in English: <html lang> reads "te" before settings load).
+      await expect.poll(() => storedLang(page)).toBe(lang);
       for (const [name, url] of SCREENS) {
         await page.goto(url);
         // Today plays a 2 s intro (wheel sweep, sheet and tiles rising); axe reads contrast once it has landed.
@@ -44,6 +62,17 @@ for (const scheme of ['light', 'dark'] as const) {
         for (const v of r.violations.filter((x) => x.impact === 'serious' || x.impact === 'critical')) {
           problems.push(`${scheme} ${lang} ${name}: ${v.id} (${v.impact}) — ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(' | ')}`);
         }
+      }
+      // Muhurtham results (Design 2.0 diya calendar, dark detail card, ranked list).
+      await page.goto('./#/wishes/muhurtham');
+      const change = page.locator('button[aria-controls="mh-form"]');
+      if (await change.isVisible()) await change.click();
+      await page.locator('main').getByRole('button', { name: lang === 'te' ? 'తేదీలు వెతకండి' : 'Find dates' }).click();
+      await expect(page.getByTestId('mh-day').first()).toBeVisible({ timeout: 15_000 });
+      await page.waitForTimeout(1500); // the Best badge pops in at 900 ms
+      const mh = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
+      for (const v of mh.violations.filter((x) => x.impact === 'serious' || x.impact === 'critical')) {
+        problems.push(`${scheme} ${lang} muhurtham results: ${v.id} (${v.impact}) — ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(' | ')}`);
       }
       // Marriage result (Design 2.0 lotus), from a names-only match: the pair is kept in memory, not in the URL.
       await page.goto('./#/wishes/marriage');

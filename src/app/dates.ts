@@ -92,3 +92,14 @@ export function localDateTime(tz: string, now = Date.now()): { date: string; tim
   ) as Record<string, string>;
   return { date: `${p.year}-${p.month}-${p.day}`, time: `${p.hour}:${p.minute}:${p.second}` };
 }
+
+/** "ఫిబ్రవరి 2027" / "February 2027" for a month (YYYY-MM): the calendar's title. */
+export function monthTitle(month: string, lang: Lang): string {
+  const p = parts(`${month}-01`, lang, { month: 'long', year: 'numeric' });
+  return `${p.month} ${p.year}`;
+}
+
+/** Short weekday names from Sunday: "ఆది … శని" / "Sun … Sat" (the calendar's header row). */
+export function weekdaysShort(lang: Lang): string[] {
+  return Array.from({ length: 7 }, (_, i) => parts(`2027-01-${String(3 + i).padStart(2, '0')}`, lang, { weekday: 'short' }).weekday!);
+}

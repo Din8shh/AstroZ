@@ -17,12 +17,12 @@ import { useMuhurtham, type RangePreset, type Search } from '../muhurthamStore';
 import type { Place } from '../places';
 import { hrefFor } from '../router';
 import { useSettings } from '../store/settings';
-import { Card, rangeOf } from './MuhurthamScreen';
+import { rangeOf } from './MuhurthamScreen';
+import { MuhurthamDates, WindowCard } from './MuhurthamDates';
 import { Choices, PeoplePicker, WindowWhy, participantsOf, useCalendarExport, useDefaultPeople, useParticipantProfiles, windowLabel } from './muhurthamShared';
 import s from './Muhurtham.module.css';
 
 const DOORS: Door[] = ['east', 'north', 'west', 'south'];
-const PAGE = 3;
 
 export function NewHouseScreen() {
   const t = useT();
@@ -90,7 +90,6 @@ function HouseResults({ result, door, place, people }: { result: MuhurthamResult
   const names = useNames();
   const exportIcs = useCalendarExport();
   const [why, setWhy] = useState<MuhurthamWindowView | null>(null);
-  const [count, setCount] = useState(PAGE);
   const guide = result.guide;
   const group = guide?.byDoor[door] ?? null;
   const doorLc = t(`door.${door}.lc` as MessageKey);
@@ -116,15 +115,11 @@ function HouseResults({ result, door, place, people }: { result: MuhurthamResult
           <h2 className={s.h2} id="best-h">{t(result.results.length ? 'nh.best' : 'mh.nearest')}</h2>
           <p className={s.sub}>{group ? t('nh.bestSub', { door: doorLc, group: groupName(group) }) : t('nh.bestSubNone', { door: doorLc })}</p>
         </div>
-        <div className={`${s.list} az-stagger`}>
-          {list.slice(0, count).map((w, i) => (
-            <Card key={w.date} w={w} rank={i + 1} event="gruhapravesam" people={people} base="house" onWhy={() => setWhy(w)}
-              action={i === 0 ? <button type="button" className={buttonClass('secondary')} onClick={() => exportIcs(w, 'gruhapravesam', place)}>{t('mh.toCalendar')}</button> : undefined} />
-          ))}
+        <div className={s.bleed}>
+          {result.results.length
+            ? <MuhurthamDates result={result} event="gruhapravesam" people={people} place={place} base="house" />
+            : best ? <WindowCard w={best} event="gruhapravesam" people={people} place={place} base="house" onWhy={() => setWhy(best)} /> : null}
         </div>
-        {list.length > count ? (
-          <button type="button" className={s.more} onClick={() => setCount((c) => c + 5)}><Icon name="chevron-down" size={20} />{t('mh.more', { n: String(Math.min(5, list.length - count)) })}</button>
-        ) : null}
       </section>
 
       {best ? (

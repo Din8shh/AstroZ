@@ -652,5 +652,16 @@
   "match.summary.tap": "Tap any petal to see why.",
   "match.detail.some": "Some points from this koota.",
   "match.detail.full": "Full points from this koota.",
-  "match.detail.none": "No points from this koota."
+  "match.detail.none": "No points from this koota.",
+  "mh.cal.goodDates": "{n} good dates",
+  "mh.cal.goodDate1": "1 good date",
+  "mh.cal.noneThisMonth": "No good dates this month",
+  "mh.cal.best": "Best",
+  "mh.cal.prev": "Previous month",
+  "mh.cal.next": "Next month",
+  "mh.cal.notUsed": "{reason} — not used for {event}",
+  "mh.detail.added": "Added to calendar",
+  "mh.detail.more": "All details",
+  "mh.ranked.title": "Ranked by score",
+  "mh.change": "Change dates, town or people"
 }

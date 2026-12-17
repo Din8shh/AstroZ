@@ -223,7 +223,7 @@ test.describe('People screens', () => {
     });
   });
 
-  test.fixme('Muhurtham: diya calendar, Dhanurmasam hatch, 11 Feb 12:08-12:53, Add to calendar', async ({ page }) => {
+  test('Muhurtham: diya calendar, Dhanurmasam hatch, 11 Feb 12:08-12:53, Add to calendar', async ({ page }) => {
     await page.goto('./#/wishes');
     await page.getByRole('link', { name: /Muhurtham/ }).click();
     await page.getByRole('button', { name: 'Find dates' }).click();

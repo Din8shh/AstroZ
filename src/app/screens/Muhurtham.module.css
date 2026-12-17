@@ -81,3 +81,104 @@
 /* Motion: choice chips squeeze on press and settle in when picked. */
 .choice, .more { transition: transform var(--az-dur-fast) ease, background-color var(--az-dur) ease, border-color var(--az-dur) ease, color var(--az-dur) ease, box-shadow var(--az-dur) ease; -webkit-tap-highlight-color: transparent; }
 .choice:active, .more:active { transform: scale(0.96); }
+
+/* ---- Design 2.0 finder (design/handoff-2/Muhurtham.dc.html) ---- */
+/* Dusk header: always dusk, whatever the theme, with the board's 26 twinkling stars and a paper wave. */
+.dusk {
+  position: relative;
+  min-height: 196px;
+  padding-bottom: 30px;
+  overflow: hidden;
+  background: linear-gradient(180deg, #1b1647 0%, #5b2b6e 62%, #c9577a 100%);
+  color: var(--az-starlight);
+  --az-chip-bg: rgba(255, 255, 255, 0.1);
+  --az-chip-line: rgba(255, 255, 255, 0.16);
+  --az-on-chip: var(--az-starlight);
+  --az-focus: var(--az-sun);
+}
+.duskStars { position: absolute; top: 0; left: 50%; margin-left: -195px; pointer-events: none; }
+.star { fill: #fff3d6; transform-box: fill-box; transform-origin: center; animation: global(az2-twinkle) var(--az-sky-twinkle) ease-in-out infinite; }
+.wave { position: absolute; left: 0; right: 0; bottom: -1px; width: 100%; height: 29px; fill: var(--az-bg); pointer-events: none; } /* the board's wave: y 168 → 196 */
+.duskBar { position: relative; display: flex; align-items: center; justify-content: space-between; height: 60px; padding: 0 12px; }
+.duskBack { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; background: rgba(255, 255, 255, 0.1); color: var(--az-starlight); }
+.duskTitle {
+  position: relative;
+  margin: 0 16px;
+  font-family: var(--az-font-display);
+  font-weight: var(--fw-display);
+  font-size: calc(28px * var(--az-scale));
+  line-height: 1.3;
+  animation: global(az2-blur-in) 550ms var(--az-ease-out) backwards;
+}
+.duskChips {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 6px 16px 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: calc(13px * var(--az-scale));
+  text-align: left;
+  animation: global(az2-blur-in) 550ms var(--az-ease-out) 120ms backwards;
+}
+/* As a button (results on screen) the row is 44 px tall; the chips stay where the board puts them. */
+button.duskChips { min-height: 44px; margin-top: -1px; margin-bottom: -7px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.duskChip { display: inline-flex; align-items: center; gap: 6px; min-height: 30px; padding: 0 10px; border-radius: var(--az-radius-pill); background: rgba(255, 255, 255, 0.12); line-height: 1.3; }
+.duskChip:has(.avatars) { padding-left: 4px; }
+.avatars { display: inline-flex; }
+.av { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; background: #c8102e; color: #fff8ee; font-size: 10.5px; font-weight: 700; line-height: 1; }
+.av[data-i='1'] { background: var(--az-person-2); }
+.av + .av { margin-left: 3px; }
+.duskEdit { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 50%; background: rgba(255, 255, 255, 0.12); }
+
+.sheet { display: flex; flex-direction: column; padding-bottom: 32px; background: var(--az-bg); }
+.inset { margin-left: 16px; margin-right: 16px; }
+.events { display: flex; gap: 8px; margin-top: -2px; padding: 0 16px 2px; overflow-x: auto; scrollbar-width: none; }
+.events::-webkit-scrollbar { display: none; }
+/* Each chip is a 44 px tap target around the board's 36 px pill. */
+.event { flex: none; display: inline-flex; align-items: center; min-height: 44px; padding: 0; border: 0; background: none; font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.event > span {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: var(--az-radius-pill);
+  border: 1px solid var(--az-line);
+  background: var(--az-surface);
+  color: var(--az-ink-muted);
+  font-size: calc(14px * var(--az-scale));
+  font-weight: 600;
+  white-space: nowrap;
+  transition: transform var(--az-dur-fast) ease, background-color var(--az-dur) ease, color var(--az-dur) ease;
+}
+.event:active > span { transform: scale(0.96); }
+.event[aria-checked='true'] > span { background: #2b1d14; border-color: #2b1d14; color: #fff8ee; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) .event[aria-checked='true'] > span { background: var(--az-ink); border-color: var(--az-ink); color: var(--az-bg); } }
+:root[data-theme='dark'] .event[aria-checked='true'] > span { background: var(--az-ink); border-color: var(--az-ink); color: var(--az-bg); }
+.sheet > .form { margin-top: 10px; }
+.sheet > .status { padding: 24px 16px; }
+.sheet > .disclaimer { margin-top: 28px; }
+.sheet > .section { margin-top: 16px; }
+.results { display: flex; flex-direction: column; }
+.nearest { display: flex; flex-direction: column; gap: 4px; }
+.outdent { margin: -14px -16px 0; }
+/* New house: the shared calendar, card and list carry their own 16 px insets, so they bleed out of .main. */
+.bleed { display: flex; flex-direction: column; margin: -10px -16px 0; }
+
+/* Detail: the whole day on the mini wheel, then its periods as a list (replaces the old ribbon). */
+.wheelRow { display: flex; justify-content: center; padding: 4px 0; }
+.dayList { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.dayRow { display: grid; grid-template-columns: 28px 1fr auto; align-items: center; gap: 8px; min-height: 44px; padding: 8px 12px; border-bottom: 1px solid var(--az-line); }
+.dayRow:last-child { border-bottom: 0; }
+.dayRow[data-status='good'] .dayIcon { color: var(--az-leaf-ink); }
+.dayRow[data-status='avoid'] .dayIcon { color: var(--az-avoid-ink); }
+.dayRow[data-mine] { background: var(--az-turmeric-soft); border-radius: var(--az-radius-sm); box-shadow: inset 4px 0 0 var(--az-turmeric); }
+.dayIcon { display: inline-flex; }
+.dayName { font-size: calc(var(--fs-label) * var(--az-scale)); font-weight: 500; }
+.dayRow[data-mine] .dayName { font-weight: 700; }
+.dayTime { font-size: calc(15px * var(--az-scale)); }
