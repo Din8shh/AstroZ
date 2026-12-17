@@ -7,7 +7,7 @@ import { DateResultCard } from '../components/DateResultCard';
 import { DiyaCalendar } from '../components/DiyaCalendar';
 import { RankedDates } from '../components/RankedDates';
 import type { Status } from '../components/StatusChip';
-import { dayMonth, monthTitle, weekdayName } from '../dates';
+import { dayMonth, monthTitle, weekdayDayMonth, weekdayName } from '../dates';
 import { prefersReducedMotion } from '../hooks/useDayTime';
 import { formatDuration, useName, useT, type MessageKey } from '../i18n';
 import { monthOf, monthsIn, windowSpan } from '../muhurthamCalendar';
@@ -19,11 +19,19 @@ import { afterMidnight, useCalendarExport, WindowWhy, windowLabel } from './muhu
 
 type Person = { id: string; name: string };
 
-/** "12:08 – 12:53", with " · before dawn" when the window falls after midnight of its panchangam day. */
-function useWindowWords() {
+/** "before dawn, Fri 15 Jan": a window after midnight is listed under its panchangam day, so it also names the
+ *  calendar date it falls on (the .ics carries that date too). Empty for a window within its own day. */
+export function useBeforeDawn() {
   const t = useT();
   const lang = useSettings((st) => st.lang);
-  return (w: MuhurthamWindowView) => `${windowLabel(w, lang)}${afterMidnight(w) ? ` · ${t('today.part.predawn')}` : ''}`;
+  return (w: MuhurthamWindowView) => (afterMidnight(w) ? t('mh.beforeDawnOn', { date: weekdayDayMonth(w.start.date, lang) }) : '');
+}
+
+/** "12:08 – 12:53", or "02:13 – 06:49 · before dawn, Fri 15 Jan". */
+function useWindowWords() {
+  const lang = useSettings((st) => st.lang);
+  const dawn = useBeforeDawn();
+  return (w: MuhurthamWindowView) => [windowLabel(w, lang), dawn(w)].filter(Boolean).join(' · ');
 }
 
 /** The dark detail card for one window: date, mini wheel, window, score, reasons, Add to calendar, Why. */
@@ -33,6 +41,7 @@ export function WindowCard({ w, event, people, place, base, onWhy }: { w: Muhurt
   const lang = useSettings((st) => st.lang);
   const { lines } = useMhText();
   const exportIcs = useCalendarExport();
+  const dawn = useBeforeDawn();
   const all = lines(w, event, people, 99);
   // The board: the strongest reasons with checks, then any caution with an amber mark.
   const reasons = [...all.filter((l) => l.status === 'good').slice(0, 3), ...all.filter((l) => l.status !== 'good').slice(0, 2)];
@@ -46,7 +55,8 @@ export function WindowCard({ w, event, people, place, base, onWhy }: { w: Muhurt
       sub={`${weekdayName(w.date, lang)} · ${name(pc.paksha.name)} · ${name(pc.tithi.name)} · ${name(pc.nakshatra.name)}`}
       windowLabel={t('mhd.window')}
       time={windowLabel(w, lang)}
-      note={`${formatDuration(t, minutes)}${afterMidnight(w) ? ` · ${t('today.part.predawn')}` : ''}`}
+      note={formatDuration(t, minutes)}
+      dawn={dawn(w)}
       score={w.score}
       status={w.status as Status}
       statusLabel={t(`status.${w.status}` as MessageKey)}

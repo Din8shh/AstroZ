@@ -25,6 +25,12 @@ export function chipDate(date: string, lang: Lang): string {
   return `${p.weekday}, ${p.day} ${p.month}`;
 }
 
+/** "శుక్ర 15 జనవరి" / "Fri 15 Jan": the calendar date of a window that starts after midnight. */
+export function weekdayDayMonth(date: string, lang: Lang): string {
+  const p = parts(date, lang, { weekday: 'short', day: 'numeric', month: lang === 'te' ? 'long' : 'short' });
+  return `${p.weekday} ${p.day} ${p.month}`;
+}
+
 /** "22 నవం" / "22 Nov" — shown after a time that falls on the next civil date. */
 export function shortDate(date: string, lang: Lang): string {
   const p = parts(date, lang, { day: 'numeric', month: 'short' });

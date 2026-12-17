@@ -246,6 +246,15 @@ test.describe('People screens', () => {
     // Dhanurmasam: 1-13 Jan 2027 hatched as a whole-period exclusion.
     while (!(await page.locator('[data-testid="mh-day"][data-date="2027-01-05"]').count())) await page.getByRole('button', { name: 'Previous month' }).click();
     await expect(page.locator('[data-testid="mh-day"][data-date="2027-01-05"]')).toHaveAttribute('data-excluded', 'mh.x.kharmas');
+    // A window after midnight stays on its panchangam day (Thu 14 Jan) but names the date it falls on (Fri 15 Jan),
+    // in the cell's label, the ranked row and the card; the .ics starts on 15 Jan 02:13 IST.
+    const jan14 = page.locator('[data-testid="mh-day"][data-date="2027-01-14"]');
+    await expect(jan14).toHaveAttribute('aria-label', /before dawn, Fri 15 Jan/);
+    await expect(page.locator('[data-testid="mh-ranked-row"][data-date="2027-01-14"]')).toContainText('02:13 – 06:49 · before dawn, Fri 15 Jan');
+    await jan14.click();
+    await expect(page.getByTestId('mh-detail')).toContainText('before dawn, Fri 15 Jan');
+    const [dl2] = await Promise.all([page.waitForEvent('download'), page.getByTestId('add-to-calendar').click()]);
+    expect(await readFile((await dl2.path())!, 'utf8')).toContain('DTSTART:20270114T204300Z');
   });
 });
 

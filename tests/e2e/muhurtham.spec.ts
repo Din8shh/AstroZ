@@ -44,6 +44,14 @@ test('finder: 90-day vivaham search in the worker < 2 s, diya calendar, detail c
   expect(await rows.count()).toBeGreaterThanOrEqual(1);
   const scores = await rows.evaluateAll((els) => els.map((e) => Number(e.getAttribute('data-score'))));
   expect([...scores].sort((a, b) => b - a)).toEqual(scores);
+  // A window after midnight is listed under its panchangam day and names the calendar date it falls on.
+  for (const row of await rows.all()) {
+    const text = await row.innerText();
+    if (!text.includes('before dawn')) continue;
+    const next = new Date(`${await row.getAttribute('data-date')}T00:00:00Z`);
+    next.setUTCDate(next.getUTCDate() + 1);
+    expect(text).toContain(`before dawn, ${next.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }).replace(',', '')}`);
+  }
   const best = (await rows.first().getAttribute('data-date'))!;
   await expect(page.locator(`[data-testid="mh-day"][data-date="${best}"]`)).toHaveAttribute('aria-pressed', 'true');
   const detail = page.getByTestId('mh-detail');
@@ -92,8 +100,10 @@ test('finder: 90-day vivaham search in the worker < 2 s, diya calendar, detail c
   // Back on the finder, the header chips open the form again.
   await page.goBack();
   await expect(page.getByTestId('mh-results')).toBeVisible();
-  await page.getByRole('button', { name: 'Change dates, town or people' }).click();
+  const change = page.getByRole('button', { name: /Sravani, Kiran.*Hyderabad.*Change dates, town or people/ });
+  await change.click();
   await expect(page.getByRole('button', { name: 'Find dates' })).toBeVisible();
+  await expect(page.locator('#mh-form')).toBeFocused();
 });
 
 test('nothing in range: this week has no gruhapravesam → nearest good date', async ({ page }) => {

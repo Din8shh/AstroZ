@@ -4,7 +4,7 @@
 // grid; other days are disabled. Every value comes from engine.findMuhurtham.
 import type { CSSProperties } from 'react';
 import type { EventId, MuhurthamResult } from '../../engine/api';
-import { dayMonth, monthTitle, weekdayName, weekdaysShort } from '../dates';
+import { dayMonth, monthTitle, weekdayDayMonth, weekdayName, weekdaysShort } from '../dates';
 import { useT, type MessageKey } from '../i18n';
 import { calendarCells, diyaOf, legendRules, litCount, type DayCell } from '../muhurthamCalendar';
 import { useMhText } from '../muhurthamText';
@@ -40,7 +40,11 @@ export function DiyaCalendar({ result, event, months, month, onMonth, selected, 
   const title = monthTitle(month, lang);
   const label = (c: DayCell) => {
     const day = `${weekdayName(c.date, lang)}, ${dayMonth(c.date, lang)}`;
-    if (c.window) return [day, `${c.window.score}/100`, c.best ? t('mh.cal.best') : ''].filter(Boolean).join(' · ');
+    if (c.window) {
+      // A window after midnight belongs to this panchangam day but falls on the next calendar date: say which.
+      const dawn = c.window.start.date !== c.window.date ? t('mh.beforeDawnOn', { date: weekdayDayMonth(c.window.start.date, lang) }) : '';
+      return [day, `${c.window.score}/100`, dawn, c.best ? t('mh.cal.best') : ''].filter(Boolean).join(' · ');
+    }
     return c.exclusion ? `${day} · ${reason(c)}` : day;
   };
 

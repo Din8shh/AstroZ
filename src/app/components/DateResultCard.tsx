@@ -21,6 +21,8 @@ type Props = {
   time: string;
   /** "45 min" or "4 h 36 min · before dawn" */
   note: string;
+  /** A window after midnight: "before dawn, Fri 15 Jan", on its own line under the time. */
+  dawn?: string;
   score: number;
   status: Status;
   statusLabel: string;
@@ -54,6 +56,7 @@ export function DateResultCard(p: Props) {
         <span className={s.winText}>
           <span className={s.winLabel}>{p.windowLabel}</span>
           <span className={s.time}>{p.time}</span><span className={s.note}>{p.note}</span>
+          {p.dawn ? <span className={s.dawn} data-testid="mh-dawn">{p.dawn}</span> : null}
         </span>
         <span className={s.scoreBox}>
           <span className={s.score}>{p.score}<span className="az-sr">/100</span></span>

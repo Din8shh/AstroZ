@@ -2,7 +2,7 @@
 // people and the town, event chips, then the search form until there is a result. A result shows the diya
 // calendar, the dark detail card and the ranked list (MuhurthamDates); the form folds away behind the header's
 // chips. Nothing found keeps the calm "nearest good date" state (design/handoff MhNothing).
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { EventId, MuhurthamResult, MuhurthamWindowView } from '../../engine/api';
 import { buttonClass } from '../components/Button';
 import { CityPicker } from '../components/CityPicker';
@@ -11,6 +11,7 @@ import { LangToggle } from '../components/LangToggle';
 import { WhySheet } from '../components/WhySheet';
 import { daysBetween, longDate, plusDays, todayIn } from '../dates';
 import { usePlace } from '../hooks/useDay';
+import { prefersReducedMotion } from '../hooks/useDayTime';
 import { useMuhurthamSearch } from '../hooks/useEngine';
 import { useT, type MessageKey } from '../i18n';
 import { firstLetter, seeded } from '../lotus';
@@ -65,8 +66,21 @@ export function MuhurthamScreen() {
   const search = async (override?: Partial<Search>) => {
     const q: Search = { event, preset, from: range.from, days: range.days, place: town, peopleIds, ...override };
     const result = await run({ event: q.event, from: q.from, days: q.days, place: { lat: q.place.lat, lon: q.place.lon, tz: q.place.tz }, people: participantsOf(profiles, q.peopleIds) });
-    if (result) { store.setResult('finder', q, result); setFormOpen(false); }
+    if (result) {
+      store.setResult('finder', q, result);
+      setFormOpen(false);
+      // New dates start from the top, where the calendar sits under the header (as on the board).
+      window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+    }
   };
+
+  // Opening the form from the header chips unmounts that button: move focus into the form instead of the page.
+  const formRef = useRef<HTMLElement>(null);
+  const focusForm = useRef(false);
+  const openForm = () => { focusForm.current = true; setFormOpen(true); };
+  useEffect(() => {
+    if (formOpen && focusForm.current) { focusForm.current = false; formRef.current?.focus(); }
+  }, [formOpen]);
 
   const shown = store.flow === 'finder' && store.result && store.search ? { result: store.result, search: store.search } : null;
   const loading = state.status === 'loading';
@@ -109,8 +123,10 @@ export function MuhurthamScreen() {
         </header>
         <h1 className={s.duskTitle}>{t('mh.resultsTitle', { event: eventFor(event) })}</h1>
         {shown && !showForm ? (
-          <button type="button" className={s.duskChips} aria-label={t('mh.change')} aria-expanded={false} aria-controls="mh-form" onClick={() => setFormOpen(true)}>
+          <button type="button" className={s.duskChips} aria-expanded={false} aria-controls="mh-form" onClick={openForm}>
             {chips}
+            {/* The visible names and town stay in the button's name (WCAG 2.5.3); this says what it does. */}
+            <span className="az-sr">{t('mh.change')}</span>
             <span className={s.duskEdit} aria-hidden="true">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4Z" /><path d="m13.5 6.5 4 4" /></svg>
             </span>
@@ -128,7 +144,7 @@ export function MuhurthamScreen() {
         </div>
 
         {showForm ? (
-          <section id="mh-form" className={`${s.card} ${s.form} ${s.inset}`} aria-label={t('mh.title')}>
+          <section ref={formRef} tabIndex={-1} id="mh-form" className={`${s.card} ${s.form} ${s.inset}`} aria-label={t('mh.title')}>
             <div className={s.q}>
               <span className={s.qLabel}>{t('mh.when')}</span>
               <Choices label={t('mh.when')} value={preset} onChange={setPreset}
@@ -162,7 +178,7 @@ export function MuhurthamScreen() {
         {!loading && shown ? (
           <Results result={shown.result} search={shown.search} people={profiles.map((p) => ({ id: p.id, name: p.name }))}
             onSee90={() => { setPreset('90'); void search({ preset: '90', from: todayIn(town.tz), days: 90 }); }}
-            onOtherDates={() => { setPreset('custom'); setFormOpen(true); }} />
+            onOtherDates={() => { setPreset('custom'); openForm(); }} />
         ) : null}
         <p className={`${s.disclaimer} ${s.inset}`}>{t('disclaimer.body')}</p>
       </main>

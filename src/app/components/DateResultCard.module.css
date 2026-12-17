@@ -44,13 +44,15 @@
 .winText { min-width: 0; }
 .winLabel { display: block; font-size: calc(12px * var(--az-scale)); opacity: 0.7; line-height: 1.5; }
 .time { font-family: var(--az-font-numerals); font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.note { margin-left: 6px; font-size: calc(12.5px * var(--az-scale)); opacity: 0.75; }
+.note { margin-left: 6px; font-size: calc(12.5px * var(--az-scale)); opacity: 0.75; white-space: nowrap; }
+/* The calendar date of a window after midnight, in the card's warm accent so it is not missed. */
+.dawn { display: block; margin-top: 2px; font-size: calc(13px * var(--az-scale)); font-weight: 600; line-height: 1.45; color: #ffe7a3; }
 .scoreBox { flex: none; display: flex; flex-direction: column; align-items: flex-end; text-align: right; }
 .score { font-family: var(--az-font-numerals); font-size: 22px; font-weight: 600; line-height: 1.35; color: #ffe7a3; }
 .status {
   display: inline-flex;
   align-items: center;
-  height: 20px;
+  min-height: 20px;
   padding: 0 8px;
   border-radius: 999px;
   background: #f0954a;
@@ -99,7 +101,8 @@
 .add[data-added] { background: #8fd694; }
 .pop { animation: global(az2-pop) 600ms var(--az-ease-spring) backwards; }
 
-.links { position: relative; display: flex; justify-content: space-between; gap: 8px; margin-top: 4px; }
+/* With larger text in Telugu at 360 px the two links stack rather than wrap inside themselves. */
+.links { position: relative; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 8px; margin-top: 4px; }
 .link {
   display: inline-flex;
   align-items: center;
@@ -113,6 +116,8 @@
   font: inherit;
   font-size: calc(14px * var(--az-scale));
   font-weight: 600;
+  text-align: start;
+  white-space: nowrap;
   text-decoration: none;
   cursor: pointer;
 }

@@ -660,6 +660,7 @@
   "mh.cal.prev": "Previous month",
   "mh.cal.next": "Next month",
   "mh.cal.notUsed": "{reason} — not used for {event}",
+  "mh.beforeDawnOn": "before dawn, {date}",
   "mh.detail.added": "Added to calendar",
   "mh.detail.more": "All details",
   "mh.ranked.title": "Ranked by score",
