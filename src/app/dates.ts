@@ -83,3 +83,12 @@ export const yearOf = (date: string) => date.slice(0, 4);
 export function weekdayName(date: string, lang: Lang): string {
   return parts(date, lang, { weekday: 'long' }).weekday!;
 }
+
+/** Civil date (YYYY-MM-DD) and clock (HH:mm:ss) of an instant in a time zone, for the day wheel's "now". */
+export function localDateTime(tz: string, now = Date.now()): { date: string; time: string } {
+  const p = Object.fromEntries(
+    new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' })
+      .formatToParts(now).map((x) => [x.type, x.value]),
+  ) as Record<string, string>;
+  return { date: `${p.year}-${p.month}-${p.day}`, time: `${p.hour}:${p.minute}:${p.second}` };
+}

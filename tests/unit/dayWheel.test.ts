@@ -185,3 +185,19 @@ describe('formatDuration', () => {
     expect(formatDuration(t, 24)).toBe('24 min');
   });
 });
+
+describe('moonPath', () => {
+  it('lit on the right while waxing and on the left while waning', async () => {
+    const { moonPath } = await import('../../src/app/dayWheel');
+    expect(moonPath(8, 13)).toMatch(/^M0 -13A13 13 0 0 1 0 13A/); // right half first
+    expect(moonPath(23, 13)).toMatch(/^M0 -13A13 13 0 0 0 0 13A/); // left half first
+    expect(moonPath(15, 13)).toContain(' 0 0 1 0 -13Z'); // nearly full: terminator bulges left
+  });
+});
+
+describe('sky lower tone', () => {
+  it('follows the bottom colour alone (the hint row sits low on the screen)', () => {
+    expect(skyAt(830, SUN).toneLow).toBe('light');
+    expect(skyAt(1560, SUN).toneLow).toBe('dark');
+  });
+});

@@ -1,27 +1,45 @@
-// Today: panchangam card (each anga across the sunrise-to-sunrise day), the day ribbon with a "now" marker, and the same periods as a list.
-// Layout from design/handoff TodayTe.dc.html. All values come from the engine worker.
-import { useState } from 'react';
-import type { Anga, LocalTime } from '../../engine/api';
+// Today, Design 2.0 "living sky" (design/handoff-2/Main.dc.html, handover section 5). One time value t drives
+// everything: the sky, the day wheel and its verdict, the anga tiles, and the "Through the day" timeline.
+// t is live by default, set by dragging the wheel or the keyboard, and reset by Back to now.
+// All values come from the engine worker (panchangam + dayPeriods); this screen only maps them onto minutes.
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import type { Anga, DayPanchangam, LocalTime } from '../../engine/api';
+import { AppHeader } from '../components/AppHeader';
+import { AngaTile, type AngaKind } from '../components/AngaTile';
+import { AngaTimeline, dayPart, type DayPart } from '../components/AngaTimeline';
+import { DayTimeline, type TimelineRow } from '../components/DayTimeline';
+import { DayWheel, type WheelVerdict } from '../components/DayWheel';
 import { Icon } from '../components/Icon';
 import type { IconName } from '../components/icons';
-import { AngaTimeline } from '../components/AngaTimeline';
-import { DayRibbon } from '../components/DayRibbon';
+import { MiniHeader } from '../components/MiniHeader';
+import { OfflineBanner } from '../components/OfflineBanner';
+import { SkyBackdrop, Skyline } from '../components/SkyBackdrop';
 import { YourDay } from '../components/YourDay';
 import { WhyLink, WhySheet } from '../components/WhySheet';
 import { useDay, useNow, usePlace } from '../hooks/useDay';
-import { useName, useT, type MessageKey } from '../i18n';
+import { prefersReducedMotion, useDayTime } from '../hooks/useDayTime';
+import { formatDuration, useName, useT, type MessageKey } from '../i18n';
 import { placeName } from '../places';
 import { useSettings } from '../store/settings';
-import { chipDate, clockIn, jdNow, plusDays, todayIn } from '../dates';
+import { chipDate, jdNow, localDateTime, plusDays, todayIn } from '../dates';
+import { hm, keyStep, nowMinutes, progress, statusAt, sunMinutes, toMinutes, type WheelPeriod } from '../dayWheel';
+import { skyAt, type SunMinutes } from '../sky';
 import s from './TodayScreen.module.css';
 
-const WISHES: { icon: IconName; label: MessageKey; href: string }[] = [
-  { icon: 'rings', label: 'wish.marriage', href: '#/wishes/marriage' },
-  { icon: 'muhurtham', label: 'wish.muhurtham', href: '#/wishes/muhurtham' },
-  { icon: 'house', label: 'wish.house', href: '#/wishes/house' },
-  { icon: 'briefcase', label: 'wish.job', href: '#/wishes/job' },
-  { icon: 'coins', label: 'wish.income', href: '#/wishes/income' },
+const WISHES: { icon: IconName; label: MessageKey; href: string; tint: string }[] = [
+  { icon: 'rings', label: 'wish.marriage', href: '#/wishes/marriage', tint: 'kumkum' },
+  { icon: 'muhurtham', label: 'wish.muhurtham', href: '#/wishes/muhurtham', tint: 'turmeric' },
+  { icon: 'house', label: 'wish.house', href: '#/wishes/house', tint: 'leaf' },
+  { icon: 'briefcase', label: 'wish.job', href: '#/wishes/job', tint: 'person2' },
+  { icon: 'coins', label: 'wish.income', href: '#/wishes/income', tint: 'caution' },
 ];
+
+const PART_KEY: Record<DayPart, MessageKey> = {
+  morning: 'today.part.morning', afternoon: 'today.part.afternoon', evening: 'today.part.evening', night: 'today.part.night', predawn: 'today.part.predawn',
+};
+
+/** A neutral sky while the day is calculating (no layout or colour jump once the real sun times arrive). */
+const PLACEHOLDER_SUN: SunMinutes = { sr: 6 * 60 + 30, ss: 18 * 60, nsr: 30 * 60 + 30 };
 
 export function TodayScreen() {
   const t = useT();
@@ -29,149 +47,247 @@ export function TodayScreen() {
   const lang = useSettings((st) => st.lang);
   const place = usePlace(useSettings((st) => st.homePlaceId));
   const now = useNow();
-  // The date shown follows the home city's zone (resolved from cities.json) and the sunrise-to-sunrise day:
-  // before today's sunrise the previous panchangam day is still running. Only a date the user picks is kept in state.
+  // The date follows the home city's zone and the sunrise-to-sunrise day: before today's sunrise the previous
+  // panchangam day is still running. Only a date the person picks is kept in state.
   const [picked, setPicked] = useState<{ date: string; placeId: string } | null>(null);
   const civil = todayIn(place.tz, now);
   const civilDay = useDay(civil, place);
   const beforeSunrise = civilDay.status === 'ready' && jdNow(now) < civilDay.panchangam.sunrise.jdUt;
   const userDate = picked && picked.placeId === place.id ? picked.date : null;
-  // Until the civil day (and so today's sunrise) is known, show "calculating" rather than a guessed date.
-  const decided = userDate ?? (civilDay.status === 'loading' ? null : beforeSunrise ? plusDays(civil, -1) : civil);
+  const liveDate = civilDay.status === 'loading' ? null : beforeSunrise ? plusDays(civil, -1) : civil;
+  const decided = userDate ?? liveDate;
   const date = decided ?? civil;
-  const setDate = (d: string) => setPicked({ date: d, placeId: place.id });
+  const setDate = (d: string) => setPicked(d === liveDate ? null : { date: d, placeId: place.id });
   const dayRaw = useDay(date, place);
-  const day: typeof dayRaw = decided ? dayRaw : { status: 'loading' };
-  const [why, setWhy] = useState<null | 'panchangam' | 'times'>(null);
+  const day = decided && dayRaw.status === 'ready' ? dayRaw : null;
+  const p = day?.panchangam ?? null;
   const city = placeName(place, lang);
+  const [why, setWhy] = useState<null | 'panchangam' | 'times'>(null);
+  const [allChanges, setAllChanges] = useState(false);
 
-  const hm = (x: LocalTime) => x.time.slice(0, 5);
+  const sun = useMemo(() => (p ? sunMinutes(p) : null), [p]);
+  const live = !!sun && (userDate === null || userDate === liveDate);
+  const nowFn = useCallback(() => {
+    const m = nowMinutes(localDateTime(place.tz), date);
+    return live || !sun ? m : sun.sr; // another day: the wheel starts at its sunrise
+  }, [place.tz, date, live, sun]);
+  const clock = useDayTime(sun, { nowMinutes: nowFn, dayKey: `${date}|${place.id}` });
+  const tNow = clock.t ?? nowMinutes(localDateTime(place.tz, now), todayIn(place.tz, now));
+
+  // Periods on the wheel, in minutes; the index is the key back into the engine's list.
+  const periods = day?.periods ?? [];
+  const arcs: WheelPeriod<number>[] = useMemo(
+    () => (p ? periods.map((x, i) => ({ key: i, start: toMinutes(x.start, p.date), end: toMinutes(x.end, p.date), status: x.status })) : []),
+    [p, periods],
+  );
+  const verdict = statusAt(tNow, arcs);
+  const verdictKind: WheelVerdict = verdict.kind;
+  const verdictKey = verdict.kind === 'clear' ? 'clear' : `${verdict.kind}-${verdict.period.key}`;
+  const statusName = verdict.kind === 'clear' ? t('today.wheel.clear') : name(periods[verdict.period.key]!.name);
+  const sub = verdict.kind === 'clear'
+    ? verdict.next ? t('today.wheel.nextIn', { name: name(periods[verdict.next.key]!.name), duration: formatDuration(t, verdict.nextIn!) }) : t('today.wheel.clearSub')
+    : t('today.wheel.endsIn', { duration: formatDuration(t, verdict.endsIn) });
+
+  // A short tick when a drag crosses a period boundary (not under Reduce Motion, only where vibrate exists).
+  const lastKey = useRef(verdictKey);
+  useEffect(() => {
+    if (lastKey.current !== verdictKey && clock.dragging && !prefersReducedMotion() && typeof navigator.vibrate === 'function') navigator.vibrate(8);
+    lastKey.current = verdictKey;
+  }, [verdictKey, clock.dragging]);
+
+  const sky = skyAt(tNow, sun ?? PLACEHOLDER_SUN);
+
+  // Scroll: the wheel sinks and fades, the stars drift, and a compact header slides in after 330 px.
+  const dialRef = useRef<HTMLDivElement>(null);
+  const starsRef = useRef<SVGSVGElement>(null);
+  const [mini, setMini] = useState(false);
+  useEffect(() => {
+    let frame = 0;
+    const apply = () => {
+      frame = 0;
+      const sy = Math.max(0, window.scrollY);
+      setMini(sy > 330);
+      if (prefersReducedMotion()) return;
+      const k = Math.min(sy, 340) / 340;
+      if (dialRef.current) {
+        dialRef.current.style.transform = sy ? `translateY(${(sy * 0.42).toFixed(1)}px) scale(${(1 - k * 0.16).toFixed(3)})` : '';
+        dialRef.current.style.opacity = sy ? (1 - k * 0.7).toFixed(2) : '';
+      }
+      if (starsRef.current) starsRef.current.style.transform = sy ? `translateY(${(-sy * 0.2).toFixed(1)}px)` : '';
+    };
+    const onScroll = () => { if (!frame) frame = requestAnimationFrame(apply); };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    apply();
+    return () => { window.removeEventListener('scroll', onScroll); cancelAnimationFrame(frame); };
+  }, []);
+
+  const onKey = (key: string) => {
+    if (!sun) return false;
+    if (key === 'Escape') { backToNow(); return true; }
+    const next = keyStep(key, tNow, sun);
+    if (next === null) return false;
+    clock.scrubTo(next);
+    return true;
+  };
+  const backToNow = () => { if (live) clock.backToNow(); else setPicked(null); };
+
+  /** "15:30", or "04:57 before dawn" when the time falls after midnight. */
+  const timeWords = (x: LocalTime) => {
+    const hhmm = x.time.slice(0, 5);
+    return p && x.date !== p.date ? t('today.at', { time: hhmm, part: t(PART_KEY[dayPart(x, p.date, p.sunset)]) }) : hhmm;
+  };
+
+  const tile = (kind: AngaKind, label: MessageKey, list: Anga[], i: number) => {
+    if (!p || !sun || !list.length) return null;
+    const mins = list.map((a) => ({ a, start: toMinutes(a.start, p.date), end: toMinutes(a.end, p.date) }));
+    let j = mins.findIndex((m) => tNow >= m.start && tNow < m.end);
+    if (j < 0) j = tNow < mins[0]!.start ? 0 : mins.length - 1;
+    const cur = mins[j]!;
+    const after = mins[j + 1];
+    const when = cur.end <= sun.nsr ? t('today.until', { time: timeWords(cur.a.end) })
+      : cur.start > sun.sr ? t('today.from', { time: timeWords(cur.a.start) })
+      : t('today.allDay', { time: timeWords(cur.a.end) });
+    const next = after ? t('today.anga.then', { name: name(after.a.name) }) : cur.start < sun.sr && !after ? t('today.anga.beforeSunrise') : '';
+    return (
+      <AngaTile key={kind} kind={kind} label={t(label)} name={name(cur.a.name)} index={j} when={when} next={next}
+        progress={progress(tNow, cur.start, cur.end)} tithi={cur.a.number} delay={700 + i * 80} />
+    );
+  };
+  const tithiAtT = (() => {
+    if (!p) return 1;
+    const x = p.tithi.find((a) => tNow >= toMinutes(a.start, p.date) && tNow < toMinutes(a.end, p.date)) ?? p.tithi[0];
+    return x?.number ?? 1;
+  })();
+
+  const rows = p && sun ? timelineRows(p, periods, sun, t, name) : [];
+  const pick = (r: TimelineRow) => {
+    clock.glideTo(r.start + 1, 700);
+    window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+  };
+
+  const showBack = clock.scrubbed || (!!sun && !live);
+  const label = clock.away || !live ? t('today.wheel.atTime') : t('today.wheel.now');
 
   return (
     <main className={s.main} id="main">
-      <section className={s.intro}>
-        <h1 className={s.title}>{t('today.title')}</h1>
+      <SkyBackdrop ref={starsRef} sky={sky} />
+      <div className={s.top} data-tone={sky.tone}>
+        <AppHeader sky />
+        <OfflineBanner />
         <div className={s.chips}>
           <span className={s.chip}>
-            <span className={s.chipIcon}><Icon name="location" size={20} /></span>
+            <Icon name="location" size={14} />
             {city}
           </span>
           <label className={s.chip}>
-            <span className={s.chipIcon}><Icon name="calendar" size={20} /></span>
+            <Icon name="calendar" size={14} />
             <span data-testid="today-date">{chipDate(date, lang)}</span>
-            <span className={s.chipChevron}><Icon name="chevron-down" size={20} /></span>
-            <input
-              className={s.dateInput}
-              type="date"
-              aria-label={t('today.date')}
-              value={date}
-              onChange={(e) => { if (e.target.value) setDate(e.target.value); }}
-            />
+            <input className={s.dateInput} type="date" aria-label={t('today.date')} value={date}
+              onChange={(e) => { if (e.target.value) setDate(e.target.value); }} />
           </label>
         </div>
-        {day.status === 'ready' ? (
+
+        <div ref={dialRef} className={s.dial}>
+          {p && sun ? (
+            <DayWheel
+              sun={sun} t={tNow} arcs={arcs} tone={sky.tone} tithi={tithiAtT}
+              label={label} verdict={verdictKind} verdictKey={verdictKey} statusName={statusName} sub={sub}
+              ariaLabel={t('today.wheel.label')}
+              valueText={t('today.wheel.valueText', { time: hm(tNow), status: statusName, sub })}
+              dragging={clock.dragging} onScrub={clock.scrubTo} onDragging={clock.setDragging} onKey={onKey}
+            />
+          ) : (
+            <div className={s.wheelSpace}>
+              <p className={s.status} role={dayRaw.status === 'error' ? 'alert' : 'status'}>{dayRaw.status === 'error' ? '—' : t('today.calculating')}</p>
+            </div>
+          )}
+        </div>
+
+        <div className={s.hintRow} data-tone={sky.toneLow}>
+          {showBack ? (
+            <button type="button" className={s.back} data-testid="back-to-now" onClick={backToNow}>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5" /></svg>
+              {t('today.wheel.back')}
+            </button>
+          ) : p ? (
+            <span className={s.hint}>
+              <svg className={s.hand} width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12" /><path d="M11 11.5V10a1.5 1.5 0 0 1 3 0v2" /><path d="M14 11a1.5 1.5 0 0 1 3 0v1.5" /><path d="M17 12a1.5 1.5 0 0 1 3 0v3a6 6 0 0 1-6 6h-2a6 6 0 0 1-5-2.7L4.3 15a1.5 1.5 0 0 1 2.4-1.8L8 15" /></svg>
+              {t('today.wheel.hint')}
+            </span>
+          ) : null}
+        </div>
+        <Skyline tone={sky.toneLow} />
+      </div>
+
+      <div className={s.sheet}>
+        <span className={s.grabber} aria-hidden="true" />
+        {p && sun ? (
           <>
-            <div className={s.facts}>
-              <Fact label={t('today.samvatsaram')} value={name(day.panchangam.samvatsara.name)} />
-              <Fact
-                label={t('today.masam')}
-                value={[
-                  day.panchangam.masa.adhika ? t('today.adhika') : '',
-                  day.panchangam.masa.kshaya ? t('today.kshaya') : '',
-                  name(day.panchangam.masa.name),
-                ].filter(Boolean).join(' ')}
-              />
-              <Fact label={t('today.paksham')} value={name(day.panchangam.paksha.name)} />
-            </div>
-            <p className={s.kicker}>
-              {name(day.panchangam.ayana.name)} · {name(day.panchangam.ruthu.name)} · {name(day.panchangam.vara.name)}
-            </p>
-          </>
-        ) : null}
-      </section>
+            <section className={s.panchangam} aria-labelledby="panchangam-h">
+              <div className={s.titleRow}>
+                <h1 className={s.h1} id="panchangam-h">{t('today.panchangam')}</h1>
+                <span className={s.year}>
+                  {name(p.samvatsara.name)} · {[p.masa.adhika ? t('today.adhika') : '', p.masa.kshaya ? t('today.kshaya') : '', name(p.masa.name)].filter(Boolean).join(' ')}
+                </span>
+              </div>
+              <p className={s.kicker}>{name(p.paksha.name)} · {name(p.ayana.name)} · {name(p.ruthu.name)} · {name(p.vara.name)}</p>
+              <div className={s.tiles}>
+                {tile('tithi', 'today.tithi', p.tithi, 0)}
+                {tile('nakshatra', 'today.nakshatram', p.nakshatra, 1)}
+                {tile('yoga', 'today.yogam', p.yoga, 2)}
+                {tile('karana', 'today.karanam', p.karana, 3)}
+              </div>
+              <div className={s.sunStrip}>
+                <span className={s.sunItem}><span className={s.sunIcon}><Icon name="sunrise" size={20} /></span>{t('today.sunrise')} <b className={s.sunTime}>{hm(sun.sr)}</b></span>
+                <span className={s.sunItem}><span className={`${s.sunIcon} ${s.sunset}`}><Icon name="moon" size={20} /></span>{t('today.sunset')} <b className={s.sunTime}>{hm(sun.ss)}</b></span>
+              </div>
+              <button type="button" className={s.allToggle} aria-expanded={allChanges} aria-controls="anga-all" onClick={() => setAllChanges(!allChanges)}>
+                {t('today.anga.all')}
+                <span className={s.chev} data-open={allChanges || undefined}><Icon name="chevron-down" size={20} /></span>
+              </button>
+              {allChanges ? (
+                <div className={s.allList} id="anga-all">
+                  {([['today.tithi', p.tithi], ['today.nakshatram', p.nakshatra], ['today.yogam', p.yoga], ['today.karanam', p.karana]] as [MessageKey, Anga[]][]).map(([lbl, angas], i) => (
+                    <AngaTimeline key={lbl} last={i === 3} label={t(lbl)} angas={angas} date={date}
+                      sunrise={p.sunrise} sunset={p.sunset} nextSunrise={p.nextSunrise} {...(live ? { nowJd: jdNow(now) } : {})} />
+                  ))}
+                  <p className={s.note}>{t('today.angaNote')}</p>
+                </div>
+              ) : null}
+              <span className={s.note}>{t('today.realSunrise', { city })}</span>
+              <WhyLink label={t('match.why')} onClick={() => setWhy('panchangam')} />
+            </section>
 
-      {day.status === 'loading' ? <p className={s.status} role="status">{t('today.calculating')}</p> : null}
-      {day.status === 'error' ? <p className={s.status} role="alert">—</p> : null}
+            <YourDay date={date} place={place} periods={periods} nowJd={jdNow(now)} />
 
-      {day.status === 'ready' ? (
-        <>
-          <section className={`${s.card} ${s.panchangam}`} aria-labelledby="panchangam-h">
-            <div className={s.cardHead}>
-              <span className={s.goldIcon}><Icon name="palm-leaf" /></span>
-              <h2 className={s.h2} id="panchangam-h">{t('today.panchangam')}</h2>
-            </div>
-            {(
-              [
-                ['today.tithi', day.panchangam.tithi],
-                ['today.nakshatram', day.panchangam.nakshatra],
-                ['today.yogam', day.panchangam.yoga],
-                ['today.karanam', day.panchangam.karana],
-              ] as [MessageKey, Anga[]][]
-            ).map(([label, angas], i) => (
-              <AngaTimeline key={label} last={i === 3} label={t(label)} angas={angas} date={date}
-                sunrise={day.panchangam.sunrise} sunset={day.panchangam.sunset} nextSunrise={day.panchangam.nextSunrise} nowJd={jdNow(now)} />
-            ))}
-            <p className={s.angaNote}>{t('today.angaNote')}</p>
-            <div className={s.sun}>
-              <span className={s.sunItem}>
-                <span className={s.sunIcon}><Icon name="sunrise" size={20} /></span>
-                <span>{t('today.sunrise')} <b className="az-times">{hm(day.panchangam.sunrise)}</b></span>
-              </span>
-              <span className={s.sunItem}>
-                <span className={s.sunIcon}><Icon name="moon" size={20} /></span>
-                <span>{t('today.sunset')} <b className="az-times">{hm(day.panchangam.sunset)}</b></span>
-              </span>
-            </div>
-            <span className={s.note}>{t('today.realSunrise', { city })}</span>
-            <WhyLink label={t('match.why')} onClick={() => setWhy('panchangam')} />
-          </section>
-
-          <section className={`${s.card} ${s.dayCard}`} aria-labelledby="day-h">
-            <div className={s.dayHead}>
+            <section className={s.day} aria-labelledby="day-h">
               <h2 className={s.h2} id="day-h">{t('today.throughDay')}</h2>
               <p className={s.sub}>{t('today.throughDaySub')}</p>
+              <DayTimeline rows={rows} t={tNow} currentId={verdict.kind === 'clear' ? null : `p${verdict.period.key}`} nowTag={t('ribbon.now')} onPick={pick} />
+              <WhyLink label={t('mhd.whyTimes')} onClick={() => setWhy('times')} />
+            </section>
+          </>
+        ) : null}
+
+        {/* Shown once the day is ready: rendered earlier it would jump down when the panchangam arrives. */}
+        {dayRaw.status !== 'loading' && decided ? (
+          <section className={s.wishes} aria-labelledby="wishes-h">
+            <h2 className={s.h2} id="wishes-h">{t('today.yourWishes')}</h2>
+            <div className={s.wishRow}>
+              {WISHES.map((w, i) => (
+                <a key={w.label} className={s.wish} data-tint={w.tint} href={w.href} style={{ animationDelay: `${i * 60}ms` }}>
+                  <span className={s.wishIcon}><Icon name={w.icon} size={22} /></span>
+                  <span className={s.wishLabel}>{t(w.label)}</span>
+                </a>
+              ))}
             </div>
-            <DayRibbon
-              sunrise={day.panchangam.sunrise}
-              sunset={day.panchangam.sunset}
-              nextSunrise={day.panchangam.nextSunrise}
-              periods={day.periods}
-              nowJd={jdNow(now)}
-              nowLabel={clockIn(place.tz, now)}
-            />
-            <div className={s.listHead}><span>{t('today.asList')}</span></div>
-            <DayRibbon
-              view="list"
-              sunrise={day.panchangam.sunrise}
-              sunset={day.panchangam.sunset}
-              nextSunrise={day.panchangam.nextSunrise}
-              periods={day.periods}
-              nowJd={jdNow(now)}
-            />
-            <WhyLink label={t('mhd.whyTimes')} onClick={() => setWhy('times')} />
           </section>
-        </>
-      ) : null}
+        ) : null}
+        {dayRaw.status !== 'loading' && decided ? <p className={s.disclaimer} data-testid="today-disclaimer">{t('disclaimer.body')}</p> : null}
+      </div>
 
-      {day.status === 'ready' ? <YourDay date={date} place={place} periods={day.periods} nowJd={jdNow(now)} /> : null}
+      {p && sun ? <MiniHeader visible={mini} t={tNow} verdict={verdictKind} statusName={statusName} city={city} tone={sky.tone} /> : null}
 
-      {/* Shown once the day is ready: rendered earlier it would jump down when the panchangam arrives (layout shift). */}
-      {day.status !== 'loading' ? <section className={s.wishes} aria-labelledby="wishes-h">
-        <h2 className={s.h2} id="wishes-h">{t('today.yourWishes')}</h2>
-        <div className={`${s.wishGrid} az-stagger`}>
-          {WISHES.map((w) => (
-            <a key={w.label} className={s.wish} href={w.href}>
-              <span className={s.wishIcon}><Icon name={w.icon} size={20} /></span>
-              <span className={s.wishLabel}>{t(w.label)}</span>
-            </a>
-          ))}
-          <a className={`${s.wish} ${s.seeAll}`} href="#/wishes">
-            <Icon name="chevron-right" size={20} />
-            <span className={s.wishLabel}>{t('wish.seeAll')}</span>
-          </a>
-        </div>
-      </section> : null}
-      {day.status !== 'loading' ? <p className={s.note} data-testid="today-disclaimer">{t('disclaimer.body')}</p> : null}
       {why ? (
         <WhySheet title={why === 'panchangam' ? t('today.panchangam') : t('mhd.whyTimes')} kicker={t('why.kicker')} closeLabel={t('form.close')}
           method={t(why === 'panchangam' ? 'method.day' : 'method.periods')} onClose={() => setWhy(null)} />
@@ -180,11 +296,24 @@ export function TodayScreen() {
   );
 }
 
-function Fact({ label, value }: { label: string; value: string }) {
-  return (
-    <div className={s.fact}>
-      <span className={s.label}>{label}</span>
-      <span className={s.value}>{value}</span>
-    </div>
-  );
+/** Sunrise, the periods in start order, sunset, the night periods and the next sunrise. */
+function timelineRows(
+  p: DayPanchangam,
+  periods: { name: { en: string; te: string | null }; status: 'good' | 'avoid'; start: LocalTime; end: LocalTime }[],
+  sun: SunMinutes,
+  t: (key: MessageKey, vars?: Record<string, string>) => string,
+  name: (n: { en: string; te: string | null }) => string,
+): TimelineRow[] {
+  const marks: TimelineRow[] = [
+    { id: 'sunrise', start: sun.sr, end: sun.sr + 1, name: t('today.sunrise'), mark: 'sunrise' },
+    { id: 'sunset', start: sun.ss, end: sun.ss + 1, name: t('today.sunset'), mark: 'sunset' },
+    { id: 'nextSunrise', start: sun.nsr, end: sun.nsr + 1, name: t('today.timeline.nextSunrise'), mark: 'nextSunrise' },
+  ];
+  const rows: TimelineRow[] = periods.map((x, i) => {
+    const start = toMinutes(x.start, p.date), end = toMinutes(x.end, p.date);
+    const range = `${hm(start)} – ${hm(end)}${start >= 1440 ? ` · ${t('today.part.predawn')}` : ''}`;
+    return { id: `p${i}`, start, end, name: name(x.name), status: x.status, chip: t(`status.${x.status}`), range };
+  });
+  // Marks come before a period that starts at the same minute (sunrise, then Yamagandam from sunrise).
+  return [...marks, ...rows].sort((a, b) => a.start - b.start || (a.mark ? 0 : 1) - (b.mark ? 0 : 1));
 }

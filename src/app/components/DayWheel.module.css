@@ -1,0 +1,113 @@
+/* Design 2.0 day wheel (design/handoff-2/Main.dc.html). Colours switch with the sky's tone (data-tone):
+   ink and day colours on a light sky, starlight and night colours on a dark one. */
+.wheel {
+  --fg: var(--az-ink);
+  --fg-soft: rgba(43, 29, 20, 0.62);
+  --fg-faint: rgba(43, 29, 20, 0.28);
+  --good: var(--az-good-day);
+  --avoid: var(--az-avoid-day);
+  --hatch: rgba(255, 248, 238, 0.55);
+  --plate: rgba(255, 250, 240, 0.55);
+  --plate-line: rgba(184, 134, 11, 0.22);
+  position: relative;
+  width: 340px;
+  height: 340px;
+  margin: 26px auto 0;
+  border-radius: 50%;
+  color: var(--fg);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  cursor: grab;
+  transform-origin: 50% 0;
+  will-change: transform, opacity;
+}
+.wheel[data-tone='dark'] {
+  --fg: var(--az-starlight);
+  --fg-soft: rgba(255, 246, 230, 0.7);
+  --fg-faint: rgba(255, 246, 230, 0.3);
+  --good: var(--az-good-night);
+  --avoid: var(--az-avoid-night);
+  --hatch: rgba(14, 12, 44, 0.45);
+  --plate: rgba(14, 12, 44, 0.32);
+  --plate-line: rgba(255, 255, 255, 0.14);
+}
+.wheel[data-dragging] { cursor: grabbing; }
+.wheel:focus-visible { outline: 3px solid var(--az-sun); outline-offset: 6px; }
+.svg { display: block; width: 340px; height: 340px; overflow: visible; }
+
+.horizon { stroke: var(--fg-faint); stroke-width: 1; stroke-dasharray: 2 6; }
+.track { fill: none; stroke-width: 18; stroke-dasharray: var(--len) var(--len); animation: global(az2-ring-in) 1.4s var(--az-ease-out) backwards; }
+.trackDay { stroke: rgba(184, 134, 11, 0.2); }
+.trackNight { stroke: rgba(43, 29, 20, 0.12); }
+.wheel[data-tone='dark'] .trackDay { stroke: rgba(255, 217, 138, 0.22); }
+.wheel[data-tone='dark'] .trackNight { stroke: rgba(170, 160, 255, 0.16); }
+.tick { stroke: var(--fg-faint); stroke-linecap: round; }
+.elapsed { fill: none; stroke: rgba(43, 29, 20, 0.35); stroke-width: 3; stroke-linecap: round; }
+.wheel[data-tone='dark'] .elapsed { stroke: rgba(255, 246, 230, 0.5); }
+
+.arc { fill: none; stroke-dasharray: var(--len) var(--len); animation: global(az2-ring-in) 1.4s var(--az-ease-out) backwards; }
+.good .arc, .good .glow { stroke: var(--good); }
+.avoid .arc { stroke: var(--avoid); }
+.wheel:not([data-tone='dark']) .good .arc, .wheel:not([data-tone='dark']) .good .glow { stroke: #1e7a34; }
+.glow { fill: none; opacity: 0.7; }
+.hatch { fill: none; stroke: var(--hatch); stroke-dasharray: 2 4; }
+
+.label { fill: var(--fg-soft); font-family: var(--az-font-numerals); font-size: 11px; }
+.small { font-size: 10px; }
+
+.halo { fill: none; stroke: rgba(224, 122, 31, 0.6); stroke-width: 2; transform-box: fill-box; transform-origin: center; animation: global(az2-halo) 2.2s var(--az-ease-out) infinite; }
+.wheel[data-tone='dark'] .halo { stroke: rgba(255, 246, 230, 0.55); }
+.beadGlow { transform-box: fill-box; transform-origin: center; animation: global(az2-glow) var(--az-sky-glow) ease-in-out infinite; }
+.rays { transform-box: fill-box; transform-origin: center; animation: global(az2-spin) 18s linear infinite; }
+
+/* Centre plate: a 212 px frosted disc tinted by the sky. */
+.plate {
+  position: absolute;
+  left: 64px;
+  top: 64px;
+  width: 212px;
+  height: 212px;
+  border-radius: 50%;
+  padding: 0 22px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  background: var(--plate);
+  border: 1px solid var(--plate-line);
+  -webkit-backdrop-filter: blur(var(--az-blur-plate));
+  backdrop-filter: blur(var(--az-blur-plate));
+  pointer-events: none;
+}
+.now { font-size: 13px; font-weight: 600; line-height: 1.3; text-transform: uppercase; letter-spacing: 0.08em; opacity: 0.78; }
+:global(.az-te) .now { letter-spacing: 0; }
+.clock { margin-top: 4px; font-family: var(--az-font-numerals); font-size: 54px; font-weight: 400; line-height: 1; letter-spacing: -1px; font-variant-numeric: tabular-nums; font-variation-settings: 'opsz' 144; }
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  max-width: 176px;
+  min-height: 30px;
+  margin-top: 12px;
+  padding: 2px 13px;
+  border-radius: var(--az-radius-pill);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.25;
+  animation: global(az2-flip-a) var(--az-dur-flip) var(--az-ease-out) backwards;
+}
+.pillSmall { min-height: 26px; margin: 0; padding: 0 10px; font-size: 12.5px; gap: 6px; animation: none; white-space: nowrap; }
+.dot { flex: none; width: 8px; height: 8px; border-radius: 50%; transform-box: fill-box; animation: global(az2-breathe) 2.4s ease-in-out infinite; }
+.pillSmall .dot { width: 7px; height: 7px; animation: none; }
+.avoid.pill { background: var(--az-avoid-pill); color: #fff; }
+.avoid.pill .dot { background: #ffd3d6; }
+.good.pill { background: var(--az-good-day); color: #fff; }
+.good.pill .dot { background: #b9f6c1; }
+.clear.pill { background: rgba(43, 29, 20, 0.08); color: var(--fg, var(--az-ink)); }
+.clear.pill .dot { background: #b8860b; }
+[data-tone='dark'] .clear.pill, [data-tone='dark'].clear.pill { background: rgba(255, 255, 255, 0.14); color: var(--az-starlight); }
+[data-tone='dark'] .clear.pill .dot, [data-tone='dark'].clear.pill .dot { background: var(--az-sun); }
+.sub { min-height: 18px; margin-top: 8px; font-size: 12.5px; line-height: 1.4; opacity: 0.85; }

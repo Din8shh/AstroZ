@@ -38,7 +38,8 @@ for (const scheme of ['light', 'dark'] as const) {
       await page.getByRole('radio', { name: lang === 'te' ? 'తెలుగు' : 'English' }).click();
       for (const [name, url] of SCREENS) {
         await page.goto(url);
-        await page.waitForTimeout(name === 'job' || name === 'income' || name === 'house' || name === 'future' ? 2500 : 900);
+        // Today plays a 2 s intro (wheel sweep, sheet and tiles rising); axe reads contrast once it has landed.
+        await page.waitForTimeout(name === 'job' || name === 'income' || name === 'house' || name === 'future' || name === 'today' ? 2500 : 900);
         const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
         for (const v of r.violations.filter((x) => x.impact === 'serious' || x.impact === 'critical')) {
           problems.push(`${scheme} ${lang} ${name}: ${v.id} (${v.impact}) — ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(' | ')}`);

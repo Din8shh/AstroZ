@@ -137,3 +137,15 @@ export function keyStep(key: string, t: number, sun: SunMinutes): number | null 
     default: return null;
   }
 }
+
+/**
+ * SVG path (centred on 0,0) of the lit part of the Moon for tithi n (1 to 30), radius r. Waxing (shukla) is lit
+ * on the right, waning (krishna) on the left; the terminator is a half-ellipse whose width follows cos(elongation).
+ */
+export function moonPath(n: number, r: number): string {
+  const e = ((n - 0.5) * 12) % 360; // elongation in degrees at the middle of the tithi
+  const k = Math.cos((e * Math.PI) / 180);
+  const rx = Math.abs(k * r).toFixed(2);
+  if (e < 180) return `M0 ${-r}A${r} ${r} 0 0 1 0 ${r}A${rx} ${r} 0 0 ${e > 90 ? 1 : 0} 0 ${-r}Z`;
+  return `M0 ${-r}A${r} ${r} 0 0 0 0 ${r}A${rx} ${r} 0 0 ${e < 270 ? 0 : 1} 0 ${-r}Z`;
+}

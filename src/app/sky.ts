@@ -12,6 +12,8 @@ export type Sky = {
   bottom: RGB;
   /** 'light' when the sky's luminance (0.6 × top + 0.4 × bottom) is above 0.62: text is ink; else starlight. */
   tone: SkyTone;
+  /** Tone of the lower sky alone (bottom colour), for text that sits low on the screen such as the drag hint. */
+  toneLow: SkyTone;
   /** Opacity of the star field: 1 at night, 0 in full day, 0.35 around sunrise and sunset. */
   stars: number;
   /** True between sunset and sunrise (the moon rides the wheel instead of the sun). */
@@ -68,7 +70,8 @@ export function skyAt(t: number, sun: SunMinutes): Sky {
   const tone: SkyTone = luminance(top) * 0.6 + luminance(bottom) * 0.4 > 0.62 ? 'light' : 'dark';
   const fullDay = t > sun.sr + 20 && t < sun.ss - 10;
   const night = !(t > sun.sr - 30 && t < sun.ss + 40);
-  return { top, bottom, tone, stars: night ? 1 : fullDay ? 0 : 0.35, night: t < sun.sr || t > sun.ss };
+  const toneLow: SkyTone = luminance(bottom) > 0.62 ? 'light' : 'dark';
+  return { top, bottom, tone, toneLow, stars: night ? 1 : fullDay ? 0 : 0.35, night: t < sun.sr || t > sun.ss };
 }
 
 /** CSS background for the sky: the gradient settles into the bottom colour 520 px down, as on the board. */

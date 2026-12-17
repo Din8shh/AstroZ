@@ -50,7 +50,7 @@ test.describe('Today: day wheel', () => {
     await expect(page.getByTestId('day-wheel')).toBeVisible({ timeout: 15_000 });
   });
 
-  test.fixme('live: Now, 13:50, Rahu kalam, ends in 1 h 8 min; slider semantics', async ({ page }) => {
+  test('live: Now, 13:50, Rahu kalam, ends in 1 h 8 min; slider semantics', async ({ page }) => {
     const wheel = page.getByTestId('day-wheel');
     await expect(page.getByTestId('day-wheel-label')).toHaveText('Now');
     await expect(page.getByTestId('day-wheel-clock')).toHaveText('13:50');
@@ -61,7 +61,7 @@ test.describe('Today: day wheel', () => {
     await expect(page.getByTestId('sky')).toHaveAttribute('data-tone', 'light');
   });
 
-  test.fixme('drag to 12:10 shows Abhijit, At label, Back to now; no text gets selected', async ({ page }) => {
+  test('drag to 12:10 shows Abhijit, At label, Back to now; no text gets selected', async ({ page }) => {
     const [x0, y0] = await wheelPoint(page, 13 * 60 + 50);
     const [x1, y1] = await wheelPoint(page, 12 * 60 + 10);
     await page.mouse.move(x0, y0); await page.mouse.down();
@@ -76,7 +76,7 @@ test.describe('Today: day wheel', () => {
     await expect(page.getByTestId('back-to-now')).toHaveCount(0);
   });
 
-  test.fixme('keyboard: Home is sunrise (Yamagandam), arrows move 5 min, Escape returns to now', async ({ page }) => {
+  test('keyboard: Home is sunrise (Yamagandam), arrows move 5 min, Escape returns to now', async ({ page }) => {
     await page.getByTestId('day-wheel').focus();
     await page.keyboard.press('Home');
     await expect(page.getByTestId('day-wheel-clock')).toHaveText('06:39');
@@ -87,7 +87,7 @@ test.describe('Today: day wheel', () => {
     await expect(page.getByTestId('day-wheel-clock')).toHaveText('13:50');
   });
 
-  test.fixme('anga tiles follow t: nakshatra flips from Purva Bhadra to Uttara Bhadra at 15:30', async ({ page }) => {
+  test('anga tiles follow t: nakshatra flips from Purva Bhadra to Uttara Bhadra at 15:30', async ({ page }) => {
     const nak = page.locator('[data-testid="anga-tile"][data-anga="nakshatra"]');
     await expect(nak).toContainText('Purva Bhadra');
     await page.getByTestId('day-wheel').focus();
@@ -96,14 +96,14 @@ test.describe('Today: day wheel', () => {
     await expect(page.locator('[data-testid="anga-tile"]')).toHaveCount(4);
   });
 
-  test.fixme('timeline: current row marked, tapping Gulika jumps the wheel to 09:26', async ({ page }) => {
+  test('timeline: current row marked, tapping Gulika jumps the wheel to 09:26', async ({ page }) => {
     await expect(page.locator('[data-testid="timeline-row"][data-current="true"]')).toContainText('Rahu kalam');
     await page.locator('[data-testid="timeline-row"]').filter({ hasText: 'Gulika' }).click();
     await expect(page.getByTestId('day-wheel-clock')).toHaveText('09:26');
     await expect(page.getByTestId('day-wheel-status')).toHaveText('Gulika kalam');
   });
 
-  test.fixme('night: at 02:00 the sky is dark and Varjyam shows', async ({ page }) => {
+  test('night: at 02:00 the sky is dark and Varjyam shows', async ({ page }) => {
     await page.clock.setFixedTime(at('02:00', '2026-12-18'));
     await page.reload();
     await expect(page.getByTestId('day-wheel-clock')).toHaveText('02:00', { timeout: 15_000 });
@@ -111,7 +111,7 @@ test.describe('Today: day wheel', () => {
     await expect(page.getByTestId('sky')).toHaveAttribute('data-tone', 'dark');
   });
 
-  test.fixme('scroll shows the mini header after 330 px', async ({ page }) => {
+  test('scroll shows the mini header after 330 px', async ({ page }) => {
     await expect(page.getByTestId('mini-header')).toBeHidden();
     await page.mouse.wheel(0, 600);
     await expect(page.getByTestId('mini-header')).toBeVisible();
@@ -121,7 +121,7 @@ test.describe('Today: day wheel', () => {
 
 test.describe('Reduce Motion', () => {
   test.use({ reducedMotion: 'reduce' });
-  test.fixme('Today lands on now with nothing animating', async ({ page }) => {
+  test('Today lands on now with nothing animating', async ({ page }) => {
     await page.clock.install({ time: at('13:50') });
     await english(page);
     await page.goto('./#/today');
@@ -219,7 +219,7 @@ test.describe('Welcome', () => {
 test.describe('Layout at 360 px', () => {
   test.use({ viewport: { width: 360, height: 780 } });
   for (const lang of ['English', 'తెలుగు']) {
-    test.fixme(`Today has no horizontal overflow (${lang})`, async ({ page }) => {
+    test(`Today has no horizontal overflow (${lang})`, async ({ page }) => {
       await page.clock.install({ time: at('13:50') });
       await page.goto('./');
       const welcome = page.getByTestId('welcome');
