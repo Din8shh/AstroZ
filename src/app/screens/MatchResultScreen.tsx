@@ -118,6 +118,8 @@ function Result({ r }: { r: MatchReading }) {
   const kootaName = (id: string) => (names?.kootas[id] ? name(names.kootas[id]!) : id);
   const cls = (id: unknown) => (typeof id === 'string' && names?.classes[id] ? name(names.classes[id]!) : String(id));
   const a = r.bride.name, b = r.groom.name;
+  // The Wishes marriage card shows the last reading ("26/36 · Meghana · Kiran"), from memory only.
+  useEffect(() => { useMatch.getState().setLast({ score: r.score, max: r.max, a, b }); }, [r, a, b]);
   const namesBasis = r.basis === 'names';
   const v = r.verdict;
   const band = t(`verdict.${v.id}`);

@@ -185,7 +185,7 @@ test.describe('People screens', () => {
     expect(page.url()).not.toMatch(/1996|05:42|Vijayawada/);
   });
 
-  test.fixme('Wishes: five living cards, the marriage card links to matching', async ({ page }) => {
+  test('Wishes: five living cards, the marriage card links to matching', async ({ page }) => {
     await page.goto('./#/wishes');
     await expect(page.getByTestId('wish-card')).toHaveCount(5);
     await page.locator('[data-testid="wish-card"][data-wish="marriage"]').click();
