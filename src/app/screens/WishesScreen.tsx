@@ -5,11 +5,10 @@ import type { CSSProperties } from 'react';
 import { AppHeader } from '../components/AppHeader';
 import { Icon } from '../components/Icon';
 import { OfflineBanner } from '../components/OfflineBanner';
-import { initialOf } from '../components/ProfileChip';
 import { WishCard, type WishId } from '../components/WishCard';
 import { useNames } from '../hooks/useEngine';
 import { useName, useT } from '../i18n';
-import { formatScore, seeded } from '../lotus';
+import { firstLetter, formatScore, seeded } from '../lotus';
 import { useMatch } from '../matchStore';
 import { useProfiles, type Profile } from '../profiles';
 import { hrefFor } from '../router';
@@ -73,7 +72,7 @@ function People() {
       {profiles.map((p, i) => (
         <button key={p.id} type="button" className={s.person} aria-pressed={p.id === activeId} onClick={() => void setActive(p.id)}
           style={{ '--av': i % 2 ? 'var(--az-person-2)' : 'var(--az-kumkum)' } as CSSProperties}>
-          <span className={s.av} aria-hidden="true">{initialOf(p.name)}</span>
+          <span className={s.av} aria-hidden="true">{firstLetter(p.name)}</span>
           <span className={s.who}><span>{p.name}</span><Star p={p} /></span>
         </button>
       ))}
@@ -85,13 +84,15 @@ function People() {
   );
 }
 
-/** Birth star from the chart, or the name's nakshatra (one or more candidates) when there is no birth date. */
+/** Birth star from the chart; with a name only, the name's nakshatra (one or more candidates), labelled as such. */
 function Star({ p }: { p: Profile }) {
+  const t = useT();
   const names = useNames();
   const name = useName();
   if (!names) return null;
   const d = p.derived ?? {};
   const list = d.nakshatra ? [d.nakshatra] : (d.namaNakshatra ?? []);
   const text = list.map((n) => names.nakshatras[n - 1]).filter(Boolean).map((x) => name(x!)).join(' / ');
-  return text ? <span className={s.star2}>{text}</span> : null;
+  if (!text) return null;
+  return <span className={s.star2}>{d.nakshatra ? text : `${t('reveal.nama')}: ${text}`}</span>;
 }

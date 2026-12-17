@@ -20,7 +20,7 @@ type Props = {
 export function WishCard({ wish, title, subtitle, href, delay, badge }: Props) {
   const hero = wish === 'marriage';
   return (
-    <a className={hero ? `${s.card} ${s.hero}` : s.card} href={href} data-testid="wish-card" data-wish={wish}
+    <a className={[s.card, hero && s.hero, hero && badge && s.withBadge].filter(Boolean).join(' ')} href={href} data-testid="wish-card" data-wish={wish}
       style={{ '--d': `${delay}ms` } as CSSProperties}>
       {hero ? <Rings /> : <span className={s.art}><Art wish={wish} /></span>}
       <span className={s.text}>
