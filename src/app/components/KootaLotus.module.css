@@ -1,0 +1,57 @@
+/* Design 2.0 ashtakoota lotus (design/handoff-2/Match.dc.html). Petals bloom at 150 + 110i ms, fills grow at
+   700 + 140i ms, labels fade in at 900 + 140i ms, the burst fires at 2.3 s. base.css turns every animation off
+   under Reduce Motion, so each element rests in its final state there. */
+.lotus { position: relative; width: 340px; height: 340px; margin: 0 auto; }
+.svg { display: block; overflow: visible; }
+.noHit { pointer-events: none; }
+
+.aura { transform-box: fill-box; transform-origin: center; animation: global(az2-glow) var(--az-sky-glow) ease-in-out infinite; }
+
+.petalSlot { transition: opacity 450ms var(--az-ease-out); }
+.petalSlot[data-dim] { opacity: 0.45; }
+.bloom { transform-box: view-box; transform-origin: 170px 170px; animation: global(az2-bloom) 900ms var(--az-ease-spring) var(--d, 0ms) backwards; }
+.fill { transform-box: view-box; transform-origin: 170px 170px; animation: lotus-grow 1.1s var(--az-ease-out) var(--d, 0ms) backwards; }
+@keyframes lotus-grow { from { transform: scale(0.25); } }
+
+.petal { cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent; }
+.outline { fill: rgba(255, 111, 145, 0.08); stroke: rgba(255, 194, 207, 0.7); stroke-width: 1.2; transition: stroke 400ms, stroke-width 400ms; }
+.outline[data-zero] { stroke-dasharray: 3 3; }
+.outline[data-on] { stroke: #FFE7A3; stroke-width: 2.5; }
+.petal:focus-visible .outline { stroke: var(--az-sun); stroke-width: 3; stroke-dasharray: none; }
+.vein { fill: none; stroke: rgba(255, 246, 230, 0.35); stroke-width: 1; }
+
+.disc { fill: var(--az-bg); transform-box: fill-box; transform-origin: center; animation: global(az2-pop) 600ms var(--az-ease-spring) 200ms backwards; }
+.ring { fill: none; stroke: var(--az-sun); stroke-width: 2; stroke-dasharray: 3 4; }
+.spark { fill: var(--az-lotus-tip); opacity: 0; animation: global(az2-burst) 1s var(--az-ease-out) 2.3s both; }
+.sparkGold { fill: #FFE7A3; }
+
+.points {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  font-family: var(--font-display-en);
+  font-size: calc(12.5px * var(--az-scale));
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: rgba(255, 246, 230, 0.78);
+  white-space: nowrap;
+  pointer-events: none;
+  transition: color 400ms;
+  animation: global(az2-fade) 800ms ease-out var(--d, 0ms) backwards;
+}
+.points[data-on] { color: #FFE7A3; }
+
+.centre {
+  position: absolute;
+  left: 123px;
+  top: 130px;
+  width: 94px;
+  height: 80px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  color: var(--az-ink);
+}
+.score { font-family: var(--az-font-numerals); font-variant-numeric: tabular-nums; font-size: 38px; font-weight: 600; line-height: 1; }
+.of { margin-top: 2px; font-size: 12px; line-height: 1.3; color: var(--az-ink-muted); text-align: center; }

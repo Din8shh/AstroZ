@@ -1,16 +1,16 @@
-/* Ported from bundle.css: .az-dosha */
-.dosha { display: flex; flex-direction: column; gap: var(--az-space-3); padding: var(--az-space-4); border-radius: var(--az-radius-card); border: 1px solid var(--az-line); }
-.mixed { background: var(--az-caution-soft); }
-.good { background: var(--az-leaf-soft); }
-.avoid { background: var(--az-avoid-soft); }
-.head { display: flex; align-items: center; flex-wrap: wrap; gap: var(--az-space-2); }
-.icon { color: var(--az-caution-ink); display: inline-flex; }
-.good .icon { color: var(--az-leaf-ink); }
-.avoid .icon { color: var(--az-avoid-ink); }
-.title { flex: 1; min-width: 50%; font-size: calc(var(--fs-title) * var(--az-scale)); font-weight: 600; line-height: 1.45; }
-.body { line-height: 1.6; margin: 0; }
-.helps { display: flex; flex-direction: column; gap: 6px; padding: var(--az-space-3); border-radius: var(--az-radius-md); background: var(--az-surface); }
+/* Design 2.0 calm dosha rows: a check in a soft green circle, or a half-diya in amber when present. */
+.dosha { display: flex; gap: 12px; padding: 12px 0; border-top: 1px solid var(--az-line); }
+.mark { flex: none; display: flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 50%; background: var(--az-leaf-soft); color: var(--az-leaf-ink); }
+.mark svg { stroke-width: 2.6; }
+.dosha[data-present='true'] .mark svg { stroke-width: 1.8; }
+.dosha[data-present='true'] .mark { background: var(--az-caution-soft); color: var(--az-caution-ink); }
+.main { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; }
+.title { margin: 0; font-size: calc(15px * var(--az-scale)); font-weight: 600; line-height: 1.45; }
+.state { color: var(--az-leaf-ink); }
+.dosha[data-present='true'] .state { color: var(--az-caution-ink); }
+.body { margin: 0; font-size: calc(13.5px * var(--az-scale)); line-height: 1.5; color: var(--az-ink-muted); }
+.helps { align-self: stretch; display: flex; flex-direction: column; gap: 6px; margin-top: 4px; padding: 12px; border-radius: 16px; background: var(--az-caution-soft); }
 .helpsTitle { font-size: calc(var(--fs-label) * var(--az-scale)); font-weight: 600; }
 .helps ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
-.helps li { display: flex; gap: var(--az-space-2); align-items: flex-start; font-size: calc(var(--fs-label) * var(--az-scale)); line-height: 1.55; }
+.helps li { display: flex; gap: 8px; align-items: flex-start; font-size: calc(var(--fs-label) * var(--az-scale)); line-height: 1.5; }
 .check { color: var(--az-leaf-ink); margin-top: 2px; display: inline-flex; }

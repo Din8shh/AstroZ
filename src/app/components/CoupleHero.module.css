@@ -1,0 +1,39 @@
+/* Design 2.0 couple row: laid out on the board's 390 px grid and centred, so at 360 px only empty margin is cut. */
+.row { position: relative; width: 390px; height: 112px; left: 50%; margin-left: -195px; }
+.arc { position: absolute; inset: 0; }
+.arc path { fill: none; stroke: rgba(255, 231, 163, 0.45); stroke-width: 1.5; stroke-dasharray: 3 6; animation: global(az2-dash) 1.6s linear infinite; }
+
+/* The arc's centre is (195, 265.2) and its ends are ±32.3° from the top; the star rides at radius 200.2. */
+.orbit { position: absolute; left: 195px; top: 265.2px; width: 0; height: 0; transform: rotate(0deg); animation: couple-travel 3.2s cubic-bezier(0.65, 0, 0.35, 1) infinite alternate; }
+@keyframes couple-travel { from { transform: rotate(-32.3deg); } to { transform: rotate(32.3deg); } }
+.star { position: absolute; left: -9px; top: calc(-200.2px - 9px); fill: #FFE7A3; }
+
+.person {
+  position: absolute;
+  top: 6px;
+  width: 120px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  color: var(--az-starlight);
+  animation: global(az2-pop) 600ms var(--az-ease-spring) var(--d, 0ms) backwards;
+}
+.person[data-side='bride'] { left: 22px; }
+.person[data-side='groom'] { left: 248px; }
+.avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--az-kumkum);
+  color: #ffffff;
+  font-size: 20px;
+  font-weight: 700;
+  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.08), 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+.person[data-side='groom'] .avatar { background: var(--az-person-2); }
+.name { max-width: 100%; margin-top: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: calc(15px * var(--az-scale)); font-weight: 600; line-height: 1.4; }
+.star2 { font-size: calc(12px * var(--az-scale)); line-height: 1.4; opacity: 0.78; }
