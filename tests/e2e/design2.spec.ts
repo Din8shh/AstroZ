@@ -173,7 +173,7 @@ test.describe('People screens', () => {
     await addPerson(page, 'Kiran', '1993-08-16', '10:15', ['Hyder', 'Hyderabad'], 'Spouse', 'Male');
   });
 
-  test.fixme('Reveal: four fact tiles for Meghana (Vrishabha, Rohini 3, Meena, Magha)', async ({ page }) => {
+  test('Reveal: four fact tiles for Meghana (Vrishabha, Rohini 3, Meena, Magha)', async ({ page }) => {
     await page.goto('./#/family');
     await page.getByRole('link', { name: /Meghana/ }).click();
     const tiles = page.getByTestId('fact-tile');

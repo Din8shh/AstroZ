@@ -26,7 +26,7 @@ test.beforeEach(async ({ page }) => {
 test('add a person with a birth time: Reveal shows rasi, nakshatra, lagna and nama nakshatra', async ({ page }) => {
   await addPerson(page, { name: 'Sravani', date: '1995-08-14', time: '05:40', city: ['Vijay', 'Vijayawada'], relation: 'Me' });
   await expect(page.getByRole('heading', { name: 'Your chart is ready' })).toBeVisible({ timeout: 15_000 });
-  await expect(page.getByText('Sravani · 14 August 1995 · Vijayawada')).toBeVisible();
+  await expect(page.getByText('Sravani · 14 Aug 1995, 05:40 · Vijayawada')).toBeVisible();
   await expect(page.getByTestId('reveal-lagna')).toContainText('Karkataka'); // independent chart fixture: lagna 4
   await expect(page.getByText('Uttara Bhadra · 2')).toBeVisible(); // fixture: nakshatra 26, pada 2
   await expect(page.getByTestId('reveal-nama')).toContainText('Shatabhisha');
