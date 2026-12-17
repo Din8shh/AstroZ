@@ -203,7 +203,12 @@ export type MuhurthamWindowView = {
   /** Lagna rising at the window's start: information only, not scored yet. */
   lagna: { rasi: number; name: Name };
   door?: { door: Door; group: string | null; fits: boolean };
+  /** The panchangam day of this window (sunrise to next sunrise), for drawing its mini day wheel. */
+  sun: { sunrise: LocalTime; sunset: LocalTime; nextSunrise: LocalTime };
 };
+
+/** One searched day: `exclusion` is that day's main exclusion when it had no window (the one counted in `exclusions`). */
+export type MuhurthamDay = { date: string; exclusion?: { ruleId: string; values: Record<string, unknown> } };
 
 export type MuhurthamResult = {
   event: EventId;
@@ -214,6 +219,8 @@ export type MuhurthamResult = {
   daysSearched: number;
   /** Why days had no window: the main exclusion of each such day, counted. */
   exclusions: { ruleId: string; days: number; values: Record<string, unknown> }[];
+  /** Every searched day in date order (daysSearched entries), each with its main exclusion if it had no window. */
+  days: MuhurthamDay[];
   /** Gruhapravesam only: the entry-direction table (door → tithi group, null = no rule yet) and the checklist ids. */
   guide?: { byDoor: Record<Door, string | null>; groups: Record<string, number[]>; checklist: { id: string; when: string | null }[] };
   ms: number;

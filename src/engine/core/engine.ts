@@ -16,7 +16,7 @@ import { dayExclusions, scoreDay, type DayContext, type DayHead, type VaraId, ty
 import muhurthamTable from '../tables/muhurtham.json';
 import futureTable from '../tables/future.json';
 import tarabalamTable from '../tables/tarabalam.json';
-import type { Door, MuhurthamQuery, MuhurthamResult, MuhurthamWindowView } from '../api';
+import type { Door, MuhurthamDay, MuhurthamQuery, MuhurthamResult, MuhurthamWindowView } from '../api';
 import { futureDetail, futureOutlook, jobOutlook, kshayaUgadiToday, yearOutlook, type OutlookDeps } from './outlook';
 import type { FutureDetailInput, FutureInput, JobOutlookInput, YearOutlookInput } from '../api';
 import nakshatraTable from '../tables/nakshatras.json';
@@ -200,6 +200,7 @@ export function createEngine(load: () => Promise<Ephemeris>): AstroEngine {
       people: w.people.map((p) => ({ id: p.id, tara: { number: p.tara, name: taraName(p.tara) }, taraStatus: p.taraStatus, house: p.house, chandraStatus: p.chandraStatus })),
       lagna: { rasi: lagnaRasi, name: rasiName(lagnaRasi) },
       ...(w.door && { door: w.door }),
+      sun: { sunrise: L(ctx.sunrise), sunset: L(ctx.sunset), nextSunrise: L(ctx.nextSunrise) },
     };
   };
 
@@ -408,12 +409,16 @@ export function createEngine(load: () => Promise<Ephemeris>): AstroEngine {
       };
       const views: MuhurthamWindowView[] = [];
       const kept: { w: Window; ctx: DayContext; d: ReturnType<typeof computeDay> }[] = [];
+      const days: MuhurthamDay[] = [];
       for (let i = 0; i < q.days; i++) {
         const date = addDays(q.from, i);
         const s = scan(date);
-        if (!s) continue;
-        if (s.r.best && s.ctx && s.d) kept.push({ w: s.r.best, ctx: s.ctx, d: s.d });
-        else for (const x of s.r.excluded) {
+        if (!s) { days.push({ date }); continue; } // no sunrise (polar): nothing to show, nothing counted
+        if (s.r.best && s.ctx && s.d) { kept.push({ w: s.r.best, ctx: s.ctx, d: s.d }); days.push({ date }); continue; }
+        // The calendar marks each day with the same main exclusion that `exclusions` counts (at most one per day).
+        const main = s.r.excluded[0];
+        days.push(main ? { date, exclusion: { ruleId: main.ruleId, values: main.values } } : { date });
+        for (const x of s.r.excluded) {
           const c = counts.get(x.ruleId) ?? { days: 0, values: x.values };
           c.days++;
           counts.set(x.ruleId, c);
@@ -436,6 +441,7 @@ export function createEngine(load: () => Promise<Ephemeris>): AstroEngine {
           checklist: muhurthamTable.events.gruhapravesam.checklist,
         } }),
         exclusions: [...counts.entries()].map(([ruleId, c]) => ({ ruleId, days: c.days, values: c.values })).sort((a, b) => b.days - a.days),
+        days,
         ms: Math.round(performance.now() - t0),
       };
     },
