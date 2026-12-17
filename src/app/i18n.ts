@@ -2,10 +2,12 @@ import te from '../content/te.json';
 import en from '../content/en.json';
 import { useSettings } from './store/settings';
 import type { Lang } from './types';
+import { splitDuration } from './dayWheel';
 
 export type MessageKey = Exclude<keyof typeof en, '$source' | '$pending'>;
 
-const { $pending: _pending, ...teMessages } = te;
+// $pending: keys still in English; $draft: Telugu drafted by Claude for a person to rewrite (both lists, not messages).
+const { $pending: _pending, $draft: _draft, ...teMessages } = te;
 const catalogs: Record<Lang, Record<MessageKey, string>> = { te: teMessages, en };
 
 /** Message for `key`, with {placeholders} filled from `vars`. */
@@ -24,4 +26,11 @@ export function useT(): (key: MessageKey, vars?: Record<string, string>) => stri
 export function useName(): (n: { en: string; te: string | null }) => string {
   const lang = useSettings((s) => s.lang);
   return (n) => (lang === 'te' && n.te ? n.te : n.en);
+}
+
+/** A duration in minutes as "1 h 8 min", "2 h" or "24 min" (time.hm / time.h / time.m). */
+export function formatDuration(t: (key: MessageKey, vars?: Record<string, string>) => string, minutes: number): string {
+  const { h, m } = splitDuration(minutes);
+  if (h && m) return t('time.hm', { h: String(h), m: String(m) });
+  return h ? t('time.h', { h: String(h) }) : t('time.m', { m: String(m) });
 }

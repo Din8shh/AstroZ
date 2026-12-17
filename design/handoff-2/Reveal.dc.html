@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="te">
+<head>
+<meta charset="utf-8">
+<title>Reveal · your birth sky</title>
+<script src="./_runtime/react.js"></script><script src="./_runtime/react-dom.js"></script><script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="./az2.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..700&amp;family=Noto+Sans:wght@400..700&amp;family=Noto+Sans+Telugu:wght@400..700&amp;family=Ramabhadra&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0B0A26}
+a{color:inherit}a:hover{color:inherit}
+</style>
+</helmet>
+<div class="az2" style="width: 100%; height: 844px; position: relative; overflow: hidden; background: radial-gradient(130% 60% at 50% 25%, #2B2370 0%, #141038 60%, #0B0A26 100%); color: #FFF6E6; font-family: {{c.body}}">
+
+  <svg aria-hidden="true" width="390" height="460" viewBox="0 0 390 460" style="position: absolute; left: 0; top: 0; overflow: visible">
+    <defs><radialGradient id="mg"><stop offset="0" stop-color="#E8E4FF" stop-opacity=".45"></stop><stop offset="1" stop-color="#9C8CFF" stop-opacity="0"></stop></radialGradient><radialGradient id="ag"><stop offset="0" stop-color="#FF9A4D" stop-opacity=".6"></stop><stop offset="1" stop-color="#FF6A2D" stop-opacity="0"></stop></radialGradient></defs>
+    <sc-if value="{{show}}" hint-placeholder-val="{{ true }}">
+      <g style="transform-origin: 195px 210px; animation: az-rewind 3.2s cubic-bezier(.65,0,.35,1) backwards">
+        <sc-for list="{{stars}}" as="s" hint-placeholder-count="90">
+          <circle cx="{{s.x}}" cy="{{s.y}}" r="{{s.r}}" fill="#FFF3D6" class="a-twinkle" style="--d: {{s.d}}; --tw: {{s.tw}}"></circle>
+        </sc-for>
+      </g>
+    </sc-if>
+    <g class="ease" style="opacity: {{conOp}}">
+      <g transform="translate(240 70)">
+        <circle cx="0" cy="0" r="1.6" fill="#DCE6FF"></circle><circle cx="9" cy="-5" r="1.3" fill="#DCE6FF"></circle><circle cx="14" cy="4" r="1.5" fill="#DCE6FF"></circle><circle cx="5" cy="9" r="1.2" fill="#DCE6FF"></circle><circle cx="-6" cy="7" r="1.1" fill="#DCE6FF"></circle><circle cx="20" cy="-2" r="1" fill="#DCE6FF"></circle>
+        <sc-if value="{{isTe}}" hint-placeholder-val="{{ true }}"><text x="8" y="28" fill="rgba(255,246,230,.6)" font-size="11" text-anchor="middle" font-family="Noto Sans Telugu, sans-serif">కృత్తిక</text></sc-if><sc-if value="{{isEn}}" hint-placeholder-val="{{ false }}"><text x="8" y="28" fill="rgba(255,246,230,.6)" font-size="11" text-anchor="middle" font-family="Noto Sans, sans-serif">Krittika</text></sc-if>
+      </g>
+      <sc-if value="{{lines}}" hint-placeholder-val="{{ true }}">
+        <path d="M110 250L140 214L182 172L206 196L240 222" fill="none" stroke="#F5C43A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="a-draw" style="--len: 200; --dur: 1.4s"></path>
+      </sc-if>
+      <circle cx="110" cy="250" r="22" fill="url(#ag)" class="a-glow"></circle>
+      <circle cx="110" cy="250" r="5.5" fill="#FFB27A"></circle>
+      <circle cx="140" cy="214" r="3.2" fill="#FFF3D6"></circle>
+      <circle cx="182" cy="172" r="3.6" fill="#FFF3D6"></circle>
+      <circle cx="206" cy="196" r="3" fill="#FFF3D6"></circle>
+      <circle cx="240" cy="222" r="3.4" fill="#FFF3D6"></circle>
+    </g>
+    <g class="slide" style="transform: translate({{moonX}}px, {{moonY}}px); transition-duration: 1.6s; opacity: {{moonOp}}">
+      <circle r="40" fill="url(#mg)" class="a-glow"></circle>
+      <circle r="16" fill="#241E5A"></circle>
+      <path d="{{moonPath}}" fill="#FFF6DD"></path>
+    </g>
+  </svg>
+
+  <div class="ease" style="position: absolute; left: 0; right: 0; top: 286px; text-align: center; opacity: {{nameOp}}; transform: translateY({{nameY}}px)">
+    <div style="font-size: 13px; letter-spacing: {{c.track}}; text-transform: uppercase; opacity: .7">{{c.birthStar}}</div>
+    <div style="font-family: {{c.display}}; font-weight: {{c.dw}}; font-size: 38px; line-height: 1.3; color: #FFE7A3">{{c.rohini}}</div>
+  </div>
+
+  <header style="position: absolute; top: 0; left: 0; right: 0; height: 64px; padding: 0 12px; display: flex; align-items: center; justify-content: space-between">
+    <a href="Main.dc.html" aria-label="{{c.close}}" class="tap" style="width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,.08)">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg>
+    </a>
+    <div style="display: flex; gap: 8px">
+      <button onClick="{{toggleLang}}" class="tap" style="height: 40px; padding: 0 14px; border-radius: 999px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14); font-size: 14px; font-weight: 700">{{c.other}}</button>
+      <button onClick="{{replay}}" aria-label="{{c.replay}}" class="tap" style="width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14)">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path><path d="M3 3v5h5"></path></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="ease" style="position: absolute; left: 24px; right: 24px; top: 520px; text-align: center; opacity: {{counterOp}}; transform: translateY({{counterY}}px)">
+    <div style="font-size: 14px; opacity: .75">{{c.turning}}</div>
+    <div style="font-family: Fraunces, 'Noto Sans Telugu', serif; font-variant-numeric: tabular-nums; font-size: 38px; line-height: 1.25; margin-top: 8px; letter-spacing: -.3px; white-space: nowrap">{{dateText}}</div>
+    <div style="font-family: Fraunces, 'Noto Sans Telugu', serif; font-size: 18px; opacity: .8; margin-top: 4px">{{c.timePlace}}</div>
+    <p style="margin: 22px auto 0; max-width: 300px; font-size: 13.5px; line-height: 1.6; opacity: .7">{{c.calcSub}}</p>
+  </div>
+
+  <sc-if value="{{revealed}}" hint-placeholder-val="{{ true }}">
+    <section class="a-sheet" style="position: absolute; left: 0; right: 0; bottom: 0; height: 474px; background: #FFF8EE; color: #2B1D14; border-radius: 30px 30px 0 0; padding: 22px 16px 20px; box-shadow: 0 -16px 48px rgba(0,0,0,.35); display: flex; flex-direction: column">
+      <div style="display: flex; align-items: center; gap: 10px">
+        <svg class="a-pop" style="--d: 300ms" width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4Z" fill="#F5C43A"></path><circle cx="19" cy="4" r="1.6" fill="#E5484D"></circle></svg>
+        <h1 class="a-blur" style="--d: 200ms; margin: 0; font-family: {{c.display}}; font-weight: {{c.dw}}; font-size: 26px; line-height: 1.3">{{c.title}}</h1>
+      </div>
+      <p class="a-blur" style="--d: 300ms; margin: 4px 0 14px; font-size: 13.5px; color: #6B5848">{{c.who}}</p>
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+        <sc-for list="{{facts}}" as="f" hint-placeholder-count="4">
+          <div class="a-rise" style="--d: {{f.d}}; position: relative; background: #FFFFFF; border: 1px solid #EFE2CF; border-radius: 20px; padding: 12px 12px 12px 14px; min-height: 112px; box-shadow: 0 8px 24px rgba(43,29,20,.06)">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 6px">
+              <span style="font-size: 12.5px; font-weight: 600; color: #8A6A4F; letter-spacing: {{c.track}}; text-transform: uppercase; line-height: 1.4">{{f.label}}</span>
+              <svg width="30" height="30" viewBox="-15 -15 30 30" aria-hidden="true" style="flex: none">
+                <sc-for list="{{f.wheel}}" as="w" hint-placeholder-count="12">
+                  <path d="{{w.d}}" fill="{{w.fill}}"></path>
+                </sc-for>
+              </svg>
+            </div>
+            <div style="font-family: {{c.display}}; font-weight: {{c.dw}}; font-size: 22px; line-height: 1.3; margin-top: 4px">{{f.value}}</div>
+            <div style="font-size: 12.5px; line-height: 1.45; color: #6B5848; margin-top: 2px">{{f.sub}}</div>
+          </div>
+        </sc-for>
+      </div>
+      <p class="a-fade" style="--d: 900ms; margin: 12px 2px 0; font-size: 12.5px; line-height: 1.55; color: #6B5848">{{c.note}}</p>
+      <div style="flex: 1"></div>
+      <a href="Wishes.dc.html" class="a-rise tap" style="--d: 1s; position: relative; overflow: hidden; height: 56px; border-radius: 18px; background: #2B1D14; color: #FFF8EE; display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 16px; font-weight: 700; box-shadow: 0 10px 28px rgba(43,29,20,.25)">
+        <span aria-hidden="true" class="a-shimmer" style="--d: 2s; position: absolute; top: 0; bottom: 0; left: 0; width: 70px; background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,231,163,.35), rgba(255,255,255,0))"></span>
+        <span style="position: relative">{{c.cta}}</span>
+        <svg style="position: relative" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+      </a>
+    </section>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"lang":{"editor":"enum","options":["te","en"],"default":"te"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    let seed = 23; const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+    this.stars = Array.from({ length: 95 }, () => ({ x: (-80 + rnd() * 550).toFixed(1), y: (-90 + rnd() * 600).toFixed(1), r: (0.4 + rnd() * 1.4).toFixed(2), d: Math.round(rnd() * 4000) + 'ms', tw: (2 + rnd() * 3.5).toFixed(2) + 's' }));
+    this.state = { lang: null, k: 0, phase: 'rewind', show: true };
+  }
+  reduced() { return typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches; }
+  componentDidMount() { this.play(); }
+  componentWillUnmount() { this.stop(); }
+  stop() { cancelAnimationFrame(this.raf); (this.timers || []).forEach(clearTimeout); this.timers = []; }
+  play() {
+    this.stop();
+    if (this.reduced()) { this.setState({ k: 1, phase: 'reveal', show: true }); return; }
+    this.setState({ k: 0, phase: 'rewind', show: true });
+    const t0 = performance.now(), D = 3000;
+    const step = (ts) => { const x = Math.min(1, (ts - t0) / D); const e = 1 - Math.pow(1 - x, 4); this.setState({ k: e }); if (x < 1) this.raf = requestAnimationFrame(step); };
+    this.raf = requestAnimationFrame(step);
+    this.timers = [setTimeout(() => this.setState({ phase: 'settle' }), 3100), setTimeout(() => this.setState({ phase: 'reveal' }), 5200)];
+  }
+  renderVals() {
+    const te = (this.state.lang || this.props.lang || 'te') === 'te';
+    const MT = ['జనవరి', 'ఫిబ్రవరి', 'మార్చి', 'ఏప్రిల్', 'మే', 'జూన్', 'జులై', 'ఆగస్టు', 'సెప్టెంబర్', 'అక్టోబర్', 'నవంబర్', 'డిసెంబర్'];
+    const ME = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const a = Date.UTC(2026, 11, 17), b = Date.UTC(1996, 2, 25); const d = new Date(a + (b - a) * this.state.k);
+    const dateText = d.getUTCDate() + ' ' + (te ? MT : ME)[d.getUTCMonth()] + ' ' + d.getUTCFullYear();
+    const C = te ? {
+      body: "'Noto Sans Telugu', 'Noto Sans', sans-serif", display: "Ramabhadra, 'Noto Sans Telugu', sans-serif", dw: 400, track: '0', other: 'EN',
+      close: 'మూసివేయండి', replay: 'మళ్లీ చూపించు', turning: 'ఆకాశాన్ని మీ పుట్టిన క్షణానికి తిప్పుతున్నాం', timePlace: '05:42 · విజయవాడ',
+      calcSub: 'విజయవాడ సూర్యోదయం, ఆ రోజు నక్షత్రాలు చూస్తున్నాం. ఇంటర్నెట్ అవసరం లేదు.', birthStar: 'జన్మ నక్షత్రం', rohini: 'రోహిణి', krittika: 'కృత్తిక',
+      title: 'మీ జాతకం సిద్ధం', who: 'మేఘన · 25 మార్చి 1996, 05:42 · విజయవాడ', note: 'పెళ్లి పొంతనలో జన్మ నక్షత్రం, పేరు బలంలో నామ నక్షత్రం వాడతాం.', cta: 'మీ కోరికలు చూడండి',
+      f: [['రాశి', 'వృషభం', 'చంద్రుడు ఉన్న రాశి'], ['నక్షత్రం · పాదం', 'రోహిణి · 3', 'జన్మ నక్షత్రం'], ['లగ్నం', 'మీనం', '05:42 సమయం నుంచి'], ['నామ నక్షత్రం', 'మఖ', 'పేరులోని “మే” అక్షరం నుంచి']]
+    } : {
+      body: "'Noto Sans', 'Noto Sans Telugu', system-ui, sans-serif", display: 'Fraunces, Georgia, serif', dw: 600, track: '.08em', other: 'తె',
+      close: 'Close', replay: 'Play again', turning: 'Turning the sky back to the moment you were born', timePlace: '05:42 · Vijayawada',
+      calcSub: "Looking at Vijayawada's sunrise and that day's stars. No internet needed.", birthStar: 'Birth star', rohini: 'Rohini', krittika: 'Krittika',
+      title: 'Your chart is ready', who: 'Meghana · 25 Mar 1996, 05:42 · Vijayawada', note: 'Marriage matching uses the birth star; name strength uses the nama nakshatram.', cta: 'See your wishes',
+      f: [['Rasi', 'Vrishabha', "The Moon's sign"], ['Nakshatram · pada', 'Rohini · 3', 'Birth star'], ['Lagna', 'Meena', 'From the 05:42 birth time'], ['Nama nakshatram', 'Magha', 'From “Me”, the first sound of the name']]
+    };
+    const ph = this.state.phase; const settled = ph !== 'rewind'; const rev = ph === 'reveal';
+    const seg = (i, n, lit) => { const a1 = (i / n) * 2 * Math.PI - Math.PI / 2, a2 = ((i + 1) / n) * 2 * Math.PI - Math.PI / 2, g = 0.06; const P = (a, r) => (r * Math.cos(a)).toFixed(2) + ' ' + (r * Math.sin(a)).toFixed(2);
+      return { d: `M${P(a1 + g, 6)}L${P(a1 + g, 14)}A14 14 0 0 1 ${P(a2 - g, 14)}L${P(a2 - g, 6)}A6 6 0 0 0 ${P(a1 + g, 6)}Z`, fill: lit ? '#C8102E' : '#EFE2CF' }; };
+    const wheel = (n, lit) => Array.from({ length: n }, (_, i) => seg(i, n, lit(i)));
+    const facts = C.f.map((x, i) => ({ label: x[0], value: x[1], sub: x[2], d: 350 + i * 110 + 'ms',
+      wheel: i === 0 ? wheel(12, (j) => j === 1) : i === 1 ? wheel(4, (j) => j === 2) : i === 2 ? wheel(12, (j) => j === 11) : wheel(27, (j) => j === 9) }));
+    const e = 67, r = 16, kx = Math.abs(Math.cos(e * Math.PI / 180) * r).toFixed(2);
+    return {
+      c: C, isTe: te, isEn: !te, dateText, facts, stars: this.stars, show: this.state.show,
+      conOp: settled ? 1 : 0, lines: settled, nameOp: settled ? 1 : 0, nameY: 0,
+      moonX: settled ? 64 : 420, moonY: settled ? 176 : 40, moonOp: settled ? 1 : 0, moonPath: `M0 ${-r}A${r} ${r} 0 0 1 0 ${r}A${kx} ${r} 0 0 0 0 ${-r}Z`,
+      counterOp: rev ? 0 : 1, counterY: rev ? 30 : 0, revealed: rev,
+      toggleLang: () => this.setState({ lang: te ? 'en' : 'te' }),
+      replay: () => { this.setState({ show: false }); setTimeout(() => this.play(), 40); }
+    };
+  }
+}
+</script>
+</body>
+</html>

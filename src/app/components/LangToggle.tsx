@@ -13,7 +13,9 @@ export function LangToggle() {
   const setLang = useSettings((st) => st.setLang);
   const t = useT();
   return (
-    <div className={s.root} role="radiogroup" aria-label={t('lang.groupLabel')}>
+    <div className={s.root} role="radiogroup" aria-label={t('lang.groupLabel')} data-lang={lang}>
+      {/* Design 2.0: one turmeric thumb slides under the chosen language (spring, 500 ms). */}
+      <span className={s.thumb} aria-hidden="true" />
       {OPTIONS.map((o) => {
         const on = o.value === lang;
         return (

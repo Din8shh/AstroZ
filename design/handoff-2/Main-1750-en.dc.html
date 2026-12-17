@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="te">
+<head>
+<meta charset="utf-8">
+<title>Today · living sky</title>
+<script src="./_runtime/react.js"></script><script src="./_runtime/react-dom.js"></script><script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="./az2.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..700&amp;family=Noto+Sans:wght@400..700&amp;family=Noto+Sans+Telugu:wght@400..700&amp;family=Ramabhadra&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0E0C2C}
+a{color:inherit}a:hover{color:inherit}
+</style>
+</helmet>
+<div class="az2" style="width: 100%; height: 844px; position: relative; overflow: hidden; font-family: {{c.body}}; color: #2B1D14; background: #0E0C2C">
+
+  <div aria-hidden="true" style="position: absolute; inset: 0; background: {{skyBg}}"></div>
+  <svg aria-hidden="true" width="390" height="560" style="position: absolute; left: 0; top: 0; opacity: {{starOpacity}}; transform: translateY({{starShift}}px)">
+    <sc-for list="{{stars}}" as="s" hint-placeholder-count="40">
+      <circle cx="{{s.x}}" cy="{{s.y}}" r="{{s.r}}" fill="#FFF3D6" class="a-twinkle" style="--d: {{s.d}}; --tw: {{s.tw}}"></circle>
+    </sc-for>
+  </svg>
+  <sc-if value="{{night}}" hint-placeholder-val="{{ true }}">
+    <div aria-hidden="true" class="a-shoot" style="opacity: 0; position: absolute; left: 290px; top: 150px; width: 110px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, #FFFFFF, rgba(255,255,255,0))"></div>
+  </sc-if>
+
+  <div class="scroll" ref="{{setScroller}}" onScroll="{{onScroll}}" style="position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden">
+
+    <header style="height: 60px; padding: 0 16px; display: flex; align-items: center; justify-content: space-between; color: {{fg}}">
+      <div class="a-drop" style="display: flex; align-items: center; gap: 10px">
+        <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true">
+          <g fill="none" stroke="#F5C43A" stroke-width="1.6" stroke-linecap="round">
+            <path class="a-draw" style="--len: 90; --dur: 1.6s" d="M14 3 C20 8 20 20 14 25 C8 20 8 8 14 3 Z"></path>
+            <path class="a-draw" style="--len: 90; --dur: 1.6s; --d: 300ms" d="M3 14 C8 8 20 8 25 14 C20 20 8 20 3 14 Z"></path>
+          </g>
+          <circle cx="14" cy="14" r="2.2" fill="#E5484D"></circle>
+        </svg>
+        <span style="font-family: {{c.display}}; font-size: 22px; letter-spacing: 0.2px">{{c.app}}</span>
+      </div>
+      <div class="a-drop" role="group" aria-label="భాష / Language" style="--d: 120ms; position: relative; display: flex; width: 104px; height: 40px; padding: 4px; border-radius: 999px; background: {{chipBg}}; border: 1px solid {{chipLine}}">
+        <span aria-hidden="true" class="slide" style="position: absolute; top: 4px; left: {{thumbLeft}}px; width: 48px; height: 30px; border-radius: 999px; background: #F5C43A; box-shadow: 0 4px 14px rgba(245,196,58,.45)"></span>
+        <button aria-pressed="{{isTe}}" onClick="{{setTe}}" style="position: relative; flex: 1; font-family: 'Noto Sans Telugu', sans-serif; font-size: 16px; font-weight: 600; color: {{teColor}}" class="slide">తె</button>
+        <button aria-pressed="{{isEn}}" onClick="{{setEn}}" style="position: relative; flex: 1; font-size: 14px; font-weight: 700; letter-spacing: .5px; color: {{enColor}}" class="slide">EN</button>
+      </div>
+    </header>
+
+    <div class="a-blur" style="--d: 200ms; display: flex; gap: 8px; padding: 2px 16px 0; color: {{fg}}; font-size: 13px; font-weight: 500">
+      <span style="display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: 999px; background: {{chipBg}}; border: 1px solid {{chipLine}}; white-space: nowrap">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21Z"></path><circle cx="12" cy="9.5" r="2.5"></circle></svg>{{c.city}}
+      </span>
+      <span style="display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: 999px; background: {{chipBg}}; border: 1px solid {{chipLine}}; white-space: nowrap">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"></rect><path d="M4 10h16M9 3v4M15 3v4"></path></svg>{{c.date}}
+      </span>
+    </div>
+
+    <div style="position: relative; width: 340px; height: 340px; margin: 26px auto 0; transform: {{dialTransform}}; opacity: {{dialOpacity}}; transform-origin: 50% 0">
+      <svg viewBox="0 0 340 340" width="340" height="340" role="img" aria-label="{{dialLabel}}" onPointerDown="{{down}}" onPointerMove="{{move}}" onPointerUp="{{up}}" onPointerCancel="{{up}}" style="touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: {{cursor}}; overflow: visible">
+        <defs>
+          <radialGradient id="sunGlow"><stop offset="0" stop-color="#FFE08A" stop-opacity=".95"></stop><stop offset="1" stop-color="#FFB547" stop-opacity="0"></stop></radialGradient>
+          <radialGradient id="moonGlow"><stop offset="0" stop-color="#E8E4FF" stop-opacity=".7"></stop><stop offset="1" stop-color="#9C8CFF" stop-opacity="0"></stop></radialGradient>
+          <filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4"></feGaussianBlur></filter>
+        </defs>
+        <line x1="-16" y1="170" x2="356" y2="170" stroke="{{fgFaint}}" stroke-width="1" stroke-dasharray="2 6"></line>
+        <path d="{{dayTrack}}" fill="none" stroke="{{trackDay}}" stroke-width="18" class="a-ring" style="--len: 440"></path>
+        <path d="{{nightTrack}}" fill="none" stroke="{{trackNight}}" stroke-width="18" class="a-ring" style="--len: 440; --d: 200ms"></path>
+        <sc-for list="{{ticks}}" as="k" hint-placeholder-count="24">
+          <line x1="{{k.x1}}" y1="{{k.y1}}" x2="{{k.x2}}" y2="{{k.y2}}" stroke="{{fgFaint}}" stroke-width="{{k.w}}" stroke-linecap="round"></line>
+        </sc-for>
+        <path d="{{elapsed}}" fill="none" stroke="{{elapsedColor}}" stroke-width="3" stroke-linecap="round"></path>
+        <sc-for list="{{arcs}}" as="p" hint-placeholder-count="8">
+          <g>
+            <path d="{{p.d}}" fill="none" stroke="{{p.color}}" stroke-width="{{p.w}}" opacity="{{p.glow}}" filter="url(#soft)"></path>
+            <path d="{{p.d}}" fill="none" stroke="{{p.color}}" stroke-width="{{p.w}}" class="a-ring" style="--len: {{p.len}}; --d: {{p.delay}}"></path>
+            <path d="{{p.d}}" fill="none" stroke="{{p.hatch}}" stroke-width="{{p.w}}" stroke-dasharray="2 4"></path>
+          </g>
+        </sc-for>
+        <text x="-6" y="190" fill="{{fgSoft}}" font-size="11" font-family="Fraunces, serif" text-anchor="start">06:39</text>
+        <text x="346" y="190" fill="{{fgSoft}}" font-size="11" font-family="Fraunces, serif" text-anchor="end">17:44</text>
+        <text x="170" y="-2" fill="{{fgSoft}}" font-size="10" font-family="Fraunces, serif" text-anchor="middle">12:00</text>
+        <text x="{{midX}}" y="337" fill="{{fgSoft}}" font-size="10" font-family="Fraunces, serif" text-anchor="middle">00:00</text>
+        <g transform="translate({{bx}} {{by}})">
+          <circle r="16" fill="none" stroke="{{beadHalo}}" stroke-width="2" class="a-halo"></circle>
+          <sc-if value="{{dayBead}}" hint-placeholder-val="{{ false }}">
+            <g>
+              <circle r="30" fill="url(#sunGlow)" class="a-glow"></circle>
+              <g class="a-spin" style="--spd: 18s">
+                <path d="M0 -24V-19M0 24V19M-24 0H-19M24 0H19M-17 -17L-13.5 -13.5M17 17L13.5 13.5M-17 17L-13.5 13.5M17 -17L13.5 -13.5" stroke="#FFC23D" stroke-width="2.4" stroke-linecap="round"></path>
+              </g>
+              <circle r="12" fill="#FFB020" stroke="#FFF1C2" stroke-width="2"></circle>
+            </g>
+          </sc-if>
+          <sc-if value="{{nightBead}}" hint-placeholder-val="{{ true }}">
+            <g>
+              <circle r="30" fill="url(#moonGlow)" class="a-glow"></circle>
+              <circle r="13" fill="#2A2560" stroke="#CFC8FF" stroke-width="1"></circle>
+              <path d="{{moonPath}}" fill="#FFF6DD"></path>
+            </g>
+          </sc-if>
+        </g>
+      </svg>
+      <div style="position: absolute; left: 64px; top: 64px; width: 212px; height: 212px; border-radius: 50%; background: {{plate}}; border: 1px solid {{plateLine}}; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 0 22px; color: {{fg}}; pointer-events: none">
+        <div class="ease" style="font-size: 13px; font-weight: 600; letter-spacing: {{labelSpacing}}; text-transform: uppercase; opacity: .78">{{readLabel}}</div>
+        <div style="font-family: Fraunces, 'Noto Sans Telugu', serif; font-variant-numeric: tabular-nums; font-size: 54px; font-weight: 400; line-height: 1; margin-top: 4px; letter-spacing: -1px; font-variation-settings: 'opsz' 144">{{clock}}</div>
+        <div class="{{pillAnim}}" style="margin-top: 12px; display: inline-flex; align-items: center; gap: 7px; height: 30px; padding: 0 13px; border-radius: 999px; background: {{pillBg}}; color: {{pillFg}}; font-size: 14px; font-weight: 600; white-space: nowrap; max-width: 176px; overflow: hidden">
+          <span style="width: 8px; height: 8px; border-radius: 50%; background: {{pillDot}}; flex: none" class="a-breathe"></span>{{statusName}}
+        </div>
+        <div class="ease" style="margin-top: 8px; font-size: 12.5px; line-height: 1.4; opacity: .85; min-height: 18px">{{statusSub}}</div>
+      </div>
+    </div>
+
+    <div style="height: 52px; display: flex; align-items: center; justify-content: center; color: {{fgLow}}">
+      <sc-if value="{{scrubbed}}" hint-placeholder-val="{{ false }}">
+        <button class="a-pop tap" onClick="{{backToNow}}" style="display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 18px; border-radius: 999px; background: #F5C43A; color: #2B1D14; font-size: 14px; font-weight: 700; box-shadow: 0 8px 24px rgba(245,196,58,.4)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path><path d="M3 3v5h5"></path></svg>{{c.back}}
+        </button>
+      </sc-if>
+      <sc-if value="{{notScrubbed}}" hint-placeholder-val="{{ true }}">
+        <div class="a-fade" style="--d: 1.8s; display: inline-flex; align-items: center; gap: 8px; font-size: 13px; opacity: .8; padding: 0 24px; text-align: center">
+          <svg class="a-float" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12"></path><path d="M11 11.5V10a1.5 1.5 0 0 1 3 0v2"></path><path d="M14 11a1.5 1.5 0 0 1 3 0v1.5"></path><path d="M17 12a1.5 1.5 0 0 1 3 0v3a6 6 0 0 1-6 6h-2a6 6 0 0 1-5-2.7L4.3 15a1.5 1.5 0 0 1 2.4-1.8L8 15"></path></svg>{{c.hint}}
+        </div>
+      </sc-if>
+    </div>
+
+    <svg aria-hidden="true" width="390" height="64" viewBox="0 0 390 64" style="display: block; margin-top: -8px; margin-bottom: -26px">
+      <path fill="{{skyline}}" d="M0 64V52c10-1 18-6 26-6s14 5 22 6l4-14 4 14c8 0 12-3 20-3 6 0 10 2 14 3V64Z"></path>
+      <path fill="{{skyline}}" d="M34 50c-1-12 2-22 6-30M40 20c-8-4-16-2-20 2 6-1 12 0 20-2Zm0 0c6-6 14-7 20-4-7 0-13 2-20 4Zm0 0c4-7 2-13-2-16 1 6 0 11 2 16Zm0 0c8-1 14 3 16 8-5-4-11-6-16-8Z"></path>
+      <rect x="38.5" y="20" width="3" height="34" fill="{{skyline}}"></rect>
+      <path fill="{{skyline}}" d="M268 64V44h70v20Zm6-20V34h58v10Zm6-10V25h46v9Zm6-9v-8h34v8Zm4-8c0-6 6-10 13-10s13 4 13 10Zm11-10V3h4v4Zm-12 4h2v-4h-2Zm24 0h2v-4h-2Z"></path>
+      <path fill="{{skyline}}" d="M190 64V50l18-10 18 10v14Zm150 0V54h20l8-6 8 6h14v10Z"></path>
+      <path fill="{{skyline}}" d="M118 64c-1-14 3-26 8-34M126 30c-9-3-17 0-21 5 7-2 13-2 21-5Zm0 0c7-5 15-5 20-1-7-1-13 0-20 1Zm0 0c6 0 11 5 12 10-4-5-8-7-12-10Z"></path>
+      <rect x="124.5" y="30" width="3" height="34" fill="{{skyline}}"></rect>
+    </svg>
+
+    <div class="a-sheet" style="--d: 500ms; position: relative; background: #FFF8EE; border-radius: 30px 30px 0 0; padding: 12px 16px 120px; box-shadow: 0 -12px 40px rgba(8,6,30,.28)">
+      <div aria-hidden="true" style="width: 40px; height: 5px; border-radius: 3px; background: #E2D2BC; margin: 0 auto 14px"></div>
+      <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 12px">
+        <h1 style="margin: 0; font-family: {{c.display}}; font-weight: {{c.dw}}; font-size: 26px; line-height: 1.3; color: #2B1D14">{{c.panchangam}}</h1>
+        <span style="font-size: 12.5px; color: #6B5848; text-align: right">{{c.year}}</span>
+      </div>
+      <p style="margin: 2px 0 0; font-size: 13px; color: #8A6A4F">{{c.kicker}}</p>
+
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 14px">
+        <sc-for list="{{angas}}" as="a" hint-placeholder-count="4">
+          <div class="a-rise" style="--d: {{a.delay}}; position: relative; overflow: hidden; background: #FFFFFF; border: 1px solid #EFE2CF; border-radius: 22px; padding: 14px 14px 12px; min-height: 148px; box-shadow: 0 1px 2px rgba(43,29,20,.05), 0 8px 24px rgba(43,29,20,.06)">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start">
+              <span style="font-size: 12.5px; font-weight: 600; color: #8A6A4F; letter-spacing: {{labelSpacing}}; text-transform: uppercase">{{a.label}}</span>
+              <svg width="38" height="38" viewBox="-19 -19 38 38" aria-hidden="true" style="margin: -4px -4px 0 0">
+                <sc-if value="{{a.isMoon}}" hint-placeholder-val="{{ false }}">
+                  <g><circle r="15" fill="#2A2560"></circle><path d="{{a.moon}}" fill="#FFE7A3"></path><circle r="15" fill="none" stroke="#B8860B" stroke-opacity=".35"></circle></g>
+                </sc-if>
+                <sc-if value="{{a.isStars}}" hint-placeholder-val="{{ false }}">
+                  <g>
+                    <path d="M-11 -9L9 -11L11 9L-9 11Z" fill="none" stroke="#D9C6A8" stroke-dasharray="2 3"></path>
+                    <path d="{{a.starLine}}" stroke="#B8860B" stroke-width="1.6" class="a-draw" style="--len: 30; --dur: 1.2s"></path>
+                    <circle cx="-11" cy="-9" r="{{a.s1}}" fill="{{a.c1}}" class="a-twinkle" style="--tw: 2.6s"></circle>
+                    <circle cx="9" cy="-11" r="{{a.s2}}" fill="{{a.c2}}" class="a-twinkle" style="--tw: 3.4s; --d: .4s"></circle>
+                    <circle cx="11" cy="9" r="{{a.s3}}" fill="{{a.c3}}" class="a-twinkle" style="--tw: 3s; --d: .8s"></circle>
+                    <circle cx="-9" cy="11" r="{{a.s4}}" fill="{{a.c4}}" class="a-twinkle" style="--tw: 2.8s; --d: 1.2s"></circle>
+                  </g>
+                </sc-if>
+                <sc-if value="{{a.isYoga}}" hint-placeholder-val="{{ false }}">
+                  <g class="a-spin" style="--spd: 24s"><circle cx="-5" r="10" fill="#FFB020" fill-opacity=".85"></circle><circle cx="5" r="10" fill="#6C5CE7" fill-opacity=".55"></circle></g>
+                </sc-if>
+                <sc-if value="{{a.isKarana}}" hint-placeholder-val="{{ false }}">
+                  <g><circle r="14" fill="none" stroke="#D9C6A8" stroke-width="2"></circle><path d="M0 -14A14 14 0 0 1 0 14Z" fill="#E5484D" fill-opacity=".85" class="a-spin" style="--spd: 30s"></path></g>
+                </sc-if>
+              </svg>
+            </div>
+            <div class="{{a.flip}}" style="font-family: {{c.display}}; font-weight: {{c.dw}}; font-size: {{c.tileSize}}; line-height: 1.25; color: #2B1D14; margin-top: 6px">{{a.name}}</div>
+            <div style="font-size: 13px; color: #6B5848; margin-top: 3px; line-height: 1.4">{{a.until}}</div>
+            <div style="font-size: 12.5px; color: #8A6A4F; line-height: 1.4; min-height: 17px">{{a.next}}</div>
+            <div style="position: absolute; left: 14px; right: 14px; bottom: 10px; height: 4px; border-radius: 2px; background: #F3E6D2; overflow: hidden">
+              <div class="ease" style="height: 4px; width: {{a.pct}}%; border-radius: 2px; background: linear-gradient(90deg, #F5C43A, #E07A1F)"></div>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+
+      <div class="a-rise" style="--d: 900ms; display: flex; justify-content: space-between; margin-top: 10px; padding: 12px 16px; border-radius: 18px; background: linear-gradient(90deg, #FFF0C9, #FCE0D2); color: #2B1D14">
+        <span style="display: inline-flex; align-items: center; gap: 8px; font-size: 14px">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#B8860B" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3v3M5 9l2 1.5M19 9l-2 1.5M3 17h18M7 17a5 5 0 0 1 10 0"></path></svg>{{c.sunrise}} <b style="font-family: Fraunces, 'Noto Sans Telugu', serif; font-weight: 600">06:39</b>
+        </span>
+        <span style="display: inline-flex; align-items: center; gap: 8px; font-size: 14px">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C8102E" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 17h18M7 17a5 5 0 0 1 10 0M12 7v4M9 9l3 3 3-3"></path></svg>{{c.sunset}} <b style="font-family: Fraunces, 'Noto Sans Telugu', serif; font-weight: 600">17:44</b>
+        </span>
+      </div>
+
+      <h2 style="margin: 28px 0 2px; font-family: {{c.display}}; font-weight: {{c.dw}}; font-size: 22px; line-height: 1.3; color: #2B1D14">{{c.throughDay}}</h2>
+      <p style="margin: 0 0 12px; font-size: 13.5px; color: #6B5848">{{c.throughSub}}</p>
+      <ol style="list-style: none; margin: 0; padding: 0; position: relative">
+        <div aria-hidden="true" style="position: absolute; left: 63px; top: 10px; bottom: 10px; width: 2px; background: linear-gradient(#F5C43A, #E07A1F 45%, #4A3F8C 70%, #F5C43A)"></div>
+        <sc-for list="{{rows}}" as="r" hint-placeholder-count="11">
+          <li style="position: relative">
+            <button onClick="{{r.go}}" class="tap" style="width: 100%; display: flex; align-items: center; gap: 0; min-height: 50px; text-align: left; border-radius: 16px; background: {{r.bg}}; opacity: {{r.op}}; padding: 6px 10px 6px 0">
+              <span style="width: 54px; flex: none; text-align: right; font-family: Fraunces, 'Noto Sans Telugu', serif; font-variant-numeric: tabular-nums; font-size: 14px; font-weight: 600; color: #2B1D14">{{r.time}}</span>
+              <span style="width: 20px; flex: none; display: flex; justify-content: center; margin: 0 8px 0 0">
+                <span style="width: {{r.dot}}px; height: {{r.dot}}px; border-radius: 50%; background: {{r.color}}; box-shadow: 0 0 0 3px #FFF8EE, 0 0 0 {{r.ring}}px {{r.ringColor}}"></span>
+              </span>
+              <span style="flex: 1; min-width: 0">
+                <span style="display: block; font-size: 15px; font-weight: 600; color: #2B1D14; line-height: 1.35">{{r.name}}</span>
+                <span style="display: block; font-size: 12.5px; color: #6B5848">{{r.sub}}</span>
+              </span>
+              <sc-if value="{{r.isNow}}" hint-placeholder-val="{{ false }}">
+                <span class="a-pop" style="margin-right: 6px; height: 22px; padding: 0 8px; border-radius: 999px; background: #2B1D14; color: #FFF8EE; font-size: 11.5px; font-weight: 700; display: inline-flex; align-items: center">{{c.nowTag}}</span>
+              </sc-if>
+              <sc-if value="{{r.hasChip}}" hint-placeholder-val="{{ true }}">
+                <span style="height: 24px; padding: 0 10px; border-radius: 999px; background: {{r.chipBg}}; color: {{r.chipFg}}; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center">{{r.chip}}</span>
+              </sc-if>
+            </button>
+          </li>
+        </sc-for>
+      </ol>
+
+      <h2 style="margin: 28px 0 12px; font-family: {{c.display}}; font-weight: {{c.dw}}; font-size: 22px; line-height: 1.3; color: #2B1D14">{{c.yourWishes}}</h2>
+      <div class="scroll" style="display: flex; gap: 10px; overflow-x: auto; margin: 0 -16px; padding: 0 16px 6px">
+        <sc-for list="{{wishes}}" as="w" hint-placeholder-count="5">
+          <a href="{{w.href}}" class="tap lift" style="flex: none; width: 122px; padding: 14px 12px; border-radius: 20px; background: {{w.bg}}; display: flex; flex-direction: column; gap: 10px; color: #2B1D14">
+            <span style="width: 40px; height: 40px; border-radius: 14px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(43,29,20,.08)">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="{{w.ink}}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{w.icon}}"></path></svg>
+            </span>
+            <span style="font-size: 14px; font-weight: 600; line-height: 1.35">{{w.name}}</span>
+          </a>
+        </sc-for>
+      </div>
+      <p style="margin: 22px 0 0; font-size: 12.5px; line-height: 1.6; color: #6B5848">{{c.disclaimer}}</p>
+    </div>
+  </div>
+
+  <div class="ease" style="position: absolute; left: 0; right: 0; top: 0; height: 58px; padding: 0 16px; display: flex; align-items: center; justify-content: space-between; background: {{miniBg}}; backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); color: {{fg}}; opacity: {{miniOp}}; transform: translateY({{miniY}}px); pointer-events: {{miniPe}}; border-bottom: 1px solid {{chipLine}}">
+    <span style="display: inline-flex; align-items: center; gap: 10px">
+      <span style="font-family: Fraunces, 'Noto Sans Telugu', serif; font-size: 22px; font-variant-numeric: tabular-nums">{{clock}}</span>
+      <span style="display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border-radius: 999px; background: {{pillBg}}; color: {{pillFg}}; font-size: 12.5px; font-weight: 600"><span style="width: 7px; height: 7px; border-radius: 50%; background: {{pillDot}}"></span>{{statusName}}</span>
+    </span>
+    <span style="font-size: 13px; opacity: .8">{{c.city}}</span>
+  </div>
+
+  <nav aria-label="{{c.navLabel}}" class="a-rise" style="--d: 700ms; position: absolute; left: 12px; right: 12px; bottom: 14px; height: 68px; border-radius: 26px; background: rgba(255,248,238,.88); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); border: 1px solid rgba(234,219,198,.9); box-shadow: 0 12px 32px rgba(8,6,30,.22); display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); padding: 6px">
+    <span aria-hidden="true" style="position: absolute; left: 6px; top: 6px; width: calc((100% - 12px) / 5); height: 56px; border-radius: 20px; background: #2B1D14"></span>
+    <sc-for list="{{nav}}" as="n" hint-placeholder-count="5">
+      <a href="{{n.href}}" aria-current="{{n.current}}" class="tap" style="position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: {{n.color}}; font-size: 11.5px; font-weight: 600; border-radius: 20px">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{n.icon}}"></path></svg>
+        <span style="white-space: nowrap">{{n.label}}</span>
+      </a>
+    </sc-for>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"lang":{"editor":"enum","options":["te","en"],"default":"en"},"clock":{"editor":"enum","options":["live","06:50","13:50","17:50","20:35","02:00"],"default":"17:50"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.SR = 399; this.SS = 1064; this.NSR = 1840;
+    this.P = [
+      { k: 'yamagandam', s: 399, e: 482, st: 'avoid' }, { k: 'amrita', s: 421, e: 523, st: 'good' },
+      { k: 'gulika', s: 565, e: 648, st: 'avoid' }, { k: 'durmuhurtham', s: 621, e: 665, st: 'avoid' },
+      { k: 'abhijit', s: 709, e: 754, st: 'good' }, { k: 'rahu', s: 815, e: 898, st: 'avoid' },
+      { k: 'durmuhurtham', s: 887, e: 931, st: 'avoid' }, { k: 'varjyam', s: 1522, e: 1621, st: 'avoid' }
+    ];
+    this.N = {
+      yamagandam: ['యమగండం', 'Yamagandam'], amrita: ['అమృత కాలం', 'Amrita kalam'], gulika: ['గుళిక కాలం', 'Gulika kalam'],
+      durmuhurtham: ['దుర్ముహూర్తం', 'Durmuhurtham'], abhijit: ['అభిజిత్ ముహూర్తం', 'Abhijit muhurtham'], rahu: ['రాహు కాలం', 'Rahu kalam'], varjyam: ['వర్జ్యం', 'Varjyam'],
+      Ashtami: ['అష్టమి', 'Ashtami'], Navami: ['నవమి', 'Navami'], PB: ['పూర్వాభాద్ర', 'Purva Bhadra'], UB: ['ఉత్తరాభాద్ర', 'Uttara Bhadra'],
+      Siddhi: ['సిద్ధి', 'Siddhi'], Vyatipata: ['వ్యతీపాతం', 'Vyatipata'], Vishti: ['విష్టి', 'Vishti'], Bava: ['బవ', 'Bava'], Balava: ['బాలవ', 'Balava']
+    };
+    let seed = 7; const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+    this.stars = Array.from({ length: 46 }, () => ({ x: (rnd() * 390).toFixed(1), y: (rnd() * 520).toFixed(1), r: (0.5 + rnd() * 1.3).toFixed(2), d: Math.round(rnd() * 3000) + 'ms', tw: (2.2 + rnd() * 3).toFixed(2) + 's' }));
+    this.state = { t: null, now: this.nowMin(), drag: false, scrubbed: false, sy: 0, lang: null, pulse: 0 };
+  }
+  nowMin() {
+    const fixed = this.props && this.props.clock && this.props.clock !== 'live' ? this.props.clock : null;
+    let m;
+    if (fixed) { const [h, mm] = fixed.split(':').map(Number); m = h * 60 + mm; }
+    else { const d = new Date(Date.now() + (330 + new Date().getTimezoneOffset()) * 60000); m = d.getHours() * 60 + d.getMinutes(); }
+    return m < this.SR ? m + 1440 : m;
+  }
+  reduced() { return typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches; }
+  componentDidMount() {
+    const now = this.nowMin();
+    if (this.reduced()) this.setState({ t: now, now });
+    else this.tween(this.SR, now, 2000);
+    this.timer = setInterval(() => { const n = this.nowMin(); this.setState((s) => ({ now: n, t: s.scrubbed || s.drag ? s.t : n })); }, 20000);
+  }
+  componentDidUpdate(pp) { if (pp.clock !== this.props.clock) { const n = this.nowMin(); this.setState({ now: n, scrubbed: false }); this.tween(this.state.t || this.SR, n, 900); } }
+  componentWillUnmount() { clearInterval(this.timer); cancelAnimationFrame(this.raf); }
+  tween(a, b, ms) {
+    cancelAnimationFrame(this.raf);
+    if (this.reduced()) { this.setState({ t: b }); return; }
+    const t0 = performance.now(); this.setState({ moving: true });
+    const step = (ts) => { const k = Math.min(1, (ts - t0) / ms); const e = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; this.setState({ t: a + (b - a) * e, moving: k < 1 }); if (k < 1) this.raf = requestAnimationFrame(step); };
+    this.raf = requestAnimationFrame(step);
+  }
+  ang(t) { return t <= this.SS ? 180 - 180 * (t - this.SR) / (this.SS - this.SR) : -180 * (t - this.SS) / (this.NSR - this.SS); }
+  pt(a, r) { const q = a * Math.PI / 180; return [170 + r * Math.cos(q), 170 - r * Math.sin(q)]; }
+  arc(t1, t2, r) { const a1 = this.ang(t1), a2 = this.ang(t2); const [x1, y1] = this.pt(a1, r), [x2, y2] = this.pt(a2, r); const d = a1 - a2; return { d: `M${x1.toFixed(1)} ${y1.toFixed(1)}A${r} ${r} 0 ${d > 180 ? 1 : 0} 1 ${x2.toFixed(1)} ${y2.toFixed(1)}`, len: Math.ceil(r * d * Math.PI / 180) }; }
+  timeAt(e) {
+    const b = e.currentTarget.getBoundingClientRect(); const x = e.clientX - (b.left + b.width / 2), y = e.clientY - (b.top + b.height / 2);
+    const a = Math.atan2(-y, x) * 180 / Math.PI;
+    return a >= 0 ? this.SR + (180 - a) / 180 * (this.SS - this.SR) : this.SS + (-a) / 180 * (this.NSR - this.SS);
+  }
+  hm(t) { const m = ((Math.round(t) % 1440) + 1440) % 1440; return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); }
+  dur(m, te) { m = Math.max(1, Math.round(m)); const h = Math.floor(m / 60), r = m % 60; return te ? (h ? h + ' గం. ' : '') + (r ? r + ' ని.' : '') : (h ? h + ' h ' : '') + (r ? r + ' min' : ''); }
+  moon(e, r) {
+    const k = Math.cos(e * Math.PI / 180), rx = Math.abs(k * r).toFixed(2);
+    return `M0 ${-r}A${r} ${r} 0 0 1 0 ${r}A${rx} ${r} 0 0 ${e > 90 ? 1 : 0} 0 ${-r}Z`;
+  }
+  renderVals() {
+    const lang = this.state.lang || this.props.lang || 'te'; const te = lang === 'te'; const L = (k) => this.N[k][te ? 0 : 1];
+    const t = this.state.t == null ? this.SR : this.state.t; const now = this.state.now;
+    const C = te ? {
+      body: "'Noto Sans Telugu', 'Noto Sans', sans-serif", display: "Ramabhadra, 'Noto Sans Telugu', sans-serif", dw: 400, tileSize: 'clamp(19px, 5.6vw, 22px)',
+      app: 'ఆస్ట్రోజ్', city: 'హైదరాబాద్', date: 'గురు, 17 డిసెంబర్', year: 'పరాభవ · మార్గశిరం',
+      now: 'ఇప్పుడు', at: 'ఈ సమయం', clear: 'సాధారణ సమయం', clearSub: 'వర్జించాల్సిన కాలం లేదు', ends: (d) => `${d}లో ముగుస్తుంది`, next: (n, d) => `${d}లో ${n}`,
+      hint: 'సూర్యచంద్రులను జరిపి రోజులో ఏ సమయమైనా చూడండి', back: 'ఇప్పటికి', panchangam: 'పంచాంగం', kicker: 'శుక్ల పక్షం · దక్షిణాయనం · హేమంత ఋతువు · గురువారం',
+      tithi: 'తిథి', nak: 'నక్షత్రం', yoga: 'యోగం', karana: 'కరణం', until: (x) => `${x} వరకు`, from: (x) => `${x} నుంచి`, then: (n) => `తర్వాత ${n}`, before: 'సూర్యోదయానికి ముందే మొదలైంది',
+      sunrise: 'సూర్యోదయం', sunset: 'సూర్యాస్తమయం', nextSunrise: 'రేపటి సూర్యోదయం', throughDay: 'రోజంతా', throughSub: 'ఈ సూర్యోదయం నుంచి రేపటి సూర్యోదయం వరకు', predawn: 'తెల్లవారుజాము',
+      good: 'శుభం', avoid: 'వర్జించండి', nowTag: 'ఇప్పుడు', yourWishes: 'మీ కోరికలు', navLabel: 'ప్రధాన మెను',
+      disclaimer: 'ఆస్ట్రోజ్ సంప్రదాయ జ్యోతిషం ఆధారంగా సూచనలు ఇస్తుంది; ఫలితాలకు హామీ ఇవ్వదు. పెద్ద నిర్ణయాలు కుటుంబ పెద్దలతో కలిసి తీసుకోండి.',
+      nav: ['నేడు', 'కోరికలు', 'Future', 'కుటుంబం', 'మరిన్ని'], wishes: ['పెళ్లి పొంతన', 'ముహూర్తం', 'గృహప్రవేశం', 'ఉద్యోగం', 'ఆదాయ-వ్యయాలు']
+    } : {
+      body: "'Noto Sans', 'Noto Sans Telugu', system-ui, sans-serif", display: "Fraunces, Georgia, serif", dw: 600, tileSize: 'clamp(17px, 5vw, 20px)',
+      app: 'AstroZ', city: 'Hyderabad', date: 'Thu, 17 Dec', year: 'Parabhava · Margashiram',
+      now: 'Now', at: 'At', clear: 'Clear', clearSub: 'No avoid period', ends: (d) => `ends in ${d}`, next: (n, d) => `${n} in ${d}`,
+      hint: 'Drag the sun or moon to any time of the day', back: 'Back to now', panchangam: 'Panchangam', kicker: 'Shukla paksham · Dakshinayanam · Hemanta ruthu · Thursday',
+      tithi: 'Tithi', nak: 'Nakshatram', yoga: 'Yogam', karana: 'Karanam', until: (x) => `until ${x}`, from: (x) => `from ${x}`, then: (n) => `then ${n}`, before: 'began before sunrise',
+      sunrise: 'Sunrise', sunset: 'Sunset', nextSunrise: "Tomorrow's sunrise", throughDay: 'Through the day', throughSub: "From this sunrise to tomorrow's sunrise", predawn: 'before dawn',
+      good: 'Good', avoid: 'Avoid', nowTag: 'Now', yourWishes: 'Your wishes', navLabel: 'Main',
+      disclaimer: 'AstroZ offers suggestions based on traditional jyotisham; it does not promise outcomes. Make big decisions together with your family elders.',
+      nav: ['Today', 'Wishes', 'Future', 'Family', 'More'], wishes: ['Marriage matching', 'Muhurtham', 'Gruhapravesam', 'Job', 'Income & expense']
+    };
+
+    // Sky: colour stops through the panchangam day.
+    const stops = [[0, '#0B0A26', '#231A5A'], [300, '#0B0A26', '#231A5A'], [355, '#1E1D52', '#5B3470'], [399, '#3B3C82', '#F29C5E'], [450, '#F7C98B', '#FFE9C9'], [540, '#FFD98A', '#FFF3DC'], [730, '#FFE3A1', '#FFF8EC'], [930, '#FFC56E', '#FFE7C2'], [1030, '#C9577A', '#F6A35A'], [1064, '#7A3B78', '#F2803A'], [1100, '#2E2468', '#8E3B6B'], [1160, '#0E0C2C', '#2A1F5E'], [1440, '#0B0A26', '#231A5A'], [1800, '#1E1D52', '#5B3470'], [1840, '#3B3C82', '#F29C5E']];
+    const mm = t >= 1440 ? t : t; let i = 0; while (i < stops.length - 2 && stops[i + 1][0] <= mm) i++;
+    const A = stops[i], B = stops[i + 1]; const f = Math.max(0, Math.min(1, (mm - A[0]) / (B[0] - A[0] || 1)));
+    const mix = (h1, h2) => { const a = parseInt(h1.slice(1), 16), b = parseInt(h2.slice(1), 16); const ch = (s) => Math.round(((a >> s) & 255) + ((((b >> s) & 255) - ((a >> s) & 255)) * f)); return [ch(16), ch(8), ch(0)]; };
+    const top = mix(A[1], B[1]), bot = mix(A[2], B[2]);
+    const lum = (c) => (0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]) / 255; const light = lum(top) * .6 + lum(bot) * .4 > 0.62;
+    const rgb = (c) => `rgb(${c[0]},${c[1]},${c[2]})`;
+    const dayT = t > this.SR + 20 && t < this.SS - 10; const night = !(t > this.SR - 30 && t < this.SS + 40);
+    const fg = light ? '#2B1D14' : '#FFF6E6';
+
+    // Status at t.
+    const inP = this.P.filter((p) => t >= p.s && t < p.e); const av = inP.find((p) => p.st === 'avoid'), gd = inP.find((p) => p.st === 'good');
+    const upcoming = this.P.filter((p) => p.s > t).sort((a, b) => a.s - b.s)[0];
+    let statusName, statusSub, pillBg, pillFg, pillDot, key;
+    if (av) { key = av.k; statusName = L(av.k); statusSub = C.ends(this.dur(av.e - t, te)); pillBg = '#D7263D'; pillFg = '#FFFFFF'; pillDot = '#FFD3D6'; }
+    else if (gd) { key = gd.k; statusName = L(gd.k); statusSub = C.ends(this.dur(gd.e - t, te)); pillBg = '#2E7D32'; pillFg = '#FFFFFF'; pillDot = '#B9F6C1'; }
+    else { key = 'clear'; statusName = C.clear; statusSub = upcoming ? C.next(L(upcoming.k), this.dur(upcoming.s - t, te)) : C.clearSub; pillBg = light ? 'rgba(43,29,20,.08)' : 'rgba(255,255,255,.14)'; pillFg = fg; pillDot = light ? '#B8860B' : '#F5C43A'; }
+    if (this.lastKey !== key) { if (this.lastKey && this.state.drag && navigator.vibrate) navigator.vibrate(8); this.pillFlip = !this.pillFlip; this.lastKey = key; }
+
+    const arcs = this.P.map((p, j) => { const a = this.arc(p.s, p.e, 140); const on = t >= p.s && t < p.e; const good = p.st === 'good';
+      return { d: a.d, len: a.len, delay: 600 + j * 90 + 'ms', w: on ? 22 : 16, color: good ? (light ? '#1E7A34' : '#6EE08A') : (light ? '#C8102E' : '#F0606A'), glow: good ? .7 : 0, hatch: good ? 'rgba(0,0,0,0)' : (light ? 'rgba(255,248,238,.55)' : 'rgba(14,12,44,.45)') }; });
+    const ticks = []; for (let h = 7; h <= 30; h++) { const m = h * 60; if (m <= this.SR || m >= this.NSR) continue; const a = this.ang(m); const big = h % 6 === 0; const [x1, y1] = this.pt(a, big ? 118 : 122), [x2, y2] = this.pt(a, 127); ticks.push({ x1: x1.toFixed(1), y1: y1.toFixed(1), x2: x2.toFixed(1), y2: y2.toFixed(1), w: big ? 2 : 1 }); }
+    const [bx, by] = this.pt(this.ang(t), 140); const [mx] = this.pt(this.ang(1440), 140);
+
+    // Angas at t.
+    const tithiE = t < 1406 ? 84 + 12 * (t + 10) / 1416 : 96 + 12 * (t - 1406) / 1400;
+    const seg = (list) => { let j = 0; while (j < list.length - 1 && t >= list[j].e) j++; const s = list[j]; const st = j === 0 ? this.SR : list[j - 1].e; const en = Math.min(s.e, this.NSR);
+      return { j, name: L(s.n), until: s.e < 9999 ? C.until(this.hm(s.e)) : C.from(this.hm(st)), next: list[j + 1] ? C.then(L(list[j + 1].n)) : (j === 0 ? C.before : ''), pct: Math.max(2, Math.min(100, (t - st) / (en - st) * 100)).toFixed(1) }; };
+    const tt = seg([{ n: 'Ashtami', e: 1406 }, { n: 'Navami', e: 99999 }]), nk = seg([{ n: 'PB', e: 930 }, { n: 'UB', e: 99999 }]);
+    const yg = seg([{ n: 'Siddhi', e: 801 }, { n: 'Vyatipata', e: 99999 }]), kr = seg([{ n: 'Vishti', e: 672 }, { n: 'Bava', e: 1406 }, { n: 'Balava', e: 99999 }]);
+    const pbOn = nk.j === 0; const bright = '#B8860B', dim = '#E3D3BA';
+    const angas = [
+      Object.assign({ label: C.tithi, isMoon: true, moon: this.moon(tithiE, 15), delay: '700ms', flip: 'a-flip' + (tt.j % 2) }, tt),
+      Object.assign({ label: C.nak, isStars: true, starLine: pbOn ? 'M-11 -9L9 -11' : 'M11 9L-9 11', s1: pbOn ? 3 : 1.8, s2: pbOn ? 3 : 1.8, s3: pbOn ? 1.8 : 3, s4: pbOn ? 1.8 : 3, c1: pbOn ? bright : dim, c2: pbOn ? bright : dim, c3: pbOn ? dim : bright, c4: pbOn ? dim : bright, delay: '780ms', flip: 'a-flip' + (nk.j % 2) }, nk),
+      Object.assign({ label: C.yoga, isYoga: true, delay: '860ms', flip: 'a-flip' + (yg.j % 2) }, yg),
+      Object.assign({ label: C.karana, isKarana: true, delay: '940ms', flip: 'a-flip' + (kr.j % 2) }, kr)
+    ];
+
+    // Through the day.
+    const go = (m) => () => { this.setState({ scrubbed: true }); this.tween(t, m, 700); if (this.scroller) this.scroller.scrollTo({ top: 0, behavior: this.reduced() ? 'auto' : 'smooth' }); };
+    const ev = [{ s: this.SR, e: this.SR + 1, mark: 'sr' }].concat(this.P.slice(0, 7), [{ s: this.SS, e: this.SS + 1, mark: 'ss' }, this.P[7], { s: this.NSR, e: this.NSR + 1, mark: 'nsr' }]);
+    const rows = ev.map((p) => { const on = !p.mark && t >= p.s && t < p.e; const past = (p.mark ? p.s : p.e) <= t && !on; const good = p.st === 'good';
+      const name = p.mark === 'sr' ? C.sunrise : p.mark === 'ss' ? C.sunset : p.mark === 'nsr' ? C.nextSunrise : L(p.k);
+      return { time: this.hm(p.s), name, sub: p.mark ? '' : this.hm(p.s) + ' – ' + this.hm(p.e) + (p.s >= 1440 ? ' · ' + C.predawn : ''), isNow: on, hasChip: !p.mark, chip: good ? C.good : C.avoid,
+        chipBg: good ? '#E3F1E1' : '#FBE4E4', chipFg: good ? '#1E5E22' : '#A3122A', color: p.mark ? '#F5C43A' : good ? '#2E7D32' : '#C8102E', dot: on ? 14 : p.mark ? 12 : 10,
+        ring: on ? 7 : 0, ringColor: good ? 'rgba(46,125,50,.25)' : 'rgba(200,16,46,.22)', bg: on ? (good ? '#EAF5E8' : '#FCEBEB') : 'transparent', op: past ? .5 : 1, go: go(p.s + 1) }; });
+
+    const W = [['M12 3c-3 4-3 7 0 9 3-2 3-5 0-9ZM7 14a5 5 0 1 0 10 0a5 5 0 1 0-10 0Z', '#C8102E', '#FCE6E3', 'Match.dc.html'], ['M4 7h16v13H4zM4 11h16M8 3v4M16 3v4M12 14v3', '#B8860B', '#FFF1CC', 'Muhurtham.dc.html'], ['M3 11 12 4l9 7M5 10v10h14V10M10 20v-6h4v6', '#2E7D32', '#E6F2E3', 'Wishes.dc.html'], ['M4 8h16v11H4zM9 8V5h6v3M4 13h16', '#6C5CE7', '#ECE9FF', 'Wishes.dc.html'], ['M6 7a6 3 0 1 0 12 0a6 3 0 1 0-12 0M6 7v5c0 1.7 2.7 3 6 3s6-1.3 6-3V7M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5', '#E07A1F', '#FCEBD9', 'Wishes.dc.html']];
+    const wishes = W.map((w, j) => ({ icon: w[0], ink: w[1], bg: w[2], href: w[3], name: C.wishes[j] }));
+    const NI = ['M12 4v2M4.9 7.9l1.4 1.4M19.1 7.9l-1.4 1.4M3 17h18M7 17a5 5 0 0 1 10 0', 'M12 3c-2 3-2 5 0 6 2-1 2-3 0-6ZM6 13h12l-1.5 8h-9Z', 'M12 3l2.2 6.2L20 12l-5.8 2.8L12 21l-2.2-6.2L4 12l5.8-2.8Z', 'M9 11a3 3 0 1 0 0-6a3 3 0 1 0 0 6ZM3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M17 11a2.5 2.5 0 1 0 0-5M18 14c2 .6 3.5 2.6 3.5 5', 'M5 12h.01M12 12h.01M19 12h.01'];
+    const NH = ['Main.dc.html', 'Wishes.dc.html', 'Main.dc.html', 'Main.dc.html', 'Main.dc.html'];
+    const nav = C.nav.map((label, j) => ({ label, icon: NI[j], href: NH[j], current: j === 0 ? 'page' : 'false', color: j === 0 ? '#FFF8EE' : '#6B5848' }));
+
+    const sy = this.state.sy; const k = Math.min(sy, 340) / 340;
+    const scrubbed = this.state.scrubbed || this.state.drag;
+    return {
+      c: C, isTe: te ? 'true' : 'false', isEn: te ? 'false' : 'true', thumbLeft: te ? 4 : 52, teColor: te ? '#2B1D14' : fg, enColor: te ? fg : '#2B1D14',
+      setTe: () => this.setState({ lang: 'te' }), setEn: () => this.setState({ lang: 'en' }), labelSpacing: te ? '0' : '.08em',
+      skyBg: `linear-gradient(180deg, ${rgb(top)} 0%, ${rgb(bot)} 520px, ${rgb(bot)} 100%)`, starOpacity: night ? 1 : (dayT ? 0 : 0.35), starShift: -sy * 0.2, night,
+      fg, fgLow: lum(bot) > 0.62 ? '#2B1D14' : '#FFF6E6', fgSoft: light ? 'rgba(43,29,20,.62)' : 'rgba(255,246,230,.7)', fgFaint: light ? 'rgba(43,29,20,.28)' : 'rgba(255,246,230,.3)',
+      chipBg: light ? 'rgba(255,255,255,.55)' : 'rgba(255,255,255,.1)', chipLine: light ? 'rgba(184,134,11,.25)' : 'rgba(255,255,255,.16)',
+      plate: light ? 'rgba(255,250,240,.55)' : 'rgba(14,12,44,.32)', plateLine: light ? 'rgba(184,134,11,.22)' : 'rgba(255,255,255,.14)',
+      trackDay: light ? 'rgba(184,134,11,.2)' : 'rgba(255,217,138,.22)', trackNight: light ? 'rgba(43,29,20,.12)' : 'rgba(170,160,255,.16)',
+      dayTrack: this.arc(this.SR, this.SS, 140).d, nightTrack: this.arc(this.SS, this.NSR - 0.5, 140).d, elapsed: t > this.SR + 1 ? this.arc(this.SR, t, 108).d : '', elapsedColor: light ? 'rgba(43,29,20,.35)' : 'rgba(255,246,230,.5)',
+      arcs, ticks, bx: bx.toFixed(1), by: by.toFixed(1), midX: mx.toFixed(1), dayBead: t >= this.SR && t <= this.SS, nightBead: t > this.SS, moonPath: this.moon(tithiE, 13),
+      beadHalo: light ? 'rgba(224,122,31,.6)' : 'rgba(255,246,230,.55)', srLabel: '06:39', ssLabel: '17:44', cursor: this.state.drag ? 'grabbing' : 'grab',
+      dialLabel: (te ? 'కాలచక్రం: ' : 'Day wheel: ') + this.hm(t) + ' · ' + statusName,
+      readLabel: scrubbed || this.state.moving ? C.at : C.now, clock: this.hm(t), statusName, statusSub, pillBg, pillFg, pillDot, pillAnim: this.pillFlip ? 'a-flip0' : 'a-flip1',
+      down: (e) => { e.preventDefault && e.preventDefault(); cancelAnimationFrame(this.raf); e.currentTarget.setPointerCapture && e.currentTarget.setPointerCapture(e.pointerId); this.setState({ drag: true, scrubbed: true, t: this.timeAt(e) }); },
+      move: (e) => { if (this.state.drag) this.setState({ t: this.timeAt(e) }); },
+      up: () => { if (this.state.drag) this.setState({ drag: false }); },
+      scrubbed: this.state.scrubbed, notScrubbed: !this.state.scrubbed,
+      backToNow: () => { this.setState({ scrubbed: false }); this.tween(t, this.nowMin(), 800); },
+      skyline: light ? 'rgba(140,84,24,.16)' : 'rgba(6,4,24,.5)',
+      angas, rows, wishes, nav,
+      setScroller: (el) => { this.scroller = el; }, onScroll: (e) => this.setState({ sy: e.currentTarget.scrollTop }),
+      dialTransform: `translateY(${(sy * 0.42).toFixed(1)}px) scale(${(1 - k * 0.16).toFixed(3)})`, dialOpacity: (1 - k * 0.7).toFixed(2),
+      miniOp: sy > 330 ? 1 : 0, miniY: sy > 330 ? 0 : -12, miniPe: sy > 330 ? 'auto' : 'none', miniBg: light ? 'rgba(255,248,238,.78)' : 'rgba(14,12,44,.7)',
+      stars: this.stars
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="te">
+<head>
+<meta charset="utf-8">
+<title>Muhurtham · diya calendar</title>
+<script src="./_runtime/react.js"></script><script src="./_runtime/react-dom.js"></script><script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="./az2.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..700&amp;family=Noto+Sans:wght@400..700&amp;family=Noto+Sans+Telugu:wght@400..700&amp;family=Ramabhadra&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FFF8EE}
+a{color:inherit}a:hover{color:inherit}
+.hatch{background-image:repeating-linear-gradient(135deg,rgba(143,120,98,.14) 0 4px,transparent 4px 9px)}
+</style>
+</helmet>
+<div class="az2" style="width: 100%; height: 844px; position: relative; overflow: hidden; background: #FFF8EE; color: #2B1D14; font-family: {{c.body}}">
+  <div class="scroll" style="position: absolute; inset: 0; overflow-y: auto">
+    <section style="position: relative; height: 196px; background: linear-gradient(180deg, #1B1647 0%, #5B2B6E 62%, #C9577A 100%); color: #FFF6E6; overflow: hidden">
+      <svg aria-hidden="true" width="390" height="196" style="position: absolute; inset: 0">
+        <sc-for list="{{stars}}" as="s" hint-placeholder-count="24"><circle cx="{{s.x}}" cy="{{s.y}}" r="{{s.r}}" fill="#FFF3D6" class="a-twinkle" style="--d: {{s.d}}; --tw: {{s.tw}}"></circle></sc-for>
+        <path d="M0 196v-14c60-12 120-16 195-14s135 8 195 14v14Z" fill="#FFF8EE"></path>
+      </svg>
+      <header style="position: relative; height: 60px; padding: 0 12px; display: flex; align-items: center; justify-content: space-between">
+        <a href="Match.dc.html" aria-label="{{c.back}}" class="tap" style="width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,.1)">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>
+        </a>
+        <button onClick="{{toggleLang}}" class="tap" style="height: 40px; min-width: 44px; padding: 0 12px; border-radius: 999px; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.16); font-size: 14px; font-weight: 700; color: #FFF6E6">{{c.other}}</button>
+      </header>
+      <h1 class="a-blur" style="position: relative; margin: 0 16px; font-family: {{c.display}}; font-weight: {{c.dw}}; font-size: 28px; line-height: 1.3">{{c.title}}</h1>
+      <div class="a-blur" style="--d: 120ms; position: relative; margin: 6px 16px 0; display: flex; gap: 8px; align-items: center; font-size: 13px">
+        <span style="display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 10px 0 4px; border-radius: 999px; background: rgba(255,255,255,.12)">
+          <span style="display: inline-flex"><span style="width: 22px; height: 22px; border-radius: 50%; background: #C8102E; font-size: 10.5px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center">{{c.i1}}</span><span style="width: 22px; height: 22px; margin-left: 3px; border-radius: 50%; background: #6C5CE7; font-size: 10.5px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; ">{{c.i2}}</span></span>{{c.people}}
+        </span>
+        <span style="display: inline-flex; align-items: center; height: 30px; padding: 0 10px; border-radius: 999px; background: rgba(255,255,255,.12)">{{c.city}}</span>
+      </div>
+    </section>
+
+    <div class="scroll" style="display: flex; gap: 8px; overflow-x: auto; padding: 2px 16px 6px">
+      <sc-for list="{{events}}" as="e" hint-placeholder-count="5">
+        <span style="flex: none; display: inline-flex; align-items: center; height: 36px; padding: 0 14px; border-radius: 999px; font-size: 14px; font-weight: 600; background: {{e.bg}}; color: {{e.fg}}; border: 1px solid {{e.line}}">{{e.name}}</span>
+      </sc-for>
+    </div>
+
+    <div style="margin: 10px 16px 0; padding: 14px 12px 12px; border-radius: 24px; background: #FFFFFF; border: 1px solid #EFE2CF; box-shadow: 0 10px 28px rgba(43,29,20,.06)">
+      <div style="display: flex; align-items: center; justify-content: space-between; padding: 0 4px 10px">
+        <button onClick="{{prev}}" aria-label="{{c.prevM}}" class="tap" style="width: 40px; height: 40px; border-radius: 50%; background: {{prevBg}}; display: flex; align-items: center; justify-content: center; opacity: {{prevOp}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></button>
+        <div class="{{monthAnim}}" style="text-align: center">
+          <div style="font-family: {{c.display}}; font-weight: {{c.dw}}; font-size: 20px; line-height: 1.3">{{monthName}}</div>
+          <div style="font-size: 12.5px; color: #6B5848">{{monthSub}}</div>
+        </div>
+        <button onClick="{{next}}" aria-label="{{c.nextM}}" class="tap" style="width: 40px; height: 40px; border-radius: 50%; background: {{nextBg}}; display: flex; align-items: center; justify-content: center; opacity: {{nextOp}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></button>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; font-size: 11.5px; font-weight: 600; color: #8A6A4F; text-align: center; padding-bottom: 6px">
+        <sc-for list="{{wd}}" as="w" hint-placeholder-count="7"><span>{{w}}</span></sc-for>
+      </div>
+      <div class="{{gridAnim}}" style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px">
+        <sc-for list="{{cells}}" as="d" hint-placeholder-count="35">
+          <button onClick="{{d.pick}}" disabled="{{d.off}}" aria-label="{{d.aria}}" aria-pressed="{{d.on}}" class="{{d.cls}}" style="position: relative; height: 54px; border-radius: 14px; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding-top: 9px; background: {{d.bg}}; box-shadow: {{d.ring}}; color: {{d.fg}}; opacity: {{d.op}}; cursor: {{d.cursor}}">
+            <span style="font-family: Fraunces, 'Noto Sans Telugu', serif; font-size: 14px; font-weight: {{d.fw}}; line-height: 1">{{d.n}}</span>
+            <sc-if value="{{d.lit}}" hint-placeholder-val="{{ false }}">
+              <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true" style="margin-top: 1px">
+                <circle cx="15" cy="13" r="{{d.glow}}" fill="url(#halo)" class="a-glow" style="--d: {{d.dly}}"></circle>
+                <g style="transform: scale({{d.flame}}); transform-origin: 15px 20px">
+                  <path d="M15 4c-3 5-4.5 8-4.5 10.5a4.5 4.5 0 0 0 9 0C19.5 12 18 9 15 4Z" fill="{{d.fc}}" class="a-flicker" style="animation-delay: {{d.dly}}"></path>
+                  <path d="M15 10c-1.3 2.2-2 3.4-2 4.4a2 2 0 0 0 4 0c0-1-.7-2.2-2-4.4Z" fill="#FFF3C4" class="a-flicker" style="animation-duration: 1.1s"></path>
+                </g>
+                <path d="M6 20h18c-1 5-4.5 7.5-9 7.5S7 25 6 20Z" fill="#C8102E"></path><path d="M5 19.6h20" stroke="#B8860B" stroke-width="1.6" stroke-linecap="round"></path>
+              </svg>
+            </sc-if>
+            <sc-if value="{{d.best}}" hint-placeholder-val="{{ false }}">
+              <span class="a-pop" style="--d: 900ms; position: absolute; top: -9px; left: 50%; margin-left: -20px; width: 40px; justify-content: center; height: 16px; padding: 0 5px; border-radius: 8px; background: #F5C43A; color: #2B1D14; font-size: 9.5px; font-weight: 700; display: inline-flex; align-items: center; box-shadow: 0 2px 6px rgba(43,29,20,.25)">{{c.best}}</span>
+            </sc-if>
+          </button>
+        </sc-for>
+      </div>
+      <svg width="0" height="0" aria-hidden="true" style="position: absolute"><defs><radialGradient id="halo"><stop offset="0" stop-color="#FFC94D" stop-opacity=".75"></stop><stop offset="1" stop-color="#FFC94D" stop-opacity="0"></stop></radialGradient></defs></svg>
+      <sc-if value="{{showKharmas}}" hint-placeholder-val="{{ false }}">
+        <div class="a-fade" style="display: flex; align-items: center; gap: 8px; margin: 10px 4px 0; font-size: 12.5px; color: #6B5848">
+          <span class="hatch" style="flex: none; width: 22px; height: 14px; border-radius: 4px; border: 1px solid #E2D2BC"></span>{{c.kharmas}}
+        </div>
+      </sc-if>
+    </div>
+
+    <section class="{{detailAnim}}" style="margin: 14px 16px 0; border-radius: 26px; background: #2B1D14; color: #FFF8EE; padding: 18px 16px 16px; position: relative; overflow: hidden; box-shadow: 0 16px 40px rgba(43,29,20,.28)">
+      <div aria-hidden="true" class="a-glow" style="position: absolute; right: -40px; top: -40px; width: 180px; height: 180px; border-radius: 50%; background: radial-gradient(circle, rgba(255,201,77,.35), rgba(255,201,77,0) 70%)"></div>
+      <div style="position: relative; display: flex; gap: 14px; align-items: center">
+        <svg width="86" height="86" viewBox="0 0 86 86" role="img" aria-label="{{wheelLabel}}" style="flex: none">
+          <path d="M8 43A35 35 0 0 1 78 43" fill="none" stroke="rgba(255,217,138,.3)" stroke-width="8"></path>
+          <path d="M78 43A35 35 0 0 1 8 43" fill="none" stroke="rgba(170,160,255,.25)" stroke-width="8"></path>
+          <path d="{{winArc}}" fill="none" stroke="#FFC94D" stroke-width="8" stroke-linecap="round" class="a-ring" style="--len: 120"></path>
+          <line x1="2" y1="43" x2="84" y2="43" stroke="rgba(255,248,238,.25)" stroke-dasharray="2 4"></line>
+          <circle cx="{{winX}}" cy="{{winY}}" r="5" fill="#FFF3C4"></circle>
+          <circle cx="{{winX}}" cy="{{winY}}" r="5" fill="none" stroke="#FFC94D" stroke-width="2" class="a-halo"></circle>
+        </svg>
+        <div style="min-width: 0">
+          <div style="display: flex; align-items: baseline; gap: 8px"><span style="font-family: Fraunces, 'Noto Sans Telugu', serif; font-size: 44px; font-weight: 500; line-height: 1">{{det.day}}</span><span style="font-size: 14px; opacity: .8">{{det.mon}}</span></div>
+          <div style="font-size: 13.5px; opacity: .8; margin-top: 4px">{{det.sub}}</div>
+        </div>
+      </div>
+      <div style="position: relative; display: flex; justify-content: space-between; align-items: center; margin-top: 14px; padding: 12px 14px; border-radius: 16px; background: rgba(255,248,238,.08)">
+        <span><span style="display: block; font-size: 12px; opacity: .7">{{c.window}}</span><span style="font-family: Fraunces, 'Noto Sans Telugu', serif; font-size: 22px; font-weight: 600">{{det.win}}</span><span style="font-size: 12.5px; opacity: .75; margin-left: 6px">{{det.winNote}}</span></span>
+        <span style="text-align: right"><span style="display: block; font-family: Fraunces, 'Noto Sans Telugu', serif; font-size: 22px; font-weight: 600; color: #FFE7A3">{{det.score}}</span><span style="display: inline-flex; height: 20px; padding: 0 8px; border-radius: 999px; background: #F0954A; color: #2B1D14; font-size: 11px; font-weight: 700; align-items: center">{{c.mixed}}</span></span>
+      </div>
+      <ul style="position: relative; list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px">
+        <sc-for list="{{det.reasons}}" as="r" hint-placeholder-count="4">
+          <li class="a-rise-sm" style="--d: {{r.d}}; display: flex; gap: 10px; align-items: flex-start; font-size: 14px; line-height: 1.45">
+            <span style="flex: none; width: 20px; height: 20px; margin-top: 1px; border-radius: 50%; background: {{r.bg}}; color: #2B1D14; display: flex; align-items: center; justify-content: center"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="{{r.icon}}"></path></svg></span>{{r.t}}
+          </li>
+        </sc-for>
+      </ul>
+      <button onClick="{{addCal}}" class="tap" style="position: relative; margin-top: 16px; width: 100%; height: 54px; border-radius: 16px; background: {{calBg}}; color: #2B1D14; display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 16px; font-weight: 700">
+        <svg class="{{calAnim}}" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="{{calIcon}}"></path></svg>{{calText}}
+      </button>
+    </section>
+
+    <h2 style="margin: 26px 16px 4px; font-family: {{c.display}}; font-weight: {{c.dw}}; font-size: 21px">{{c.ranked}}</h2>
+    <p style="margin: 0 16px 10px; font-size: 13px; color: #6B5848">{{c.rankedSub}}</p>
+    <div style="padding: 0 16px 48px; display: flex; flex-direction: column; gap: 6px">
+      <sc-for list="{{ranked}}" as="r" hint-placeholder-count="5">
+        <button onClick="{{r.pick}}" class="tap" style="display: grid; grid-template-columns: 30px 1fr 110px; gap: 10px; align-items: center; min-height: 52px; padding: 8px 12px; border-radius: 16px; background: {{r.bg}}; text-align: left">
+          <span style="font-family: Fraunces, serif; font-size: 18px; font-weight: 600; color: #B8860B">{{r.rank}}</span>
+          <span><span style="display: block; font-size: 14.5px; font-weight: 600">{{r.date}}</span><span style="display: block; font-size: 12.5px; color: #6B5848">{{r.win}}</span></span>
+          <span style="display: flex; align-items: center; gap: 8px"><span style="flex: 1; height: 6px; border-radius: 3px; background: #F1E4D2; overflow: hidden"><span style="display: block; height: 6px; width: {{r.score}}%; background: linear-gradient(90deg, #F5C43A, #E07A1F); border-radius: 3px"></span></span><span style="font-family: Fraunces, serif; font-size: 15px; font-weight: 600">{{r.score}}</span></span>
+        </button>
+      </sc-for>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"lang":{"editor":"enum","options":["te","en"],"default":"te"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    let seed = 17; const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+    this.stars = Array.from({ length: 26 }, () => ({ x: (rnd() * 390).toFixed(1), y: (rnd() * 150).toFixed(1), r: (0.4 + rnd() * 1.1).toFixed(2), d: Math.round(rnd() * 3000) + 'ms', tw: (2 + rnd() * 3).toFixed(2) + 's' }));
+    // Engine output: vivaham, Hyderabad, 1 Jan – 28 Feb 2027, for Meghana (Rohini) and Kiran (Pushya).
+    this.R = {
+      '2027-02-11': { s: 94, w: ['12:08', '12:53'], dawn: false, nak: 'rev', tithi: 'pan', vara: 'thu', low: 'kiran', ang: [12 * 60 + 8, 12 * 60 + 53], sr: 404, ss: 1096 },
+      '2027-01-14': { s: 90, w: ['02:13', '06:49'], dawn: true, nak: 'rev', tithi: 'sap', vara: 'thu', low: 'kiran', ang: [1440 + 133, 1440 + 409], sr: 409, ss: 1084 },
+      '2027-01-15': { s: 90, w: ['06:50', '08:13'], dawn: false, nak: 'rev', tithi: 'sap', vara: 'fri', low: 'kiran', ang: [410, 493], sr: 410, ss: 1085 },
+      '2027-02-10': { s: 90, w: ['04:57', '06:44'], dawn: true, nak: 'rev', tithi: 'pan', vara: 'wed', low: 'kiran', ang: [1440 + 297, 1440 + 404], sr: 404, ss: 1095 },
+      '2027-01-27': { s: 75, w: ['18:20', '19:34'], dawn: false, nak: 'has', tithi: 'sha', vara: 'wed', low: 'meghana', ang: [1100, 1174], sr: 410, ss: 1092 }
+    };
+    this.state = { lang: null, m: 1, sel: '2027-02-11', added: false, flip: false };
+  }
+  renderVals() {
+    const te = (this.state.lang || this.props.lang || 'te') === 'te';
+    const C = te ? {
+      body: "'Noto Sans Telugu', 'Noto Sans', sans-serif", display: "Ramabhadra, 'Noto Sans Telugu', sans-serif", dw: 400, other: 'EN', back: 'వెనక్కి',
+      title: 'వివాహానికి మంచి తేదీలు', i1: 'మే', i2: 'కి', people: 'మేఘన, కిరణ్', city: 'హైదరాబాద్', prevM: 'ముందు నెల', nextM: 'తర్వాతి నెల',
+      events: ['వివాహం', 'గృహప్రవేశం', 'వాహనం', 'కొత్త ఉద్యోగం', 'వ్యాపారం'], months: ['జనవరి 2027', 'ఫిబ్రవరి 2027'], found: (n) => n + ' మంచి తేదీలు',
+      wd: ['ఆది', 'సోమ', 'మంగళ', 'బుధ', 'గురు', 'శుక్ర', 'శని'], best: 'ఉత్తమం', kharmas: 'సూర్యుడు ధనుస్సులో (ధనుర్మాసం) — వివాహాలకు వాడరు',
+      window: 'ముహూర్త సమయం', mixed: 'మిశ్రమం', dawnNote: 'తెల్లవారుజాము', mins: (n) => n + ' ని.', toCal: 'క్యాలెండర్‌కు', added: 'క్యాలెండర్‌లో చేరింది',
+      ranked: 'స్కోరు ప్రకారం', rankedSub: 'స్కోరు ప్రకారం వరుసగా. 59 రోజుల్లో 5 తేదీలు దొరికాయి.',
+      mon: ['జనవరి', 'ఫిబ్రవరి'], vara: { thu: 'గురువారం', fri: 'శుక్రవారం', wed: 'బుధవారం' }, nakN: { rev: 'రేవతి', has: 'హస్త' }, tithiN: { pan: 'శుక్ల పంచమి', sap: 'శుక్ల సప్తమి', sha: 'కృష్ణ షష్ఠి' },
+      rNak: (n) => n + ' నక్షత్రం — వివాహానికి శ్రేష్ఠం', rTithiGood: (t) => t.split(' ')[1] + ' — వివాహానికి శుభ తిథి', rTithiOk: (t) => t.split(' ')[1] + ' — రిక్త తిథి కాదు', rVara: (v) => v + ' — వివాహానికి అనుకూలం',
+      rTara: 'ఇద్దరికీ తారాబలం బాగుంది', rLow: { kiran: 'చంద్రబలం తక్కువ · కిరణ్', meghana: 'చంద్రబలం తక్కువ · మేఘన' }
+    } : {
+      body: "'Noto Sans', 'Noto Sans Telugu', system-ui, sans-serif", display: 'Fraunces, Georgia, serif', dw: 600, other: 'తె', back: 'Back',
+      title: 'Good dates for vivaham', i1: 'M', i2: 'K', people: 'Meghana, Kiran', city: 'Hyderabad', prevM: 'Previous month', nextM: 'Next month',
+      events: ['Vivaham', 'Gruhapravesam', 'Vehicle', 'New job', 'Business'], months: ['January 2027', 'February 2027'], found: (n) => n + ' good dates',
+      wd: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], best: 'Best', kharmas: 'Sun in Dhanus (Dhanurmasam) — not used for weddings',
+      window: 'Muhurtham window', mixed: 'Mixed', dawnNote: 'before dawn', mins: (n) => n + ' min', toCal: 'Add to calendar', added: 'Added to calendar',
+      ranked: 'Ranked by score', rankedSub: 'Ranked by score. 5 dates found in 59 days.',
+      mon: ['January', 'February'], vara: { thu: 'Thursday', fri: 'Friday', wed: 'Wednesday' }, nakN: { rev: 'Revati', has: 'Hasta' }, tithiN: { pan: 'Shukla Panchami', sap: 'Shukla Saptami', sha: 'Krishna Shashthi' },
+      rNak: (n) => n + ' nakshatram — among the best for vivaham', rTithiGood: (t) => t.split(' ')[1] + ' — a good tithi for vivaham', rTithiOk: (t) => t.split(' ')[1] + ' — not a rikta tithi', rVara: (v) => v + ' — good for vivaham',
+      rTara: 'Good tarabalam for both', rLow: { kiran: 'Low chandrabalam · Kiran', meghana: 'Low chandrabalam · Meghana' }
+    };
+    const m = this.state.m, sel = this.state.sel; const first = m === 0 ? 5 : 1, days = m === 0 ? 31 : 28, mm = m === 0 ? '01' : '02';
+    const cells = [];
+    for (let i = 0; i < first; i++) cells.push({ n: '', off: true, lit: false, best: false, bg: 'transparent', ring: 'none', fg: '#2B1D14', op: 1, fw: 500, cursor: 'default', cls: '', aria: '', on: 'false', pick: () => {} });
+    for (let d = 1; d <= days; d++) {
+      const key = '2027-' + mm + '-' + String(d).padStart(2, '0'); const r = this.R[key]; const kh = m === 0 && d <= 13; const on = sel === key;
+      const flame = r ? (0.7 + (r.s - 70) / 30 * 0.45).toFixed(2) : 1;
+      cells.push({ n: d, lit: !!r, best: key === '2027-02-11', off: !r, on: on ? 'true' : 'false', aria: r ? d + ' · ' + r.s : String(d),
+        bg: on ? '#2B1D14' : r ? '#FFF4D6' : kh ? 'repeating-linear-gradient(135deg, rgba(143,120,98,.16) 0 4px, rgba(0,0,0,0) 4px 9px)' : 'transparent', ring: on ? '0 8px 20px rgba(43,29,20,.3)' : r ? 'inset 0 0 0 1px #F3D98E' : 'none', fg: on ? '#FFE7A3' : '#2B1D14',
+        op: r ? 1 : kh ? .5 : .62, fw: r ? 700 : 500, cursor: r ? 'pointer' : 'default', cls: r ? 'tap' : '',
+        flame, glow: r ? (9 + (r.s - 70) / 30 * 6).toFixed(1) : 0, fc: r && r.s >= 90 ? '#FF9F1C' : '#F5C43A', dly: Math.round(d * 97 % 900) + 'ms',
+        pick: r ? () => this.setState({ sel: key, added: false, flip: !this.state.flip }) : () => {} });
+    }
+    const r = this.R[sel]; const [y, mo, dd] = sel.split('-');
+    const reasons = [{ t: C.rNak(C.nakN[r.nak]), good: true }, r.tithi === 'sha' ? { t: C.rTithiOk(C.tithiN[r.tithi]), good: true } : { t: C.rTithiGood(C.tithiN[r.tithi]), good: true },
+      r.nak === 'has' ? { t: C.rVara(C.vara[r.vara]), good: true } : { t: C.rTara, good: true }, { t: C.rLow[r.low], good: false }]
+      .map((x, i) => ({ t: x.t, d: 120 + i * 70 + 'ms', bg: x.good ? '#8FD694' : '#F0954A', icon: x.good ? 'M5 12l5 5 9-10' : 'M12 7v6M12 17h.01' }));
+    const toMin = (s) => { const [h, mi] = s.split(':').map(Number); return h * 60 + mi; }; let dur = toMin(r.w[1]) - toMin(r.w[0]); if (dur < 0) dur += 1440;
+    const ang = (t) => t <= r.ss ? 180 - 180 * (t - r.sr) / (r.ss - r.sr) : -180 * (t - r.ss) / (1440 + r.sr - r.ss);
+    const P = (a) => [43 + 35 * Math.cos(a * Math.PI / 180), 43 - 35 * Math.sin(a * Math.PI / 180)];
+    const a1 = ang(r.ang[0]), a2 = ang(r.ang[1]); const p1 = P(a1), p2 = P(a2);
+    const ranked = Object.keys(this.R).sort((a, b) => this.R[b].s - this.R[a].s).map((k, i) => { const x = this.R[k]; const [, M, D] = k.split('-');
+      return { rank: i + 1, date: Number(D) + ' ' + C.mon[Number(M) - 1] + ' · ' + C.vara[x.vara], win: x.w[0] + ' – ' + x.w[1] + (x.dawn ? ' · ' + C.dawnNote : ''), score: x.s, bg: k === sel ? '#FFF1CC' : '#FFFFFF',
+        pick: () => this.setState({ sel: k, m: Number(M) - 1, added: false, flip: !this.state.flip }) }; });
+    const added = this.state.added;
+    return {
+      c: C, stars: this.stars, cells, wd: C.wd, ranked,
+      events: C.events.map((n, i) => ({ name: n, bg: i === 0 ? '#2B1D14' : '#FFFFFF', fg: i === 0 ? '#FFF8EE' : '#6B5848', line: i === 0 ? '#2B1D14' : '#EADBC6' })),
+      monthName: C.months[m], monthSub: C.found(Object.keys(this.R).filter((k) => k.slice(5, 7) === mm).length), showKharmas: m === 0,
+      prev: () => m > 0 && this.setState({ m: 0 }), next: () => m < 1 && this.setState({ m: 1 }), prevOp: m > 0 ? 1 : .3, nextOp: m < 1 ? 1 : .3, prevBg: '#FFF4D6', nextBg: '#FFF4D6',
+      monthAnim: m ? 'a-blur' : 'a-rise-sm', gridAnim: m ? 'a-flip0' : 'a-flip1', detailAnim: this.state.flip ? 'a-flip0' : 'a-flip1',
+      det: { day: Number(dd), mon: C.mon[Number(mo) - 1] + ' ' + y, sub: C.vara[r.vara] + ' · ' + C.tithiN[r.tithi] + ' · ' + C.nakN[r.nak], win: r.w[0] + ' – ' + r.w[1], winNote: C.mins(dur) + (r.dawn ? ' · ' + C.dawnNote : ''), score: r.s, reasons },
+      winArc: `M${p1[0].toFixed(1)} ${p1[1].toFixed(1)}A35 35 0 ${a1 - a2 > 180 ? 1 : 0} 1 ${p2[0].toFixed(1)} ${p2[1].toFixed(1)}`, winX: p1[0].toFixed(1), winY: p1[1].toFixed(1), wheelLabel: r.w[0] + ' – ' + r.w[1],
+      calBg: added ? '#8FD694' : '#F5C43A', calText: added ? C.added : C.toCal, calIcon: added ? 'M5 12l5 5 9-10' : 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4M12 13v4M10 15h4', calAnim: added ? 'a-pop' : '',
+      addCal: () => this.setState({ added: true }),
+      toggleLang: () => this.setState({ lang: te ? 'en' : 'te' })
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="te">
+<head>
+<meta charset="utf-8">
+<title>Welcome · kolam</title>
+<script src="./_runtime/react.js"></script><script src="./_runtime/react-dom.js"></script><script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="./az2.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..700&amp;family=Noto+Sans:wght@400..700&amp;family=Noto+Sans+Telugu:wght@400..700&amp;family=Ramabhadra&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0B0A26}
+a{color:inherit}a:hover{color:inherit}
+</style>
+</helmet>
+<div class="az2" style="width: 100%; height: 844px; position: relative; overflow: hidden; background: radial-gradient(120% 70% at 50% 34%, #2E2470 0%, #15123D 55%, #0B0A26 100%); color: #FFF6E6; font-family: 'Noto Sans Telugu', 'Noto Sans', sans-serif">
+  <svg aria-hidden="true" width="390" height="844" style="position: absolute; inset: 0">
+    <sc-for list="{{stars}}" as="s" hint-placeholder-count="60">
+      <circle cx="{{s.x}}" cy="{{s.y}}" r="{{s.r}}" fill="#FFF3D6" class="a-twinkle" style="--d: {{s.d}}; --tw: {{s.tw}}"></circle>
+    </sc-for>
+  </svg>
+  <div aria-hidden="true" class="a-shoot" style="--d: 4s; opacity: 0; position: absolute; left: 320px; top: 120px; width: 120px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, #FFFFFF, rgba(255,255,255,0))"></div>
+
+  <sc-if value="{{show}}" hint-placeholder-val="{{ true }}">
+    <div style="position: absolute; left: 50%; margin-left: -150px; top: 74px; width: 300px; height: 300px">
+      <div aria-hidden="true" class="a-glow" style="position: absolute; inset: 30px; border-radius: 50%; background: radial-gradient(circle, rgba(245,196,58,.28), rgba(245,196,58,0) 70%)"></div>
+      <svg viewBox="0 0 300 300" width="300" height="300" role="img" aria-label="Muggu" style="position: absolute; inset: 0; overflow: visible">
+        <g class="a-spin" style="--spd: 120s">
+          <path d="{{wave}}" fill="none" stroke="#F5C43A" stroke-width="1.6" stroke-linecap="round" class="a-draw" style="--len: 870; --dur: 2.2s; --d: 1.5s" opacity=".9"></path>
+          <path d="{{ring}}" fill="none" stroke="#FFF6E6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="a-draw" style="--len: 1670; --dur: 2.6s; --d: 900ms"></path>
+          <path d="{{rose}}" fill="none" stroke="#FFF6E6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="a-draw" style="--len: 1240; --dur: 2.2s; --d: 500ms"></path>
+          <sc-for list="{{dots}}" as="p" hint-placeholder-count="33">
+            <circle cx="{{p.x}}" cy="{{p.y}}" r="{{p.r}}" fill="{{p.c}}" class="a-pop" style="--d: {{p.d}}; transform-box: fill-box; transform-origin: center"></circle>
+          </sc-for>
+        </g>
+        <circle cx="150" cy="150" r="9" fill="#E5484D" class="a-pop" style="--d: 3.1s; transform-box: fill-box; transform-origin: center"></circle>
+        <circle cx="150" cy="150" r="9" fill="none" stroke="#E5484D" stroke-width="2" class="a-halo" style="animation-delay: 3.3s"></circle>
+      </svg>
+    </div>
+  </sc-if>
+
+  <div style="position: absolute; left: 20px; right: 20px; top: 396px; display: flex; flex-direction: column; align-items: center; text-align: center">
+    <div class="a-blur" style="--d: 2.6s; display: flex; align-items: flex-end; gap: 10px">
+      <h1 style="margin: 0; font-family: Ramabhadra, 'Noto Sans Telugu', sans-serif; font-weight: 400; font-size: 46px; line-height: 1.25; letter-spacing: .5px">ఆస్ట్రోజ్</h1>
+      <svg width="26" height="40" viewBox="0 0 26 40" aria-hidden="true" style="margin-bottom: 10px">
+        <path d="M13 2C8 10 6 15 6 19a7 7 0 0 0 14 0c0-4-2-9-7-17Z" fill="#FFB020" class="a-flicker"></path>
+        <path d="M13 10c-2 4-3 6-3 8a3 3 0 0 0 6 0c0-2-1-4-3-8Z" fill="#FFF1C2" class="a-flicker" style="animation-duration: 1.2s"></path>
+        <path d="M3 30h20l-3 7H6Z" fill="#C8102E"></path><path d="M1 28h24" stroke="#F5C43A" stroke-width="2.4" stroke-linecap="round"></path>
+      </svg>
+    </div>
+    <div class="a-blur" style="--d: 2.8s; font-family: Fraunces, Georgia, serif; font-style: italic; font-size: 17px; opacity: .72; margin-top: 6px">AstroZ</div>
+    <p class="a-rise" style="--d: 3.1s; margin: 14px 0 0; font-size: 16px; line-height: 1.6; max-width: 340px">నేటి పంచాంగం, కుటుంబ కోరికలు, ఉచిత పరిహారాలు.</p>
+    <p class="a-rise" style="--d: 3.2s; margin: 2px 0 0; font-family: 'Noto Sans', sans-serif; font-size: 14px; line-height: 1.5; opacity: .7; max-width: 350px">Today's panchangam, family wishes, free remedies.</p>
+  </div>
+
+  <div style="position: absolute; left: 24px; right: 24px; bottom: 40px; display: flex; flex-direction: column; gap: 12px">
+    <div class="a-fade" style="--d: 3.4s; text-align: center; font-size: 13px; letter-spacing: .4px; opacity: .7">భాష / Language</div>
+    <a href="Main.dc.html" class="a-rise tap" style="--d: 3.5s; position: relative; overflow: hidden; height: 60px; border-radius: 20px; background: #F5C43A; color: #2B1D14; display: flex; align-items: center; justify-content: space-between; padding: 0 22px; box-shadow: 0 12px 32px rgba(245,196,58,.35)">
+      <span aria-hidden="true" class="a-shimmer" style="--d: 4.4s; position: absolute; top: 0; bottom: 0; left: 0; width: 60px; background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,.55), rgba(255,255,255,0))"></span>
+      <span style="position: relative; font-size: 21px; font-weight: 700">తెలుగు</span>
+      <svg style="position: relative" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+    </a>
+    <a href="Main.dc.html" class="a-rise tap" style="--d: 3.6s; height: 60px; border-radius: 20px; border: 1.5px solid rgba(255,246,230,.35); background: rgba(255,255,255,.06); display: flex; align-items: center; justify-content: space-between; padding: 0 22px; font-family: 'Noto Sans', sans-serif">
+      <span style="font-size: 19px; font-weight: 600">English</span>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+    </a>
+    <div class="a-fade" style="--d: 3.9s; display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 6px; font-size: 13px; opacity: .75">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg>
+      మీ వివరాలు ఈ ఫోన్‌లోనే ఉంటాయి.
+    </div>
+  </div>
+
+  <button onClick="{{replay}}" aria-label="Replay" class="tap" style="position: absolute; top: 16px; right: 16px; width: 44px; height: 44px; border-radius: 50%; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14); display: flex; align-items: center; justify-content: center; color: #FFF6E6">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path><path d="M3 3v5h5"></path></svg>
+  </button>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    const C = 150, P = (pts) => 'M' + pts.map((p) => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L') + 'Z';
+    const T = (n) => Array.from({ length: n }, (_, i) => i * 2 * Math.PI / n);
+    this.rose = P(T(360).map((t) => [C + 72 * Math.cos(4 * t) * Math.cos(t), C + 72 * Math.cos(4 * t) * Math.sin(t)]));
+    this.ring = P(T(720).map((t) => [C + 102 * Math.cos(t) - 15 * Math.cos(17 * t), C + 102 * Math.sin(t) - 15 * Math.sin(17 * t)]));
+    this.wave = P(T(320).map((t) => { const r = 128 + 9 * Math.cos(8 * t); return [C + r * Math.cos(t), C + r * Math.sin(t)]; }));
+    const dots = [];
+    for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4 + Math.PI / 8; dots.push({ x: C + 40 * Math.cos(a), y: C + 40 * Math.sin(a), r: 3.2, c: '#F5C43A', d: 80 + k * 50 }); }
+    for (let k = 0; k < 16; k++) { const a = k * Math.PI / 8 + Math.PI / 16; dots.push({ x: C + 108 * Math.cos(a), y: C + 108 * Math.sin(a), r: 2.6, c: '#FFF6E6', d: 420 + k * 30 }); }
+    for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4; dots.push({ x: C + 148 * Math.cos(a), y: C + 148 * Math.sin(a), r: 3.6, c: '#E5484D', d: 900 + k * 40 }); }
+    this.dots = dots.map((p) => ({ x: p.x.toFixed(1), y: p.y.toFixed(1), r: p.r, c: p.c, d: p.d + 'ms' }));
+    let seed = 11; const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+    this.stars = Array.from({ length: 70 }, () => ({ x: (rnd() * 390).toFixed(1), y: (rnd() * 844).toFixed(1), r: (0.4 + rnd() * 1.3).toFixed(2), d: Math.round(rnd() * 4000) + 'ms', tw: (2 + rnd() * 3.5).toFixed(2) + 's' }));
+    this.state = { show: true };
+  }
+  renderVals() {
+    return {
+      rose: this.rose, ring: this.ring, wave: this.wave, dots: this.dots, stars: this.stars, show: this.state.show,
+      replay: () => { this.setState({ show: false }); setTimeout(() => this.setState({ show: true }), 60); }
+    };
+  }
+}
+</script>
+</body>
+</html>

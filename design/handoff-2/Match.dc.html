@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="te">
+<head>
+<meta charset="utf-8">
+<title>Marriage match · the lotus</title>
+<script src="./_runtime/react.js"></script><script src="./_runtime/react-dom.js"></script><script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="./az2.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..700&amp;family=Noto+Sans:wght@400..700&amp;family=Noto+Sans+Telugu:wght@400..700&amp;family=Ramabhadra&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0E0C2C}
+a{color:inherit}a:hover{color:inherit}
+@keyframes az-grow{from{transform:scale(.25)}}
+@keyframes az-travel{from{offset-distance:0%}to{offset-distance:100%}}
+.a-grow{animation:az-grow 1.1s cubic-bezier(.22,1,.36,1) backwards;animation-delay:var(--d,0ms);transform-box:view-box;transform-origin:170px 170px}
+.a-travel{offset-path:path('M88 96Q195 34 302 96');animation:az-travel 3.2s cubic-bezier(.65,0,.35,1) infinite alternate}
+@media (prefers-reduced-motion:reduce){.a-travel{offset-distance:50%}}
+</style>
+</helmet>
+<div class="az2" style="width: 100%; height: 844px; position: relative; overflow: hidden; background: #0E0C2C; font-family: {{c.body}}; color: #2B1D14">
+  <div class="scroll" style="position: absolute; inset: 0; overflow-y: auto">
+    <section style="position: relative; height: 600px; background: radial-gradient(90% 55% at 50% 52%, #3A2A7A 0%, #1A1447 55%, #0E0C2C 100%); color: #FFF6E6">
+      <svg aria-hidden="true" width="390" height="600" style="position: absolute; inset: 0">
+        <sc-for list="{{stars}}" as="s" hint-placeholder-count="40"><circle cx="{{s.x}}" cy="{{s.y}}" r="{{s.r}}" fill="#FFF3D6" class="a-twinkle" style="--d: {{s.d}}; --tw: {{s.tw}}"></circle></sc-for>
+      </svg>
+      <header style="position: relative; height: 60px; padding: 0 12px; display: flex; align-items: center; justify-content: space-between">
+        <a href="Wishes.dc.html" aria-label="{{c.back}}" class="tap" style="width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,.08)">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>
+        </a>
+        <h1 style="margin: 0; font-family: {{c.display}}; font-weight: {{c.dw}}; font-size: 20px">{{c.title}}</h1>
+        <button onClick="{{toggleLang}}" class="tap" style="height: 40px; min-width: 44px; padding: 0 12px; border-radius: 999px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14); font-size: 14px; font-weight: 700; color: #FFF6E6">{{c.other}}</button>
+      </header>
+
+      <div style="position: relative; height: 112px">
+        <svg aria-hidden="true" width="390" height="112" style="position: absolute; inset: 0"><path d="M88 96Q195 34 302 96" fill="none" stroke="rgba(255,231,163,.45)" stroke-width="1.5" stroke-dasharray="3 6" class="a-dash"></path></svg>
+        <div aria-hidden="true" class="a-travel" style="position: absolute; left: 0; top: 0; width: 18px; height: 18px">
+          <svg width="18" height="18" viewBox="-9 -9 18 18"><path d="M0 -8l2 6 6 2-6 2-2 6-2-6-6-2 6-2Z" fill="#FFE7A3"></path></svg>
+        </div>
+        <sc-for list="{{pair}}" as="p" hint-placeholder-count="2">
+          <div class="a-pop" style="--d: {{p.d}}; position: absolute; left: {{p.x}}px; top: 6px; width: 120px; display: flex; flex-direction: column; align-items: center; text-align: center">
+            <span style="width: 56px; height: 56px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: {{p.bg}}; color: #FFFFFF; font-size: 20px; font-weight: 700; box-shadow: 0 0 0 4px rgba(255,255,255,.08), 0 8px 24px rgba(0,0,0,.35)">{{p.initial}}</span>
+            <span style="margin-top: 6px; font-size: 15px; font-weight: 600">{{p.name}}</span>
+            <span style="font-size: 12px; opacity: .72">{{p.star}}</span>
+          </div>
+        </sc-for>
+      </div>
+
+      <div style="position: relative; width: 340px; height: 340px; margin: 0 auto">
+        <svg viewBox="0 0 340 340" width="340" height="340" role="img" aria-label="{{lotusLabel}}" style="overflow: visible">
+          <defs>
+            <radialGradient id="pink" cx="170" cy="170" r="160" gradientUnits="userSpaceOnUse"><stop offset=".25" stop-color="#C8104E"></stop><stop offset=".7" stop-color="#FF6F91"></stop><stop offset="1" stop-color="#FFC2CF"></stop></radialGradient>
+            <radialGradient id="aura"><stop offset="0" stop-color="#FF6F91" stop-opacity=".35"></stop><stop offset="1" stop-color="#FF6F91" stop-opacity="0"></stop></radialGradient>
+          </defs>
+          <circle cx="170" cy="170" r="150" fill="url(#aura)" class="a-glow"></circle>
+          <sc-for list="{{petals}}" as="p" hint-placeholder-count="8">
+            <g transform="rotate({{p.rot}} 170 170)" onClick="{{p.pick}}" style="cursor: pointer; opacity: {{p.op}}" class="ease">
+              <clipPath id="{{p.clip}}"><path d="{{p.d}}"></path></clipPath>
+              <g class="a-bloom" style="--d: {{p.d1}}; transform-box: view-box; transform-origin: 170px 170px">
+                <path d="{{p.d}}" fill="rgba(255,111,145,.08)" stroke="{{p.stroke}}" stroke-width="{{p.sw}}" stroke-dasharray="{{p.dash}}"></path>
+                <circle cx="170" cy="170" r="{{p.rf}}" fill="url(#pink)" clip-path="url(#{{p.clipRef}})" class="a-grow" style="--d: {{p.d2}}"></circle>
+                <path d="{{p.vein}}" stroke="rgba(255,246,230,.35)" stroke-width="1" fill="none"></path>
+              </g>
+            </g>
+          </sc-for>
+
+          <circle cx="170" cy="170" r="47" fill="#FFF8EE" class="a-pop" style="--d: 200ms; transform-box: fill-box; transform-origin: center"></circle>
+          <circle cx="170" cy="170" r="47" fill="none" stroke="#F5C43A" stroke-width="2" stroke-dasharray="3 4"></circle>
+          <sc-for list="{{sparks}}" as="k" hint-placeholder-count="12">
+            <circle cx="170" cy="170" r="3" fill="{{k.c}}" class="a-burst" style="--bx: {{k.x}}; --by: {{k.y}}; --d: 2.3s; opacity: 0"></circle>
+          </sc-for>
+        </svg>
+        <sc-for list="{{labels}}" as="l" hint-placeholder-count="8">
+          <span class="a-fade" style="--d: {{l.d}}; position: absolute; left: {{l.x}}px; top: {{l.y}}px; transform: translate(-50%, -50%); font-family: Fraunces, serif; font-size: 12.5px; font-weight: 700; color: {{l.fill}}; white-space: nowrap; pointer-events: none">{{l.t}}</span>
+        </sc-for>
+        <div style="position: absolute; left: 123px; top: 130px; width: 94px; height: 80px; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none">
+          <div style="font-family: Fraunces, 'Noto Sans Telugu', serif; font-variant-numeric: tabular-nums; font-size: 38px; font-weight: 600; line-height: 1; color: #2B1D14">{{score}}</div>
+          <div style="font-size: 12px; color: #6B5848; margin-top: 2px">{{c.of36}}</div>
+        </div>
+      </div>
+
+      <div style="position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; margin-top: 4px">
+        <span class="a-pop" style="--d: 2.2s; display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 16px; border-radius: 999px; background: #2E7D32; color: #FFFFFF; font-size: 15px; font-weight: 700; box-shadow: 0 10px 30px rgba(46,125,50,.45)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg>{{c.band}}
+        </span>
+        <span class="a-fade" style="--d: 2.4s; font-size: 13px; opacity: .75">{{c.tapHint}}</span>
+      </div>
+    </section>
+
+    <section style="position: relative; margin-top: -22px; background: #FFF8EE; border-radius: 28px 28px 0 0; padding: 20px 16px 40px; box-shadow: 0 -12px 40px rgba(8,6,30,.3)">
+      <div class="ease" style="border-radius: 22px; padding: 16px; background: {{detailBg}}; border: 1px solid #EFD3D9">
+        <div style="display: flex; justify-content: space-between; align-items: baseline">
+          <span style="font-family: {{c.display}}; font-weight: {{c.dw}}; font-size: 21px">{{detailName}}</span>
+          <span style="font-family: Fraunces, 'Noto Sans Telugu', serif; font-size: 22px; font-weight: 600; color: #A3123F">{{detailPts}}</span>
+        </div>
+        <div style="height: 8px; border-radius: 4px; background: #F6DDE3; margin-top: 10px; overflow: hidden"><div class="ease" style="height: 8px; width: {{detailPct}}%; border-radius: 4px; background: linear-gradient(90deg, #C8104E, #FF6F91)"></div></div>
+        <p style="margin: 10px 0 0; font-size: 14px; line-height: 1.55; color: #5A4636">{{detailNote}}</p>
+      </div>
+
+      <h2 style="margin: 24px 0 10px; font-family: {{c.display}}; font-weight: {{c.dw}}; font-size: 21px">{{c.kootas}}</h2>
+      <div style="display: flex; flex-direction: column; gap: 4px">
+        <sc-for list="{{rows}}" as="r" hint-placeholder-count="8">
+          <button onClick="{{r.pick}}" aria-pressed="{{r.on}}" class="tap" style="display: grid; grid-template-columns: 112px 1fr 56px; align-items: center; gap: 10px; min-height: 46px; padding: 6px 10px; border-radius: 14px; background: {{r.bg}}; text-align: left">
+            <span style="font-size: 14.5px; font-weight: 600">{{r.name}}</span>
+            <span style="height: 6px; border-radius: 3px; background: #F1E4D2; overflow: hidden"><span style="display: block; height: 6px; width: {{r.pct}}%; border-radius: 3px; background: {{r.bar}}"></span></span>
+            <span style="font-family: Fraunces, 'Noto Sans Telugu', serif; font-size: 15px; font-weight: 600; text-align: right">{{r.pts}}</span>
+          </button>
+        </sc-for>
+      </div>
+
+      <h2 style="margin: 26px 0 4px; font-family: {{c.display}}; font-weight: {{c.dw}}; font-size: 21px">{{c.doshas}}</h2>
+      <p style="margin: 0 0 10px; font-size: 13.5px; color: #6B5848; line-height: 1.5">{{c.doshasIntro}}</p>
+      <sc-for list="{{doshas}}" as="d" hint-placeholder-count="3">
+        <div style="display: flex; gap: 12px; padding: 12px 0; border-top: 1px solid #EFE2CF">
+          <span style="flex: none; width: 30px; height: 30px; border-radius: 50%; background: #E3F1E1; color: #1E5E22; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg></span>
+          <span><span style="display: block; font-size: 15px; font-weight: 600">{{d.title}} · <span style="color: #1E5E22">{{c.notPresent}}</span></span><span style="display: block; font-size: 13.5px; line-height: 1.5; color: #6B5848; margin-top: 2px">{{d.body}}</span></span>
+        </div>
+      </sc-for>
+
+      <div style="margin-top: 16px; padding: 14px 16px; border-radius: 18px; background: #FFF1CC; display: flex; justify-content: space-between; align-items: center; gap: 12px">
+        <span><span style="display: block; font-size: 15px; font-weight: 600">{{c.peru}}</span><span style="display: block; font-size: 12.5px; color: #6B5848">{{c.peruApprox}}</span></span>
+        <span style="font-family: Fraunces, 'Noto Sans Telugu', serif; font-size: 20px; font-weight: 600">22.5<span style="font-size: 13px; opacity: .6">/36</span></span>
+      </div>
+
+      <h2 style="margin: 26px 0 10px; font-family: {{c.display}}; font-weight: {{c.dw}}; font-size: 21px">{{c.todos}}</h2>
+      <sc-for list="{{todos}}" as="t" hint-placeholder-count="2">
+        <div style="display: flex; align-items: center; gap: 12px; padding: 10px 0">
+          <span style="flex: none; width: 34px; height: 34px; border-radius: 12px; background: #FCE6E3; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4c-3 4-4 6-4 8a4 4 0 0 0 8 0c0-2-1-4-4-8Z" fill="#E07A1F"></path><path d="M5 17h14l-2 4H7Z" fill="#C8102E"></path></svg></span>
+          <span style="flex: 1; font-size: 14.5px; line-height: 1.45">{{t.text}}</span>
+          <span style="flex: none; height: 22px; padding: 0 8px; border-radius: 999px; background: #E3F1E1; color: #1E5E22; font-size: 11.5px; font-weight: 700; display: inline-flex; align-items: center">{{c.free}}</span>
+        </div>
+      </sc-for>
+      <a href="Muhurtham.dc.html" class="tap" style="margin-top: 14px; height: 56px; border-radius: 18px; background: #2B1D14; color: #FFF8EE; display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 16px; font-weight: 700">{{c.findMh}}<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a>
+      <button class="tap" style="margin-top: 10px; width: 100%; height: 52px; border-radius: 18px; border: 1.5px solid #CFE8CF; background: #F1FAF0; color: #1E5E22; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 15px; font-weight: 700">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 20l1.3-4A8 8 0 1 1 8 18.7Z"></path></svg>{{c.share}}
+      </button>
+      <p style="margin: 20px 0 0; font-size: 12.5px; line-height: 1.6; color: #6B5848">{{c.disclaimer}}</p>
+    </section>
+  </div>
+
+  <sc-if value="{{showPetals}}" hint-placeholder-val="{{ true }}">
+    <div aria-hidden="true" style="position: absolute; inset: 0; pointer-events: none; overflow: hidden">
+      <sc-for list="{{fall}}" as="f" hint-placeholder-count="26">
+        <svg width="{{f.s}}" height="{{f.s}}" viewBox="-10 -10 20 20" class="a-petal" style="position: absolute; left: {{f.x}}px; top: -30px; opacity: 0; --d: {{f.d}}; --fall: {{f.dur}}; --dx: {{f.dx}}; --rot: {{f.rot}}"><path d="M0 -9C6 -5 6 5 0 9C-6 5 -6 -5 0 -9Z" fill="{{f.c}}"></path></svg>
+      </sc-for>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"lang":{"editor":"enum","options":["te","en"],"default":"te"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    let seed = 31; const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+    this.stars = Array.from({ length: 44 }, () => ({ x: (rnd() * 390).toFixed(1), y: (rnd() * 600).toFixed(1), r: (0.4 + rnd() * 1.2).toFixed(2), d: Math.round(rnd() * 3000) + 'ms', tw: (2 + rnd() * 3).toFixed(2) + 's' }));
+    const PC = ['#FF9F1C', '#F5C43A', '#FF6F91', '#E5484D', '#FFB020'];
+    this.fall = Array.from({ length: 28 }, (_, i) => ({ x: Math.round(rnd() * 380), s: Math.round(12 + rnd() * 10), d: Math.round(2200 + rnd() * 1600) + 'ms', dur: (2.6 + rnd() * 1.8).toFixed(2) + 's', dx: Math.round(-60 + rnd() * 120) + 'px', rot: Math.round(240 + rnd() * 480) + 'deg', c: PC[i % 5] }));
+    this.sparks = Array.from({ length: 12 }, (_, i) => { const a = i * Math.PI / 6; return { x: Math.round(Math.cos(a) * 70) + 'px', y: Math.round(Math.sin(a) * 70) + 'px', c: i % 2 ? '#FFE7A3' : '#FF6F91' }; });
+    this.K = [['varna', 1, 1], ['vashya', 1, 2], ['tara', 1.5, 3], ['yoni', 2, 4], ['grahaMaitri', 0.5, 5], ['gana', 5, 6], ['bhakoot', 7, 7], ['nadi', 8, 8]];
+    this.state = { lang: null, sel: null, n: 0, petals: true };
+  }
+  reduced() { return typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches; }
+  componentDidMount() {
+    if (this.reduced()) { this.setState({ n: 26, petals: false }); return; }
+    const t0 = performance.now() + 700;
+    const step = (ts) => { const x = Math.max(0, Math.min(1, (ts - t0) / 1500)); this.setState({ n: Math.round(26 * (1 - Math.pow(1 - x, 3))) }); if (x < 1) this.raf = requestAnimationFrame(step); };
+    this.raf = requestAnimationFrame(step);
+    this.t = setTimeout(() => this.setState({ petals: false }), 7600);
+  }
+  componentWillUnmount() { cancelAnimationFrame(this.raf); clearTimeout(this.t); }
+  renderVals() {
+    const te = (this.state.lang || this.props.lang || 'te') === 'te';
+    const C = te ? {
+      body: "'Noto Sans Telugu', 'Noto Sans', sans-serif", display: "Ramabhadra, 'Noto Sans Telugu', sans-serif", dw: 400, other: 'EN', back: 'వెనక్కి',
+      title: 'పెళ్లి పొంతన', total: 'మొత్తం గుణాలు', some: 'ఈ కూటంలో కొన్ని పాయింట్లు వచ్చాయి.', summary: 'రాశి, నాడి పూర్తిగా కలిశాయి; గ్రహ మైత్రి తక్కువ. ఒక్కో రేక తాకి దాని కారణం చూడండి.', of36: '36 గుణాల్లో', band: 'బాగా కుదిరింది', tapHint: 'ఒక్కో రేక ఒక్కో కూటం — తాకి చూడండి', kootas: 'ఎనిమిది కూటాలు',
+      doshas: 'దోషాలు', doshasIntro: 'ఇవి చాలా జాతకాల్లో ఉంటాయి. ఒక్కటే చూసి నిర్ణయించకండి.', notPresent: 'లేదు',
+      peru: 'పేరు బలం', peruApprox: 'సుమారు · పేర్ల నుంచి', todos: 'చేయవలసినవి · ఉచిత పరిహారాలు', free: 'ఉచితం', findMh: 'పెళ్లి ముహూర్తం వెతకండి', share: 'వాట్సాప్‌లో పంచుకోండి',
+      disclaimer: 'ఆస్ట్రోజ్ సంప్రదాయ జ్యోతిషం ఆధారంగా సూచనలు ఇస్తుంది; ఫలితాలకు హామీ ఇవ్వదు. పెద్ద నిర్ణయాలు కుటుంబ పెద్దలతో కలిసి తీసుకోండి.',
+      names: ['వర్ణం', 'వశ్యం', 'తార', 'యోని', 'గ్రహ మైత్రి', 'గణం', 'రాశి (భకూటం)', 'నాడి'],
+      notes: ['ఇద్దరి స్వభావం కలుస్తుంది', 'ఆకర్షణ సగం', 'నక్షత్రాల దూరం సగం అనుకూలం', 'కొంచెం సర్దుబాటుతో సౌఖ్యం', '', '', 'రాశుల దూరం శుభం', 'వేర్వేరు నాడులు — మంచిది'],
+      pair: [['మే', 'మేఘన', 'రోహిణి · 3'], ['కి', 'కిరణ్', 'పుష్యమి · 2']],
+      dosha: [['రజ్జు', 'రోహిణి, పుష్యమి వేర్వేరు రజ్జువుల్లో ఉన్నాయి. ఇక్కడ చేయాల్సిందేమీ లేదు.'], ['వేధ', 'మీ నక్షత్రాలు వేధ జంట కాదు.'], ['కుజ దోషం', 'ఇద్దరి జాతకాల్లోనూ కుజుడు దోష స్థానాల్లో లేడు.']],
+      todo: ['ఇద్దరి కుటుంబాల పెద్దల ఆశీర్వాదం తీసుకోండి', 'ఇద్దరికీ బలమైన తారాబలం ఉన్న ముహూర్తం ఎంచుకోండి']
+    } : {
+      body: "'Noto Sans', 'Noto Sans Telugu', system-ui, sans-serif", display: 'Fraunces, Georgia, serif', dw: 600, other: 'తె', back: 'Back',
+      title: 'Marriage matching', total: 'Total gunas', some: 'Some points from this koota.', summary: 'Bhakoot and Nadi are full; Graha Maitri is low. Tap any petal to see why.', of36: 'of 36 gunas', band: 'Strong match', tapHint: 'Each petal is one koota. Tap one.', kootas: 'The eight kootas',
+      doshas: 'Doshas', doshasIntro: 'These are common in many charts. None of them decides on its own.', notPresent: 'Not present',
+      peru: 'Name strength', peruApprox: 'Approximate · from names', todos: 'To-dos · free remedies', free: 'Free', findMh: 'Find a wedding muhurtham', share: 'Share on WhatsApp',
+      disclaimer: 'AstroZ offers suggestions based on traditional jyotisham; it does not promise outcomes. Make big decisions together with your family elders.',
+      names: ['Varna', 'Vashya', 'Tara', 'Yoni', 'Graha Maitri', 'Gana', 'Bhakoot', 'Nadi'],
+      notes: ['Temperaments align', 'Some pull towards each other', 'Star distance is half favourable', 'Comfortable with a little give and take', '', '', 'Rasi distance is favourable', 'Different nadis — good'],
+      pair: [['M', 'Meghana', 'Rohini · 3'], ['K', 'Kiran', 'Pushya · 2']],
+      dosha: [['Rajju', 'Rohini and Pushya are in different rajju groups. Nothing to do here.'], ['Vedha', 'Your stars are not a vedha pair.'], ['Kuja dosha', 'Kuja is not in a dosha position in either chart.']],
+      todo: ['Take blessings from elders in both families', 'Choose a muhurtham with strong tarabalam for both']
+    };
+    const sel = this.state.sel;
+    const petals = this.K.map((k, i) => { const m = k[2], f = k[1] / m, r0 = 48, L = 30 + 9.5 * m, W = 12 + 1.9 * m, x = 170 + r0, tip = x + L;
+      const d = `M${x} 170C${x + L * .22} ${170 - W} ${x + L * .7} ${170 - W * .85} ${tip} 170C${x + L * .7} ${170 + W * .85} ${x + L * .22} ${170 + W} ${x} 170Z`;
+      const on = sel === i;
+      return { rot: -90 + 45 * i, d, vein: `M${x + 6} 170L${tip - 8} 170`, clip: 'pc' + i, clipRef: 'pc' + i, rf: (r0 + L * f + (f >= 1 ? 4 : 0)).toFixed(1), d1: 150 + i * 110 + 'ms', d2: 700 + i * 140 + 'ms',
+        stroke: on ? '#FFE7A3' : 'rgba(255,194,207,.7)', sw: on ? 2.5 : 1.2, dash: k[1] === 0 ? '3 3' : 'none', op: sel == null || on ? 1 : .45, pick: () => this.setState({ sel: i }) }; });
+    const labels = this.K.map((k, i) => { const a = (-90 + 45 * i) * Math.PI / 180, R = 48 + 30 + 9.5 * k[2] + 14; return { x: (170 + R * Math.cos(a)).toFixed(1), y: (170 + R * Math.sin(a)).toFixed(1), t: k[1] + '/' + k[2], d: 900 + i * 140 + 'ms', fill: sel === i ? '#FFE7A3' : 'rgba(255,246,230,.75)' }; });
+    const rows = this.K.map((k, i) => ({ name: C.names[i], pts: k[1] + '/' + k[2], pct: (k[1] / k[2] * 100).toFixed(0), bar: k[1] >= k[2] ? '#2E7D32' : 'linear-gradient(90deg, #C8104E, #FF6F91)', on: sel === i ? 'true' : 'false', bg: sel === i ? '#FCE8EC' : 'transparent', pick: () => this.setState({ sel: i }) }));
+    const k = sel == null ? null : this.K[sel];
+    const pair = C.pair.map((p, i) => ({ initial: p[0], name: p[1], star: p[2], bg: i ? '#6C5CE7' : '#C8102E', x: i ? 248 : 22, d: 150 + i * 120 + 'ms' }));
+    return {
+      c: C, stars: this.stars, petals, labels, rows, pair, sparks: this.sparks, fall: this.fall, showPetals: this.state.petals,
+      score: this.state.n, lotusLabel: (te ? '36లో 26 గుణాలు' : '26 of 36 gunas'),
+      detailName: k ? C.names[sel] : C.total, detailPts: k ? k[1] + ' / ' + k[2] : '26 / 36', detailPct: k ? (k[1] / k[2] * 100).toFixed(0) : 72, detailNote: k ? (C.notes[sel] || C.some) : C.summary, detailBg: '#FFF0F3',
+      doshas: C.dosha.map((d) => ({ title: d[0], body: d[1] })), todos: C.todo.map((t) => ({ text: t })),
+      toggleLang: () => this.setState({ lang: te ? 'en' : 'te' })
+    };
+  }
+}
+</script>
+</body>
+</html>
