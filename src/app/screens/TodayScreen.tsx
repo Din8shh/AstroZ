@@ -80,8 +80,12 @@ export function TodayScreen() {
     () => (p ? periods.map((x, i) => ({ key: i, start: toMinutes(x.start, p.date), end: toMinutes(x.end, p.date), status: x.status })) : []),
     [p, periods],
   );
-  // The period last tapped in the timeline names the pill when it overlaps another of the same kind.
+  // The period last tapped in the timeline names the pill when it overlaps another of the same kind. It is an
+  // index into this day's periods, so it is cleared when the day or place changes and on Back to now.
   const [prefer, setPrefer] = useState<number | null>(null);
+  const dayKey = `${p?.date ?? ''}|${place.id}`;
+  const [preferDay, setPreferDay] = useState(dayKey);
+  if (preferDay !== dayKey) { setPreferDay(dayKey); setPrefer(null); }
   const verdict = statusAt(tNow, arcs, prefer);
   const verdictKind: WheelVerdict = verdict.kind;
   const verdictKey = verdict.kind === 'clear' ? 'clear' : `${verdict.kind}-${verdict.period.key}`;
@@ -131,7 +135,7 @@ export function TodayScreen() {
     clock.scrubTo(next);
     return true;
   };
-  const backToNow = () => { if (live) clock.backToNow(); else setPicked(null); };
+  const backToNow = () => { setPrefer(null); if (live) clock.backToNow(); else setPicked(null); };
 
   /** "15:30", or "04:57 before dawn" when the time falls after midnight. */
   const timeWords = (x: LocalTime) => {

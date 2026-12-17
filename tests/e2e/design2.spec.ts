@@ -116,6 +116,16 @@ test.describe('Today: day wheel', () => {
     await expect(current.filter({ hasText: 'Durmuhurtham' })).toHaveCount(1);
   });
 
+  test('timeline: marks are never tagged; Home at sunrise tags Yamagandam only', async ({ page }) => {
+    await expect(page.getByTestId('day-wheel-clock')).toHaveText('13:50');
+    await page.getByTestId('day-wheel').focus();
+    await page.keyboard.press('Home');
+    await expect(page.getByTestId('day-wheel-clock')).toHaveText('06:39');
+    const current = page.locator('[data-testid="timeline-row"][data-current="true"]');
+    await expect(current).toHaveCount(1);
+    await expect(current).toContainText('Yamagandam');
+  });
+
   test('dark theme: text on a day sky stays dark ink', async ({ page }) => {
     await page.emulateMedia({ colorScheme: 'dark' });
     await page.reload();
