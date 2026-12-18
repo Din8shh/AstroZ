@@ -1,15 +1,17 @@
 // Muhurtham detail (design/handoff MhDetail): the window, panchanga shuddhi row by row, each person's strength,
-// the whole day's ribbon, .ics export and a text share with date and time only.
+// the whole day on the Design 2.0 mini wheel with its periods as a list, .ics export and a text share with date
+// and time only.
 import { useState } from 'react';
 import type { EventId, MuhurthamWindowView, Status } from '../../engine/api';
 import { buttonClass } from '../components/Button';
-import { DayRibbon, type RibbonPeriod } from '../components/DayRibbon';
 import { Icon } from '../components/Icon';
+import { MiniDayWheel } from '../components/MiniDayWheel';
 import { initialOf } from '../components/ProfileChip';
 import { STATUS_ICON, StatusChip } from '../components/StatusChip';
 import { SubHeader } from '../components/SubHeader';
 import { WhyLink } from '../components/WhySheet';
 import { dayMonth, weekdayName } from '../dates';
+import { toMinutes } from '../dayWheel';
 import { useDay } from '../hooks/useDay';
 import { useNames } from '../hooks/useEngine';
 import { useName, useT, type MessageKey } from '../i18n';
@@ -81,8 +83,11 @@ function Detail({ w, event, place, peopleIds, back }: { w: MuhurthamWindowView; 
     } catch { /* cancelled */ }
   };
 
-  const ribbon: RibbonPeriod[] = day.status === 'ready'
-    ? ([...day.periods, { kind: 'muhurtham', name: { en: t('mhd.goodWindow'), te: t('mhd.goodWindow') }, status: 'good', start: w.start, end: w.end, verified: true }] as RibbonPeriod[]).sort((a, b) => a.start.jdUt - b.start.jdUt)
+  // The whole day, sunrise to sunrise, with the chosen window among the day's periods (in start order).
+  type DayRow = { key: string; name: string; status: Status; start: typeof w.start; end: typeof w.end; mine?: boolean };
+  const dayRows: DayRow[] = day.status === 'ready'
+    ? [...day.periods.map((p, i): DayRow => ({ key: `${p.kind}-${i}`, name: name(p.name), status: p.status, start: p.start, end: p.end })),
+      { key: 'window', name: t('mhd.goodWindow'), status: 'good' as const, start: w.start, end: w.end, mine: true }].sort((a, b) => a.start.jdUt - b.start.jdUt)
     : [];
   const avoid = day.status === 'ready' ? day.periods.find((p) => p.kind === 'rahu') : undefined;
   const amrita = day.status === 'ready' ? day.periods.find((p) => p.kind === 'amrita') : undefined;
@@ -154,7 +159,10 @@ function Detail({ w, event, place, peopleIds, back }: { w: MuhurthamWindowView; 
               <h2 className={s.h2} id="wd-h">{t('mhd.wholeDay')}</h2>
               <p className={s.sub}>{t('mhd.daySub', { city: placeName(place, lang), sunrise: hm(day.panchangam.sunrise), sunset: hm(day.panchangam.sunset) })}</p>
             </div>
-            <DayRibbon sunrise={day.panchangam.sunrise} sunset={day.panchangam.sunset} nextSunrise={day.panchangam.nextSunrise} periods={ribbon} />
+            <div className={s.wheelRow}>
+              <MiniDayWheel w={w} tone="light" size={132} label={`${t('mhd.goodWindow')} ${windowLabel(w, lang)}`}
+                periods={day.periods.map((p) => ({ start: toMinutes(p.start, w.date), end: toMinutes(p.end, w.date), status: p.status === 'good' ? 'good' as const : 'avoid' as const }))} />
+            </div>
             <div className={s.pair}>
               <div className={`${s.tile} ${s.tileGood}`}>
                 <span className={s.tileHead}><Icon name={STATUS_ICON.good} size={18} />{t('mhd.goodWindow')}</span>
@@ -170,7 +178,16 @@ function Detail({ w, event, place, peopleIds, back }: { w: MuhurthamWindowView; 
               ) : null}
             </div>
             <span className={s.listHead}>{t('today.asList')}</span>
-            <DayRibbon view="list" sunrise={day.panchangam.sunrise} sunset={day.panchangam.sunset} nextSunrise={day.panchangam.nextSunrise} periods={ribbon} />
+            <ol className={s.dayList}>
+              {dayRows.map((r) => (
+                <li key={r.key} className={s.dayRow} data-status={r.status} data-mine={r.mine || undefined}>
+                  <span className={s.dayIcon}><Icon name={STATUS_ICON[r.status]} size={20} /></span>
+                  <span className={s.dayName}>{r.name}</span>
+                  <span className={`az-times ${s.dayTime}`}>{hm(r.start)} – {hm(r.end)}</span>
+                  <span className="az-sr">{t(`status.${r.status}`)}</span>
+                </li>
+              ))}
+            </ol>
             <WhyLink label={t('mhd.whyTimes')} onClick={() => setWhy(true)} />
           </section>
         ) : <p className={s.status} role="status">{t('today.calculating')}</p>}

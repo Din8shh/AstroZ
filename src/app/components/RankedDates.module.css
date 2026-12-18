@@ -1,0 +1,45 @@
+/* Design 2.0 ranked list (design/handoff-2/Muhurtham.dc.html). Rows follow the theme; the chosen one is tinted. */
+.section { display: flex; flex-direction: column; }
+.title { margin: 26px 16px 4px; font-family: var(--az-font-display); font-weight: var(--fw-display); font-size: calc(21px * var(--az-scale)); line-height: 1.35; }
+.sub { margin: 0 16px 10px; font-size: calc(13px * var(--az-scale)); line-height: 1.5; color: var(--az-ink-muted); }
+.list { list-style: none; margin: 0; padding: 0 16px; display: flex; flex-direction: column; gap: 6px; }
+.row {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr) 110px;
+  gap: 10px;
+  align-items: center;
+  width: 100%;
+  min-height: 52px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--az-surface);
+  color: var(--az-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform var(--az-dur-fast) ease, background-color var(--az-dur) ease;
+}
+.row:active { transform: scale(0.98); }
+.row[aria-pressed='true'] { background: #fff1cc; color: var(--az-sky-ink); }
+.rank { font-family: var(--az-font-numerals); font-size: 18px; font-weight: 600; color: #8a6408; } /* the board's #B8860B, darkened to 5.4:1 on white */
+.text { min-width: 0; }
+.date { display: block; font-size: calc(14.5px * var(--az-scale)); font-weight: 600; line-height: 1.4; }
+.win { display: block; font-size: calc(12.5px * var(--az-scale)); line-height: 1.45; color: var(--az-ink-muted); font-variant-numeric: tabular-nums; }
+.row[aria-pressed='true'] .win { color: #6b5848; }
+.scoreCell { display: flex; align-items: center; gap: 8px; }
+.bar { flex: 1; height: 6px; border-radius: 3px; background: #f1e4d2; overflow: hidden; }
+.bar > span { display: block; height: 6px; border-radius: 3px; background: linear-gradient(90deg, #f5c43a, #e07a1f); transform-origin: left; animation: global(az-grow-x) 700ms var(--az-ease-out) backwards; }
+.score { font-family: var(--az-font-numerals); font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.more { align-self: center; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-top: 6px; border: 0; background: none; color: var(--az-kumkum-ink); font: inherit; font-weight: 600; cursor: pointer; }
+
+/* Dark theme: the rank and bar track move to the theme's gold and sunk surface. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .rank { color: var(--az-gold); }
+  :root:not([data-theme='light']) .bar { background: var(--az-surface-sunk); }
+}
+:root[data-theme='dark'] .rank { color: var(--az-gold); }
+:root[data-theme='dark'] .bar { background: var(--az-surface-sunk); }
+.row[aria-pressed='true'] .rank { color: #8a6408; }
+.row[aria-pressed='true'] .bar { background: #f1e4d2; }

@@ -25,6 +25,12 @@ export function chipDate(date: string, lang: Lang): string {
   return `${p.weekday}, ${p.day} ${p.month}`;
 }
 
+/** "శుక్ర 15 జనవరి" / "Fri 15 Jan": the calendar date of a window that starts after midnight. */
+export function weekdayDayMonth(date: string, lang: Lang): string {
+  const p = parts(date, lang, { weekday: 'short', day: 'numeric', month: lang === 'te' ? 'long' : 'short' });
+  return `${p.weekday} ${p.day} ${p.month}`;
+}
+
 /** "22 నవం" / "22 Nov" — shown after a time that falls on the next civil date. */
 export function shortDate(date: string, lang: Lang): string {
   const p = parts(date, lang, { day: 'numeric', month: 'short' });
@@ -91,4 +97,15 @@ export function localDateTime(tz: string, now = Date.now()): { date: string; tim
       .formatToParts(now).map((x) => [x.type, x.value]),
   ) as Record<string, string>;
   return { date: `${p.year}-${p.month}-${p.day}`, time: `${p.hour}:${p.minute}:${p.second}` };
+}
+
+/** "ఫిబ్రవరి 2027" / "February 2027" for a month (YYYY-MM): the calendar's title. */
+export function monthTitle(month: string, lang: Lang): string {
+  const p = parts(`${month}-01`, lang, { month: 'long', year: 'numeric' });
+  return `${p.month} ${p.year}`;
+}
+
+/** Short weekday names from Sunday: "ఆది … శని" / "Sun … Sat" (the calendar's header row). */
+export function weekdaysShort(lang: Lang): string[] {
+  return Array.from({ length: 7 }, (_, i) => parts(`2027-01-${String(3 + i).padStart(2, '0')}`, lang, { weekday: 'short' }).weekday!);
 }

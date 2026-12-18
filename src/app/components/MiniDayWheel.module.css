@@ -1,0 +1,26 @@
+/* Mini day wheel (design/handoff-2/Muhurtham.dc.html): stroke colours are the board's; the window arc draws in
+   once (stroke-dashoffset) and its start dot pulses a soft halo. */
+.wheel { flex: none; overflow: visible; }
+.day, .night, .win, .good, .avoid { fill: none; }
+.day { stroke: rgba(255, 217, 138, 0.3); stroke-width: 8; }
+.night { stroke: rgba(170, 160, 255, 0.25); stroke-width: 8; }
+.win {
+  stroke: #ffc94d;
+  stroke-width: 8;
+  stroke-linecap: round;
+  stroke-dasharray: var(--len, 120) var(--len, 120);
+  animation: global(az2-ring-in) 1.4s var(--az-ease-out) backwards;
+}
+.horizon { stroke: rgba(255, 248, 238, 0.25); stroke-dasharray: 2 4; }
+.dot { fill: #fff3c4; }
+.halo { fill: none; stroke: #ffc94d; stroke-width: 2; transform-box: fill-box; transform-origin: center; animation: global(az2-halo) 2.2s var(--az-ease-out) infinite; }
+.good { stroke: #2e7d32; stroke-width: 4; stroke-linecap: round; opacity: 0.7; }
+.avoid { stroke: #c8102e; stroke-width: 4; stroke-linecap: round; opacity: 0.6; }
+
+/* On paper: a warmer day arc, a cooler night, a turmeric window and a muted horizon. */
+.wheel[data-tone='light'] .day { stroke: rgba(242, 183, 5, 0.35); }
+.wheel[data-tone='light'] .night { stroke: rgba(108, 92, 231, 0.22); }
+.wheel[data-tone='light'] .win { stroke: #e0a000; }
+.wheel[data-tone='light'] .horizon { stroke: var(--az-line-strong); opacity: 0.6; }
+.wheel[data-tone='light'] .dot { fill: #ffffff; stroke: #e0a000; stroke-width: 2; }
+.wheel[data-tone='light'] .halo { stroke: #e0a000; }
