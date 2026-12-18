@@ -14,12 +14,17 @@ type State = {
   groomName: string;
   brideChoice: number;
   groomChoice: number;
+  /** The last reading shown (score and the two names), for the Wishes marriage card. In memory only. */
+  last: LastMatch | null;
   setBasis: (b: MatchBasis) => void;
   assign: (slot: Slot, id: string | null) => void;
   setName: (slot: Slot, name: string) => void;
   setChoice: (slot: Slot, i: number) => void;
+  setLast: (last: LastMatch | null) => void;
   reset: () => void;
 };
+
+export type LastMatch = { score: number; max: number; a: string; b: string };
 
 export const useMatch = create<State>()((set) => ({
   basis: 'chart',
@@ -29,9 +34,11 @@ export const useMatch = create<State>()((set) => ({
   groomName: '',
   brideChoice: 0,
   groomChoice: 0,
+  last: null,
   setBasis: (basis) => set({ basis }),
   assign: (slot, id) => set(slot === 'bride' ? { brideId: id } : { groomId: id }),
   setName: (slot, name) => set(slot === 'bride' ? { brideName: name, brideChoice: 0 } : { groomName: name, groomChoice: 0 }),
   setChoice: (slot, i) => set(slot === 'bride' ? { brideChoice: i } : { groomChoice: i }),
-  reset: () => set({ basis: 'chart', brideId: null, groomId: null, brideName: '', groomName: '', brideChoice: 0, groomChoice: 0 }),
+  setLast: (last) => set({ last }),
+  reset: () => set({ basis: 'chart', brideId: null, groomId: null, brideName: '', groomName: '', brideChoice: 0, groomChoice: 0, last: null }),
 }));

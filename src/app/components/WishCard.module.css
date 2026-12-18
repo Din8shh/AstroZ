@@ -1,18 +1,104 @@
-/* Ported from bundle.css: .az-wish */
-.wish { display: flex; align-items: center; gap: var(--az-space-3); width: 100%; min-height: 84px; padding: var(--az-space-4); background: var(--az-surface); border-radius: var(--az-radius-card); box-shadow: var(--az-shadow-card); border: 1px solid var(--az-line); color: var(--az-ink); text-align: left; text-decoration: none; }
-.disabled { opacity: 0.6; box-shadow: none; }
-.icon { flex: none; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: var(--az-turmeric-soft); border: 1.5px solid var(--az-gold); color: var(--az-kumkum-ink); }
-.text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.title { font-size: calc(var(--fs-title) * var(--az-scale)); font-weight: 600; line-height: 1.4; }
-.sub { font-size: calc(var(--fs-caption) * var(--az-scale)); color: var(--az-ink-muted); line-height: 1.5; }
-.chev { color: var(--az-ink-muted); display: inline-flex; }
+/* Design 2.0 wish cards (design/handoff-2/Wishes.dc.html). Heights are minimums so larger text grows the card. */
+.card {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  min-height: 206px;
+  padding: 16px 14px;
+  border-radius: 24px;
+  background: var(--wish-bg, #fff1cc);
+  color: var(--az-sky-ink);
+  text-decoration: none;
+  box-shadow: 0 1px 2px rgba(43, 29, 20, 0.05), 0 10px 26px rgba(43, 29, 20, 0.07);
+  animation: global(az2-rise) 700ms var(--az-ease-out) var(--d, 0ms) backwards;
+  transition: transform var(--az-dur-fast) var(--az-ease-out);
+  -webkit-tap-highlight-color: transparent;
+}
+.card:active { transform: scale(0.97); }
+.card[data-wish='muhurtham'] { --wish-bg: #fff1cc; }
+.card[data-wish='house'] { --wish-bg: #e6f2e3; }
+.card[data-wish='job'] { --wish-bg: #ece9ff; }
+.card[data-wish='income'] { --wish-bg: #fcebd9; }
 
-/* Motion: the design brief's 2 px card lift on tap (and on hover where there is a mouse). */
-.wish { transition: transform var(--az-dur-fast) var(--az-ease-out), box-shadow var(--az-dur-fast) ease; -webkit-tap-highlight-color: transparent; }
-.wish:not(.disabled):active { transform: translateY(-2px); box-shadow: var(--az-shadow-lift); }
-@media (hover: hover) { .wish:not(.disabled):hover { transform: translateY(-2px); box-shadow: var(--az-shadow-lift); } }
-.icon { transition: transform var(--az-dur) var(--az-ease-spring); }
-.wish:not(.disabled):active .icon { transform: scale(1.08) rotate(-4deg); }
-.chev { transition: transform var(--az-dur) var(--az-ease-out); }
-.wish:not(.disabled):active .chev { transform: translateX(3px); }
-@media (hover: hover) { .wish:not(.disabled):hover .icon { transform: scale(1.08) rotate(-4deg); } .wish:not(.disabled):hover .chev { transform: translateX(3px); } }
+.art { display: flex; align-items: center; justify-content: center; height: 92px; margin: -6px -4px 6px; }
+.text { position: relative; display: flex; flex-direction: column; }
+.title { font-family: var(--az-font-display); font-weight: var(--fw-display); font-size: calc(clamp(16px, 4.7vw, 19px) * var(--az-scale)); line-height: 1.3; overflow-wrap: anywhere; }
+/* Larger text: a two-up title is capped by the screen width so "Gruhapravesam" still fits its half (131 px at 360). */
+:global(.az-elder) .card:not(.hero) .title { font-size: min(calc(clamp(16px, 4.7vw, 19px) * var(--az-scale)), 4.5vw); }
+.sub { margin-top: 3px; font-size: calc(12.5px * var(--az-scale)); line-height: 1.45; color: #6b5848; }
+.arrow {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.75);
+  color: var(--az-sky-ink);
+}
+
+/* The marriage hero: full width, kumkum, always light text (it does not follow the theme). */
+.hero {
+  grid-column: span 2;
+  min-height: 182px;
+  padding: 18px;
+  border-radius: 26px;
+  background: linear-gradient(135deg, #c8102e 0%, #8e1b4f 100%);
+  color: var(--az-starlight);
+  box-shadow: 0 14px 34px rgba(142, 27, 79, 0.32);
+}
+.hero .text { max-width: 214px; }
+.hero .title { font-size: calc(23px * var(--az-scale)); line-height: 1.25; white-space: nowrap; }
+:global(.az-te) .hero .title { font-size: calc(25px * var(--az-scale)); }
+/* Larger text: the hero title wraps inside its column instead of running over the rings. */
+:global(.az-elder) .hero .title { white-space: normal; }
+/* With the last-match chip, the text never runs under it. */
+.hero.withBadge { padding-bottom: 62px; }
+.hero .sub { margin-top: 4px; font-size: calc(13.5px * var(--az-scale)); line-height: 1.5; color: inherit; opacity: 0.85; }
+.rings { position: absolute; top: 0; right: -24px; }
+.badge {
+  position: absolute;
+  left: 18px;
+  bottom: 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: calc(100% - 36px);
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  font-size: calc(13px * var(--az-scale));
+  font-weight: 600;
+  white-space: nowrap;
+}
+.badge > span { overflow: hidden; text-overflow: ellipsis; }
+.badge > :first-child { flex: none; font-family: var(--az-font-numerals); font-size: calc(15px * var(--az-scale)); }
+
+/* Living illustrations: sky speed (ambient loops), transform and opacity only. */
+.sway { animation: global(az2-sway) 3.6s ease-in-out infinite; }
+.pop { transform-box: fill-box; transform-origin: center; animation: global(az2-pop) 600ms var(--az-ease-spring) 700ms backwards; }
+.orbit { transform-origin: 110px 96px; animation: global(az2-orbit) var(--spd, 9s) linear infinite; }
+.glow { transform-box: fill-box; transform-origin: center; animation: global(az2-glow) 2.6s ease-in-out infinite; }
+.flame { transform-box: fill-box; transform-origin: 50% 100%; animation: global(az2-flicker) 1.6s ease-in-out infinite; }
+/* The doors swing on their outer hinges. */
+.doorL { transform-box: fill-box; transform-origin: 0 50%; animation: global(az2-door-l) 4.8s var(--az-ease-inout) infinite alternate; }
+.doorR { transform-box: fill-box; transform-origin: 100% 50%; animation: global(az2-door-r) 4.8s var(--az-ease-inout) infinite alternate; }
+.leaf { transform-box: fill-box; transform-origin: 50% 0; animation: global(az2-sway) 3.6s ease-in-out infinite backwards; }
+.bar { transform-box: fill-box; transform-origin: 50% 100%; animation: global(az2-bar) 3.6s var(--az-ease-out) infinite alternate backwards; }
+.line { --len: 130; stroke-dasharray: 130; animation: global(az2-draw) 2.4s var(--az-ease-inout) 500ms backwards; }
+.coin { animation: global(az2-coin) 3.6s var(--az-ease-out) infinite backwards; }
+
+/* Dark theme: the pastel cards sink into the surface; the hero keeps its kumkum. */
+:root[data-theme='dark'] .card:not(.hero) { background: color-mix(in srgb, var(--wish-bg) 12%, var(--az-surface)); color: var(--az-ink); }
+:root[data-theme='dark'] .card:not(.hero) .sub { color: var(--az-ink-muted); }
+:root[data-theme='dark'] .arrow { background: rgba(255, 255, 255, 0.1); color: var(--az-ink); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .card:not(.hero) { background: color-mix(in srgb, var(--wish-bg) 12%, var(--az-surface)); color: var(--az-ink); }
+  :root:not([data-theme='light']) .card:not(.hero) .sub { color: var(--az-ink-muted); }
+  :root:not([data-theme='light']) .arrow { background: rgba(255, 255, 255, 0.1); color: var(--az-ink); }
+}
