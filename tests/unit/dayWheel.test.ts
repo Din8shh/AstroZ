@@ -101,6 +101,13 @@ describe('status at t (avoid beats good beats clear)', () => {
     expect(statusAt(1000, P)).toMatchObject({ kind: 'clear', next: { key: 'varjyam' }, nextIn: 522 });
     expect(statusAt(1700, P)).toEqual({ kind: 'clear', next: null, nextIn: null });
   });
+  it('a tapped period names the verdict where it overlaps another of the same kind', () => {
+    expect(statusAt(622, P)).toMatchObject({ kind: 'avoid', period: { key: 'gulika' } });
+    expect(statusAt(622, P, 'durmuhurtham')).toMatchObject({ kind: 'avoid', period: { key: 'durmuhurtham' }, endsIn: 43 });
+    // A preference never makes a good period beat an avoid one, and is ignored where it does not run.
+    expect(statusAt(450, P, 'amrita')).toMatchObject({ kind: 'avoid', period: { key: 'yamagandam' } });
+    expect(statusAt(830, P, 'gulika')).toMatchObject({ kind: 'avoid', period: { key: 'rahu' } });
+  });
   it('02:00 the next morning is Varjyam', () => {
     expect(statusAt(1560, P)).toMatchObject({ kind: 'avoid', period: { key: 'varjyam' } });
   });
@@ -183,5 +190,21 @@ describe('formatDuration', () => {
     expect(formatDuration(t, 68)).toBe('1 h 8 min');
     expect(formatDuration(t, 120)).toBe('2 h');
     expect(formatDuration(t, 24)).toBe('24 min');
+  });
+});
+
+describe('moonPath', () => {
+  it('lit on the right while waxing and on the left while waning', async () => {
+    const { moonPath } = await import('../../src/app/dayWheel');
+    expect(moonPath(8, 13)).toMatch(/^M0 -13A13 13 0 0 1 0 13A/); // right half first
+    expect(moonPath(23, 13)).toMatch(/^M0 -13A13 13 0 0 0 0 13A/); // left half first
+    expect(moonPath(15, 13)).toContain(' 0 0 1 0 -13Z'); // nearly full: terminator bulges left
+  });
+});
+
+describe('sky lower tone', () => {
+  it('follows the bottom colour alone (the hint row sits low on the screen)', () => {
+    expect(skyAt(830, SUN).toneLow).toBe('light');
+    expect(skyAt(1560, SUN).toneLow).toBe('dark');
   });
 });

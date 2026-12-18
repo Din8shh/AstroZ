@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 
 test('bottom nav switches tabs via the hash', async ({ page }) => {
   await page.goto('./');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('నేటి పంచాంగం');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('పంచాంగం'); // Design 2.0: the sheet's title
   await page.getByRole('link', { name: 'కోరికలు' }).click();
   await expect(page).toHaveURL(/#\/wishes$/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('మీ కోరికలు');

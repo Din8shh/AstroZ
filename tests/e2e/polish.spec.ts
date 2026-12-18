@@ -144,7 +144,8 @@ test('Today follows the home city and the sunrise-to-sunrise day (code review)',
   await page.getByRole('option', { name: /Dallas/ }).first().click();
   await page.goto('./#/today');
   await expect(page.getByTestId('today-date')).toHaveText('Sat, 21 Nov', { timeout: 15_000 });
-  await expect(page.getByTestId('ribbon-now')).toBeAttached();
+  await expect(page.getByTestId('day-wheel-clock')).toHaveText('20:00'); // Dallas clock on the live wheel
+  await expect(page.getByTestId('day-wheel-label')).toHaveText('Now');
   await ctx.close();
 
   // Hyderabad at 04:30 IST on 22 Nov: before sunrise, the 21 Nov panchangam day is still running.
@@ -153,7 +154,8 @@ test('Today follows the home city and the sunrise-to-sunrise day (code review)',
   await p2.clock.install({ time: new Date('2026-11-22T04:30:00+05:30') });
   await english(p2);
   await expect(p2.getByTestId('today-date')).toHaveText('Sat, 21 Nov', { timeout: 15_000 });
-  await expect(p2.getByTestId('ribbon-now')).toBeAttached();
+  await expect(p2.getByTestId('day-wheel-clock')).toHaveText('04:30'); // before dawn, still on the 21 Nov wheel
+  await expect(p2.getByTestId('sky')).toHaveAttribute('data-tone', 'dark');
   await expect(p2.getByTestId('today-disclaimer')).toBeVisible();
   await p2.getByRole('button', { name: 'Why?' }).first().click();
   await expect(p2.getByRole('dialog')).toBeVisible();

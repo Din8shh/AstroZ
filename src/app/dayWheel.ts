@@ -82,11 +82,16 @@ const contains = (p: WheelPeriod<unknown>, t: number) => t >= p.start && t < p.e
  * The verdict at minute t. Avoid beats good, good beats clear. For avoid and good: whole minutes until it
  * ends. For clear: the next period to start (either kind) and whole minutes until it does, or none.
  */
-export function statusAt<K>(t: number, periods: readonly WheelPeriod<K>[]): WheelStatus<K> {
+export function statusAt<K>(t: number, periods: readonly WheelPeriod<K>[], prefer?: K | null): WheelStatus<K> {
   const tm = Math.floor(t);
-  const avoid = periods.find((p) => p.status === 'avoid' && contains(p, tm));
+  // Among overlapping periods of the winning kind, the one the person tapped (prefer) names the verdict.
+  const pickOf = (status: 'good' | 'avoid') => {
+    const all = periods.filter((p) => p.status === status && contains(p, tm));
+    return all.find((p) => prefer !== undefined && prefer !== null && p.key === prefer) ?? all[0];
+  };
+  const avoid = pickOf('avoid');
   if (avoid) return { kind: 'avoid', period: avoid, endsIn: avoid.end - tm };
-  const good = periods.find((p) => p.status === 'good' && contains(p, tm));
+  const good = pickOf('good');
   if (good) return { kind: 'good', period: good, endsIn: good.end - tm };
   const next = periods.filter((p) => p.start > tm).sort((a, b) => a.start - b.start)[0] ?? null;
   return { kind: 'clear', next, nextIn: next ? next.start - tm : null };
@@ -136,4 +141,16 @@ export function keyStep(key: string, t: number, sun: SunMinutes): number | null 
     case 'End': return sun.nsr;
     default: return null;
   }
+}
+
+/**
+ * SVG path (centred on 0,0) of the lit part of the Moon for tithi n (1 to 30), radius r. Waxing (shukla) is lit
+ * on the right, waning (krishna) on the left; the terminator is a half-ellipse whose width follows cos(elongation).
+ */
+export function moonPath(n: number, r: number): string {
+  const e = ((n - 0.5) * 12) % 360; // elongation in degrees at the middle of the tithi
+  const k = Math.cos((e * Math.PI) / 180);
+  const rx = Math.abs(k * r).toFixed(2);
+  if (e < 180) return `M0 ${-r}A${r} ${r} 0 0 1 0 ${r}A${rx} ${r} 0 0 ${e > 90 ? 1 : 0} 0 ${-r}Z`;
+  return `M0 ${-r}A${r} ${r} 0 0 0 0 ${r}A${rx} ${r} 0 0 ${e < 270 ? 0 : 1} 0 ${-r}Z`;
 }

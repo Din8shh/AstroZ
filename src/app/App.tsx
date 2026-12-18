@@ -99,8 +99,8 @@ export function App() {
       <UpdateToast />
       {sub ? <div key={viewKey} className={viewClass}><Boundary><Suspense fallback={<Loading />}>{sub}</Suspense></Boundary></div> : (
         <>
-          <AppHeader />
-          <OfflineBanner />
+          {/* Today draws its own header and offline banner over the sky (Design 2.0). */}
+          {route.tab === 'today' ? null : <><AppHeader /><OfflineBanner /></>}
           <div key={viewKey} className={viewClass}><Current /></div>
           <BottomNav active={route.tab} />
         </>

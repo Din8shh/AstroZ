@@ -625,5 +625,19 @@
   "todo.safetyNote": "Optional practices only. Use what you already have, spend nothing you can't spare, and keep a lit diya away from cash and anything that can catch fire. They do not promise any outcome.",
   "time.hm": "{h} h {m} min",
   "time.h": "{h} h",
-  "time.m": "{m} min"
+  "time.m": "{m} min",
+  "today.wheel.now": "Now",
+  "today.wheel.atTime": "At",
+  "today.wheel.clear": "Clear",
+  "today.wheel.clearSub": "No avoid period",
+  "today.wheel.endsIn": "ends in {duration}",
+  "today.wheel.nextIn": "{name} in {duration}",
+  "today.wheel.hint": "Drag the sun or moon to any time of the day",
+  "today.wheel.back": "Back to now",
+  "today.wheel.label": "Day wheel",
+  "today.wheel.valueText": "{time}, {status}, {sub}",
+  "today.anga.then": "then {name}",
+  "today.anga.beforeSunrise": "began before sunrise",
+  "today.anga.all": "All changes today",
+  "today.timeline.nextSunrise": "Tomorrow's sunrise"
 }

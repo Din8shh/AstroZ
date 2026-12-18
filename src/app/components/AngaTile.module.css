@@ -1,0 +1,30 @@
+/* Design 2.0 anga tile (design/handoff-2/Main.dc.html sheet). */
+.tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: calc(148px * var(--az-scale));
+  padding: 14px 14px 22px;
+  overflow: hidden;
+  border-radius: 22px;
+  background: var(--az-surface);
+  border: 1px solid color-mix(in srgb, var(--az-line) 80%, var(--az-surface));
+  box-shadow: 0 1px 2px rgba(43, 29, 20, 0.05), 0 8px 24px rgba(43, 29, 20, 0.06);
+  animation: global(az2-rise) var(--az-dur-enter) var(--az-ease-out) backwards;
+}
+.head { display: flex; align-items: flex-start; justify-content: space-between; gap: 6px; }
+.label { font-size: calc(12.5px * var(--az-scale)); font-weight: 600; line-height: 1.4; letter-spacing: 0.08em; text-transform: uppercase; color: color-mix(in srgb, var(--az-ink-muted) 75%, var(--az-gold)); }
+:global(.az-te) .label { letter-spacing: 0; }
+.glyph { flex: none; margin: -4px -4px 0 0; }
+.name { margin-top: 6px; font-family: var(--az-font-display); font-weight: var(--fw-display); font-size: calc(clamp(17px, 5vw, 20px) * var(--az-scale)); line-height: 1.25; overflow-wrap: anywhere; }
+:global(.az-te) .name { font-size: calc(clamp(19px, 5.6vw, 22px) * var(--az-scale)); }
+.flipA { animation: global(az2-flip-a) var(--az-dur-flip) var(--az-ease-out) backwards; }
+.flipB { animation: global(az2-flip-b) var(--az-dur-flip) var(--az-ease-out) backwards; }
+.when { margin-top: 3px; font-size: calc(13px * var(--az-scale)); line-height: 1.4; color: var(--az-ink-muted); }
+.next { min-height: 17px; font-size: calc(12.5px * var(--az-scale)); line-height: 1.4; color: var(--az-ink-muted); opacity: 0.85; }
+.bar { position: absolute; left: 14px; right: 14px; bottom: 10px; height: 4px; border-radius: 2px; overflow: hidden; background: var(--az-surface-sunk); }
+.fill { display: block; height: 4px; border-radius: 2px; background: linear-gradient(90deg, var(--az-sun), var(--az-caution)); transform-origin: 0 50%; transition: transform 450ms var(--az-ease-out); }
+.spin { transform-box: fill-box; transform-origin: center; animation: global(az2-spin) var(--spd, 40s) linear infinite; }
+.twinkle { transform-box: fill-box; transform-origin: center; animation-name: global(az2-twinkle); animation-timing-function: ease-in-out; animation-iteration-count: infinite; }
+.draw { stroke-dasharray: var(--len); animation: global(az2-draw) 1.2s var(--az-ease-inout) backwards; }
