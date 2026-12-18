@@ -1,0 +1,1038 @@
+{
+ "source": "Member stars: Wikipedia, \"List of Nakshatras\" (Western star names column), read 2026-12-17. Positions (J2000 RA/Dec in degrees), visual magnitude and B–V colour index: HYG database v4.1 (astronexus, CC BY-SA 4.0), matched by Bayer or Flamsteed designation (the brightest component of a multiple star); Hipparcos numbers are kept for checking.",
+ "version": "2026-12-17",
+ "notes": "Display data for the Reveal screen only (not used by any rule). Star identifications differ between sources; per-nakshatra notes say where this table adds to or leaves out a listed star. Lines are a drawing aid in the style of the Design 2.0 board, not part of the tradition. Not reviewed by a person.",
+ "asterisms": [
+  {
+   "nakshatra": 1,
+   "stars": [
+    {
+     "id": "β Ari",
+     "ra": 28.66,
+     "dec": 20.808,
+     "mag": 2.64,
+     "name": "Sheratan",
+     "ci": 0.17,
+     "hip": 8903
+    },
+    {
+     "id": "γ² Ari",
+     "ra": 28.3825,
+     "dec": 19.2939,
+     "mag": 3.88,
+     "name": "Mesarthim",
+     "ci": -0.05,
+     "hip": 8832
+    }
+   ],
+   "lines": [
+    [
+     0,
+     1
+    ]
+   ]
+  },
+  {
+   "nakshatra": 2,
+   "stars": [
+    {
+     "id": "35 Ari",
+     "ra": 40.863,
+     "dec": 27.7071,
+     "mag": 4.65,
+     "ci": -0.12,
+     "hip": 12719
+    },
+    {
+     "id": "39 Ari",
+     "ra": 41.9772,
+     "dec": 29.2471,
+     "mag": 4.52,
+     "name": "Lilii Borea",
+     "ci": 1.11,
+     "hip": 13061
+    },
+    {
+     "id": "41 Ari",
+     "ra": 42.4959,
+     "dec": 27.2605,
+     "mag": 3.61,
+     "name": "Bharani",
+     "ci": -0.1,
+     "hip": 13209
+    }
+   ],
+   "lines": [
+    [
+     0,
+     1,
+     2,
+     0
+    ]
+   ]
+  },
+  {
+   "nakshatra": 3,
+   "stars": [
+    {
+     "id": "η Tau",
+     "ra": 56.8712,
+     "dec": 24.1051,
+     "mag": 2.85,
+     "name": "Alcyone",
+     "ci": -0.09,
+     "hip": 17702
+    },
+    {
+     "id": "27 Tau",
+     "ra": 57.2906,
+     "dec": 24.0534,
+     "mag": 3.62,
+     "name": "Atlas",
+     "ci": -0.07,
+     "hip": 17847
+    },
+    {
+     "id": "17 Tau",
+     "ra": 56.2189,
+     "dec": 24.1133,
+     "mag": 3.72,
+     "name": "Electra",
+     "ci": -0.1,
+     "hip": 17499
+    },
+    {
+     "id": "20 Tau",
+     "ra": 56.4567,
+     "dec": 24.3677,
+     "mag": 3.87,
+     "name": "Maia",
+     "ci": -0.06,
+     "hip": 17573
+    },
+    {
+     "id": "23 Tau",
+     "ra": 56.5816,
+     "dec": 23.9484,
+     "mag": 4.14,
+     "name": "Merope",
+     "ci": -0.05,
+     "hip": 17608
+    },
+    {
+     "id": "19 Tau",
+     "ra": 56.3021,
+     "dec": 24.4673,
+     "mag": 4.3,
+     "name": "Taygeta",
+     "ci": -0.11,
+     "hip": 17531
+    }
+   ],
+   "lines": [],
+   "note": "The Pleiades: the six brightest members, drawn as a cluster without lines."
+  },
+  {
+   "nakshatra": 4,
+   "stars": [
+    {
+     "id": "α Tau",
+     "ra": 68.9802,
+     "dec": 16.5093,
+     "mag": 0.87,
+     "name": "Aldebaran",
+     "ci": 1.54,
+     "hip": 21421
+    },
+    {
+     "id": "θ² Tau",
+     "ra": 67.1656,
+     "dec": 15.8709,
+     "mag": 3.4,
+     "name": "Chamukuy",
+     "ci": 0.18,
+     "hip": 20894
+    },
+    {
+     "id": "γ Tau",
+     "ra": 64.9483,
+     "dec": 15.6276,
+     "mag": 3.65,
+     "name": "Prima Hyadum",
+     "ci": 0.98,
+     "hip": 20205
+    },
+    {
+     "id": "δ¹ Tau",
+     "ra": 65.7337,
+     "dec": 17.5425,
+     "mag": 3.77,
+     "name": "Secunda Hyadum",
+     "ci": 0.98,
+     "hip": 20455
+    },
+    {
+     "id": "ε Tau",
+     "ra": 67.1541,
+     "dec": 19.1804,
+     "mag": 3.53,
+     "name": "Ain",
+     "ci": 1.01,
+     "hip": 20889
+    }
+   ],
+   "lines": [
+    [
+     0,
+     1,
+     2,
+     3,
+     4
+    ]
+   ],
+   "note": "Source lists Aldebaran; drawn as the Hyades \"cart\" of five stars, as on the Design 2.0 Reveal board."
+  },
+  {
+   "nakshatra": 5,
+   "stars": [
+    {
+     "id": "λ Ori",
+     "ra": 83.7845,
+     "dec": 9.9342,
+     "mag": 3.39,
+     "name": "Meissa",
+     "ci": -0.16,
+     "hip": 26207
+    },
+    {
+     "id": "φ¹ Ori",
+     "ra": 83.7052,
+     "dec": 9.4896,
+     "mag": 4.39,
+     "ci": -0.16,
+     "hip": 26176
+    },
+    {
+     "id": "φ² Ori",
+     "ra": 84.2266,
+     "dec": 9.2907,
+     "mag": 4.09,
+     "ci": 0.95,
+     "hip": 26366
+    }
+   ],
+   "lines": [
+    [
+     0,
+     1,
+     2,
+     0
+    ]
+   ]
+  },
+  {
+   "nakshatra": 6,
+   "stars": [
+    {
+     "id": "α Ori",
+     "ra": 88.7929,
+     "dec": 7.4071,
+     "mag": 0.45,
+     "name": "Betelgeuse",
+     "ci": 1.5,
+     "hip": 27989
+    }
+   ],
+   "lines": []
+  },
+  {
+   "nakshatra": 7,
+   "stars": [
+    {
+     "id": "α Gem",
+     "ra": 113.6495,
+     "dec": 31.8883,
+     "mag": 1.58,
+     "name": "Castor",
+     "ci": 0.03,
+     "hip": 36850
+    },
+    {
+     "id": "β Gem",
+     "ra": 116.3292,
+     "dec": 28.0262,
+     "mag": 1.16,
+     "name": "Pollux",
+     "ci": 0.99,
+     "hip": 37826
+    }
+   ],
+   "lines": [
+    [
+     0,
+     1
+    ]
+   ]
+  },
+  {
+   "nakshatra": 8,
+   "stars": [
+    {
+     "id": "γ Cnc",
+     "ra": 130.8215,
+     "dec": 21.4685,
+     "mag": 4.66,
+     "name": "Asellus Borealis",
+     "ci": 0.01,
+     "hip": 42806
+    },
+    {
+     "id": "δ Cnc",
+     "ra": 131.1712,
+     "dec": 18.1543,
+     "mag": 3.94,
+     "name": "Asellus Australis",
+     "ci": 1.08,
+     "hip": 42911
+    },
+    {
+     "id": "θ Cnc",
+     "ra": 127.8989,
+     "dec": 18.0944,
+     "mag": 5.33,
+     "ci": 1.57,
+     "hip": 41822
+    }
+   ],
+   "lines": [
+    [
+     0,
+     1,
+     2
+    ]
+   ]
+  },
+  {
+   "nakshatra": 9,
+   "stars": [
+    {
+     "id": "δ Hya",
+     "ra": 129.414,
+     "dec": 5.7038,
+     "mag": 4.14,
+     "ci": 0.0,
+     "hip": 42313
+    },
+    {
+     "id": "ε Hya",
+     "ra": 131.6938,
+     "dec": 6.4188,
+     "mag": 3.38,
+     "name": "Ashlesha",
+     "ci": 0.69,
+     "hip": 43109
+    },
+    {
+     "id": "ρ Hya",
+     "ra": 132.1082,
+     "dec": 5.8378,
+     "mag": 4.35,
+     "ci": -0.04,
+     "hip": 43234
+    },
+    {
+     "id": "η Hya",
+     "ra": 130.8062,
+     "dec": 3.3987,
+     "mag": 4.3,
+     "ci": -0.19,
+     "hip": 42799
+    },
+    {
+     "id": "σ Hya",
+     "ra": 129.6893,
+     "dec": 3.3414,
+     "mag": 4.45,
+     "name": "Minchir",
+     "ci": 1.22,
+     "hip": 42402
+    }
+   ],
+   "lines": [
+    [
+     0,
+     1,
+     2,
+     3,
+     4,
+     0
+    ]
+   ]
+  },
+  {
+   "nakshatra": 10,
+   "stars": [
+    {
+     "id": "α Leo",
+     "ra": 152.093,
+     "dec": 11.9672,
+     "mag": 1.36,
+     "name": "Regulus",
+     "ci": -0.09,
+     "hip": 49669
+    },
+    {
+     "id": "η Leo",
+     "ra": 151.8331,
+     "dec": 16.7627,
+     "mag": 3.48,
+     "ci": -0.03,
+     "hip": 49583
+    },
+    {
+     "id": "γ¹ Leo",
+     "ra": 154.9931,
+     "dec": 19.8415,
+     "mag": 2.01,
+     "name": "Algieba",
+     "ci": 1.13,
+     "hip": 50583
+    },
+    {
+     "id": "ζ Leo",
+     "ra": 154.1726,
+     "dec": 23.4173,
+     "mag": 3.43,
+     "name": "Adhafera",
+     "ci": 0.31,
+     "hip": 50335
+    },
+    {
+     "id": "μ Leo",
+     "ra": 148.191,
+     "dec": 26.007,
+     "mag": 3.88,
+     "name": "Rasalas",
+     "ci": 1.22,
+     "hip": 48455
+    },
+    {
+     "id": "ε Leo",
+     "ra": 146.4628,
+     "dec": 23.7743,
+     "mag": 2.97,
+     "name": "Ras Elased Australis",
+     "ci": 0.81,
+     "hip": 47908
+    }
+   ],
+   "lines": [
+    [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   ],
+   "note": "Source lists Regulus; drawn as the Sickle of Leo around it (Magha is traditionally a figure of several stars)."
+  },
+  {
+   "nakshatra": 11,
+   "stars": [
+    {
+     "id": "δ Leo",
+     "ra": 168.5271,
+     "dec": 20.5237,
+     "mag": 2.56,
+     "name": "Zosma",
+     "ci": 0.13,
+     "hip": 54872
+    },
+    {
+     "id": "θ Leo",
+     "ra": 168.56,
+     "dec": 15.4296,
+     "mag": 3.33,
+     "name": "Chertan",
+     "ci": -0.0,
+     "hip": 54879
+    }
+   ],
+   "lines": [
+    [
+     0,
+     1
+    ]
+   ]
+  },
+  {
+   "nakshatra": 12,
+   "stars": [
+    {
+     "id": "β Leo",
+     "ra": 177.2649,
+     "dec": 14.5721,
+     "mag": 2.14,
+     "name": "Denebola",
+     "ci": 0.09,
+     "hip": 57632
+    },
+    {
+     "id": "93 Leo",
+     "ra": 176.9964,
+     "dec": 20.2189,
+     "mag": 4.5,
+     "ci": 0.55,
+     "hip": 57565
+    }
+   ],
+   "lines": [
+    [
+     0,
+     1
+    ]
+   ],
+   "note": "Source lists Denebola; 93 Leonis is added as the second star of the traditional pair."
+  },
+  {
+   "nakshatra": 13,
+   "stars": [
+    {
+     "id": "γ Crv",
+     "ra": 183.9516,
+     "dec": -17.5419,
+     "mag": 2.58,
+     "name": "Gienah",
+     "ci": -0.11,
+     "hip": 59803
+    },
+    {
+     "id": "δ Crv",
+     "ra": 187.4661,
+     "dec": -16.5154,
+     "mag": 2.94,
+     "name": "Algorab",
+     "ci": -0.01,
+     "hip": 60965
+    },
+    {
+     "id": "β Crv",
+     "ra": 188.5968,
+     "dec": -23.3968,
+     "mag": 2.65,
+     "name": "Kraz",
+     "ci": 0.89,
+     "hip": 61359
+    },
+    {
+     "id": "ε Crv",
+     "ra": 182.5312,
+     "dec": -22.6198,
+     "mag": 3.02,
+     "ci": 1.33,
+     "hip": 59316
+    },
+    {
+     "id": "α Crv",
+     "ra": 182.1034,
+     "dec": -24.7289,
+     "mag": 4.02,
+     "name": "Alchiba",
+     "ci": 0.33,
+     "hip": 59199
+    }
+   ],
+   "lines": [
+    [
+     0,
+     1,
+     2,
+     3,
+     0
+    ],
+    [
+     3,
+     4
+    ]
+   ]
+  },
+  {
+   "nakshatra": 14,
+   "stars": [
+    {
+     "id": "α Vir",
+     "ra": 201.2982,
+     "dec": -11.1613,
+     "mag": 0.98,
+     "name": "Spica",
+     "ci": -0.23,
+     "hip": 65474
+    }
+   ],
+   "lines": []
+  },
+  {
+   "nakshatra": 15,
+   "stars": [
+    {
+     "id": "α Boo",
+     "ra": 213.9154,
+     "dec": 19.1824,
+     "mag": -0.05,
+     "name": "Arcturus",
+     "ci": 1.24,
+     "hip": 69673
+    }
+   ],
+   "lines": []
+  },
+  {
+   "nakshatra": 16,
+   "stars": [
+    {
+     "id": "ι¹ Lib",
+     "ra": 228.0554,
+     "dec": -19.7917,
+     "mag": 4.54,
+     "ci": -0.07,
+     "hip": 74392
+    },
+    {
+     "id": "α² Lib",
+     "ra": 222.7197,
+     "dec": -16.0418,
+     "mag": 2.75,
+     "name": "Zubenelgenubi",
+     "ci": 0.15,
+     "hip": 72622
+    },
+    {
+     "id": "β Lib",
+     "ra": 229.2517,
+     "dec": -9.3829,
+     "mag": 2.61,
+     "name": "Zubeneschamali",
+     "ci": -0.07,
+     "hip": 74785
+    },
+    {
+     "id": "γ Lib",
+     "ra": 233.8816,
+     "dec": -14.7895,
+     "mag": 3.91,
+     "name": "Zubenelhakrabi",
+     "ci": 1.01,
+     "hip": 76333
+    }
+   ],
+   "lines": [
+    [
+     0,
+     1,
+     2,
+     3
+    ]
+   ]
+  },
+  {
+   "nakshatra": 17,
+   "stars": [
+    {
+     "id": "β¹ Sco",
+     "ra": 241.3593,
+     "dec": -19.8055,
+     "mag": 2.56,
+     "name": "Acrab",
+     "ci": -0.07,
+     "hip": 78820
+    },
+    {
+     "id": "δ Sco",
+     "ra": 240.0834,
+     "dec": -22.6217,
+     "mag": 2.29,
+     "name": "Dschubba",
+     "ci": -0.12,
+     "hip": 78401
+    },
+    {
+     "id": "π Sco",
+     "ra": 239.713,
+     "dec": -26.1141,
+     "mag": 2.89,
+     "name": "Fang",
+     "ci": -0.18,
+     "hip": 78265
+    }
+   ],
+   "lines": [
+    [
+     0,
+     1,
+     2
+    ]
+   ]
+  },
+  {
+   "nakshatra": 18,
+   "stars": [
+    {
+     "id": "σ Sco",
+     "ra": 245.2971,
+     "dec": -25.5928,
+     "mag": 2.9,
+     "name": "Alniyat",
+     "ci": 0.3,
+     "hip": 80112
+    },
+    {
+     "id": "α Sco",
+     "ra": 247.3519,
+     "dec": -26.432,
+     "mag": 1.06,
+     "name": "Antares",
+     "ci": 1.86,
+     "hip": 80763
+    },
+    {
+     "id": "τ Sco",
+     "ra": 248.9706,
+     "dec": -28.216,
+     "mag": 2.82,
+     "name": "Paikauhale",
+     "ci": -0.21,
+     "hip": 81266
+    }
+   ],
+   "lines": [
+    [
+     0,
+     1,
+     2
+    ]
+   ]
+  },
+  {
+   "nakshatra": 19,
+   "stars": [
+    {
+     "id": "ε Sco",
+     "ra": 252.5412,
+     "dec": -34.2932,
+     "mag": 2.29,
+     "name": "Larawag",
+     "ci": 1.14,
+     "hip": 82396
+    },
+    {
+     "id": "μ¹ Sco",
+     "ra": 252.9676,
+     "dec": -38.0474,
+     "mag": 3.0,
+     "name": "Xamidimura",
+     "ci": -0.2,
+     "hip": 82514
+    },
+    {
+     "id": "ζ² Sco",
+     "ra": 253.646,
+     "dec": -42.3613,
+     "mag": 3.62,
+     "ci": 1.39,
+     "hip": 82729
+    },
+    {
+     "id": "η Sco",
+     "ra": 258.0383,
+     "dec": -43.2392,
+     "mag": 3.32,
+     "ci": 0.44,
+     "hip": 84143
+    },
+    {
+     "id": "θ Sco",
+     "ra": 264.3297,
+     "dec": -42.9978,
+     "mag": 1.86,
+     "name": "Sargas",
+     "ci": 0.41,
+     "hip": 86228
+    },
+    {
+     "id": "ι¹ Sco",
+     "ra": 266.8962,
+     "dec": -40.127,
+     "mag": 2.99,
+     "ci": 0.51,
+     "hip": 87073
+    },
+    {
+     "id": "κ Sco",
+     "ra": 265.622,
+     "dec": -39.03,
+     "mag": 2.39,
+     "ci": -0.17,
+     "hip": 86670
+    },
+    {
+     "id": "λ Sco",
+     "ra": 263.4022,
+     "dec": -37.1038,
+     "mag": 1.62,
+     "name": "Shaula",
+     "ci": -0.23,
+     "hip": 85927
+    }
+   ],
+   "lines": [
+    [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ]
+   ],
+   "note": "Source also lists ν Sco (Jabbah, in the head of Scorpius); only the tail is drawn."
+  },
+  {
+   "nakshatra": 20,
+   "stars": [
+    {
+     "id": "δ Sgr",
+     "ra": 275.2485,
+     "dec": -29.8281,
+     "mag": 2.72,
+     "name": "Kaus Media",
+     "ci": 1.38,
+     "hip": 89931
+    },
+    {
+     "id": "ε Sgr",
+     "ra": 276.043,
+     "dec": -34.3846,
+     "mag": 1.79,
+     "name": "Kaus Australis",
+     "ci": -0.03,
+     "hip": 90185
+    }
+   ],
+   "lines": [
+    [
+     0,
+     1
+    ]
+   ]
+  },
+  {
+   "nakshatra": 21,
+   "stars": [
+    {
+     "id": "ζ Sgr",
+     "ra": 285.653,
+     "dec": -29.8801,
+     "mag": 2.6,
+     "name": "Ascella",
+     "ci": 0.06,
+     "hip": 93506
+    },
+    {
+     "id": "σ Sgr",
+     "ra": 283.8163,
+     "dec": -26.2967,
+     "mag": 2.05,
+     "name": "Nunki",
+     "ci": -0.13,
+     "hip": 92855
+    }
+   ],
+   "lines": [
+    [
+     0,
+     1
+    ]
+   ]
+  },
+  {
+   "nakshatra": 22,
+   "stars": [
+    {
+     "id": "γ Aql",
+     "ra": 296.5649,
+     "dec": 10.6133,
+     "mag": 2.72,
+     "name": "Tarazed",
+     "ci": 1.51,
+     "hip": 97278
+    },
+    {
+     "id": "α Aql",
+     "ra": 297.6958,
+     "dec": 8.8683,
+     "mag": 0.76,
+     "name": "Altair",
+     "ci": 0.22,
+     "hip": 97649
+    },
+    {
+     "id": "β Aql",
+     "ra": 298.8283,
+     "dec": 6.4068,
+     "mag": 3.71,
+     "name": "Alshain",
+     "ci": 0.85,
+     "hip": 98036
+    }
+   ],
+   "lines": [
+    [
+     0,
+     1,
+     2
+    ]
+   ]
+  },
+  {
+   "nakshatra": 23,
+   "stars": [
+    {
+     "id": "β Del",
+     "ra": 309.3872,
+     "dec": 14.5951,
+     "mag": 3.64,
+     "name": "Rotanev",
+     "ci": 0.42,
+     "hip": 101769
+    },
+    {
+     "id": "α Del",
+     "ra": 309.9095,
+     "dec": 15.9121,
+     "mag": 3.77,
+     "name": "Sualocin",
+     "ci": -0.06,
+     "hip": 101958
+    },
+    {
+     "id": "γ² Del",
+     "ra": 311.6646,
+     "dec": 16.1243,
+     "mag": 4.27,
+     "ci": 1.04,
+     "hip": 102532
+    },
+    {
+     "id": "δ Del",
+     "ra": 310.8647,
+     "dec": 15.0746,
+     "mag": 4.43,
+     "ci": 0.3,
+     "hip": 102281
+    }
+   ],
+   "lines": [
+    [
+     0,
+     1,
+     2,
+     3,
+     0
+    ]
+   ]
+  },
+  {
+   "nakshatra": 24,
+   "stars": [
+    {
+     "id": "γ Aqr",
+     "ra": 335.4141,
+     "dec": -1.3873,
+     "mag": 3.86,
+     "name": "Sadachbia",
+     "ci": -0.06,
+     "hip": 110395
+    }
+   ],
+   "lines": [],
+   "note": "Some sources give λ Aquarii instead."
+  },
+  {
+   "nakshatra": 25,
+   "stars": [
+    {
+     "id": "α Peg",
+     "ra": 346.1902,
+     "dec": 15.2053,
+     "mag": 2.49,
+     "name": "Markab",
+     "ci": -0.0,
+     "hip": 113963
+    },
+    {
+     "id": "β Peg",
+     "ra": 345.9435,
+     "dec": 28.0828,
+     "mag": 2.44,
+     "name": "Scheat",
+     "ci": 1.66,
+     "hip": 113881
+    }
+   ],
+   "lines": [
+    [
+     0,
+     1
+    ]
+   ]
+  },
+  {
+   "nakshatra": 26,
+   "stars": [
+    {
+     "id": "γ Peg",
+     "ra": 3.309,
+     "dec": 15.1836,
+     "mag": 2.83,
+     "name": "Algenib",
+     "ci": -0.19,
+     "hip": 1067
+    },
+    {
+     "id": "α And",
+     "ra": 2.0969,
+     "dec": 29.0904,
+     "mag": 2.07,
+     "name": "Alpheratz",
+     "ci": -0.04,
+     "hip": 677
+    }
+   ],
+   "lines": [
+    [
+     0,
+     1
+    ]
+   ]
+  },
+  {
+   "nakshatra": 27,
+   "stars": [
+    {
+     "id": "ζ Psc",
+     "ra": 18.4329,
+     "dec": 7.5754,
+     "mag": 5.21,
+     "name": "Revati",
+     "ci": 0.32,
+     "hip": 5737
+    }
+   ],
+   "lines": []
+  }
+ ]
+}

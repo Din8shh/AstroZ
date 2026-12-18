@@ -63,6 +63,7 @@
   "today.adhika": "Adhika",
   "today.kshaya": "Kshaya",
   "$pending": [
+    "reveal.lagnaNeedsTime",
     "dosha.kuja.balanced",
     "dosha.rajju.present",
     "dosha.vedha.present",
@@ -339,6 +340,9 @@
   "reveal.edit": "వివరాలు మార్చండి",
   "reveal.calcSub": "{city} సూర్యోదయం, ఆ రోజు నక్షత్రాలు చూస్తున్నాం. ఇంటర్నెట్ అవసరం లేదు.",
   "reveal.approx": "సుమారు — జనన సమయం తెలియదు",
+  "reveal.turning": "ఆకాశాన్ని మీ పుట్టిన క్షణానికి తిప్పుతున్నాం",
+  "reveal.replay": "మళ్లీ చూపించు",
+  "reveal.lagnaNeedsTime": "Needs birth time",
   "approx": "సుమారు",
   "today.yourDay": "మీ రోజు",
   "today.chandrabalam": "చంద్రబలం",
@@ -889,6 +893,8 @@
   "mh.ranked.title": "స్కోరు ప్రకారం",
   "mh.change": "తేదీలు, ఊరు, వ్యక్తులను మార్చండి",
   "$draft": [
+    "reveal.turning",
+    "reveal.replay",
     "time.hm",
     "time.h",
     "time.m",

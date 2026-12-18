@@ -21,6 +21,7 @@ It includes or bundles the following third-party software and fonts, each under 
 | Data | Licence | Notes |
 |---|---|---|
 | City list `public/data/cities.json` | CC BY 4.0 | Derived from [GeoNames](https://www.geonames.org) (cities1000, cities15000, admin1 codes) by `scripts/build-cities.mjs`. |
+| Star positions in `src/app/data/asterisms.json` | CC BY-SA 4.0 | Positions, magnitudes and colour indices of 82 stars from the [HYG database](https://github.com/astronexus/HYG-Database) v4.1 (© David Nash, astronexus), extracted by `scripts/build-asterisms.py`. That file is shared under the same licence. Which stars belong to each nakshatra follows Wikipedia's "List of Nakshatras", with the additions noted in the file. |
 
 ## Fonts (self-hosted woff2 subsets from `design/handoff/`)
 

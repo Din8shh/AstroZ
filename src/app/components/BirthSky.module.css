@@ -1,0 +1,18 @@
+/* Reveal's birth sky: always night (it does not follow the theme). Only transform, opacity and stroke-dashoffset
+   animate; base.css lands everything in place under Reduce Motion. */
+.sky { position: absolute; inset: 0 0 auto; height: 460px; pointer-events: none; }
+.svg { position: absolute; top: 0; left: 0; overflow: visible; }
+.field { transform-origin: 195px 210px; animation: global(az2-rewind) 3.2s var(--az-ease-inout) backwards; }
+.sky:not([data-phase='rewind']) .field { animation: none; }
+.star { fill: #fff3d6; transform-box: fill-box; transform-origin: center; animation: global(az2-twinkle) var(--az-sky-twinkle) ease-in-out infinite; }
+.shape { transition: opacity 450ms var(--az-ease-out); }
+.near circle { opacity: 0.9; }
+.nearName { fill: rgba(255, 246, 230, 0.6); font-size: 11px; font-family: inherit; }
+.line { fill: none; stroke: var(--az-sun); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: var(--len); animation: global(az2-draw) 1.4s var(--az-ease-inout) backwards; }
+.glow { transform-box: fill-box; transform-origin: center; animation: global(az2-glow) 2.6s ease-in-out infinite; }
+.moon { transition: transform 1.6s var(--az-ease-spring), opacity 450ms var(--az-ease-out); }
+.name { position: absolute; top: 286px; left: 0; right: 0; text-align: center; color: var(--az-starlight); transition: opacity 450ms var(--az-ease-out); }
+.kicker { font-size: calc(13px * var(--az-scale)); text-transform: uppercase; letter-spacing: 0.08em; opacity: 0.7; }
+:global(.az-te) .kicker { letter-spacing: 0; }
+.star2 { font-family: var(--az-font-display); font-weight: var(--fw-display); font-size: calc(38px * var(--az-scale)); line-height: 1.3; color: #ffe7a3; }
+.several { padding: 0 16px; font-size: calc(28px * var(--az-scale)); line-height: 1.25; }
