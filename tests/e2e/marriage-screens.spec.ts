@@ -46,7 +46,8 @@ for (const width of [360, 390]) {
       await page.getByRole('button', { name: lang === 'te' ? 'పొంతన చూడండి' : 'See the match' }).click();
       await expect(page.getByTestId('guna-score')).toBeVisible({ timeout: 15_000 });
       await shot(page, `result-${lang}-${width}.png`, width);
-      await page.getByTestId('koota-row').nth(6).getByRole('button').click();
+      // Each row has its select button, then Why? last.
+      await page.getByTestId('koota-row').nth(6).getByRole('button').last().click();
       await page.screenshot({ path: `test-results/marriage/why-${lang}-${width}.png`, animations: 'disabled' });
       await page.keyboard.press('Escape');
     }

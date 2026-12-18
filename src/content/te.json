@@ -280,7 +280,11 @@
     "today.part.night",
     "today.part.predawn",
     "today.angaNote",
-    "today.anga.all"
+    "today.anga.all",
+    "match.lotus.petal",
+    "match.summary.fullOne",
+    "match.detail.full",
+    "match.detail.none"
   ],
   "family.intro": "ఈ ఫోన్‌లో ఉన్నవారు. ఎవరిని నొక్కినా వారి వివరాలు మార్చవచ్చు.",
   "family.add": "వ్యక్తిని జోడించండి",
@@ -860,6 +864,19 @@
   "today.anga.beforeSunrise": "సూర్యోదయానికి ముందే మొదలైంది",
   "today.anga.all": "All changes today",
   "today.timeline.nextSunrise": "రేపటి సూర్యోదయం",
+  "match.lotus.label": "{max}లో {score} గుణాలు",
+  "match.lotus.of": "{max} గుణాల్లో",
+  "match.lotus.tapHint": "ఒక్కో రేక ఒక్కో కూటం — తాకి చూడండి",
+  "match.lotus.petal": "{koota}, {points} of {max}",
+  "match.total": "మొత్తం గుణాలు",
+  "match.summary.full": "{kootas} పూర్తిగా కలిశాయి",
+  "match.summary.fullOne": "{kootas} is full",
+  "match.summary.low": "{kootas} తక్కువ",
+  "match.summary.and": "{a}, {b}",
+  "match.summary.tap": "ఒక్కో రేక తాకి దాని కారణం చూడండి.",
+  "match.detail.some": "ఈ కూటంలో కొన్ని పాయింట్లు వచ్చాయి.",
+  "match.detail.full": "Full points from this koota.",
+  "match.detail.none": "No points from this koota.",
   "$draft": [
     "time.hm",
     "time.h",
@@ -874,6 +891,14 @@
     "today.wheel.label",
     "today.anga.then",
     "today.anga.beforeSunrise",
-    "today.timeline.nextSunrise"
+    "today.timeline.nextSunrise",
+    "match.lotus.label",
+    "match.lotus.of",
+    "match.lotus.tapHint",
+    "match.total",
+    "match.summary.full",
+    "match.summary.low",
+    "match.summary.tap",
+    "match.detail.some"
   ]
 }

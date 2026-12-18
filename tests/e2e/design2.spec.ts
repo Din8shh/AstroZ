@@ -192,7 +192,7 @@ test.describe('People screens', () => {
     await expect(page).toHaveURL(/#\/wishes\/marriage/);
   });
 
-  test.fixme('Marriage: lotus of 8 petals totals 26; tapping Nadi selects it; tapping again clears', async ({ page }) => {
+  test('Marriage: lotus of 8 petals totals 26; tapping Nadi selects it; tapping again clears', async ({ page }) => {
     await page.goto('./#/wishes');
     await page.getByRole('link', { name: /Marriage matching/ }).click();
     await page.getByRole('button', { name: 'See the match' }).click();
@@ -210,6 +210,17 @@ test.describe('People screens', () => {
     await expect(page.getByTestId('match-detail')).toContainText('26/36');
     await expect(page.getByTestId('dosha')).toHaveCount(3);
     await expect(page.getByText(/does not promise outcomes/)).toBeVisible();
+  });
+
+  test.describe('Marriage under Reduce Motion', () => {
+    test.use({ reducedMotion: 'reduce' });
+    test('the lotus lands on 26 at once, nothing animates and no petals fall', async ({ page }) => {
+      await page.goto('./#/wishes/marriage');
+      await page.getByRole('button', { name: 'See the match' }).click();
+      await expect(page.getByTestId('guna-score')).toHaveText('26', { timeout: 15_000 });
+      const running = await page.evaluate(() => document.getAnimations().filter((a) => a.playState === 'running').length);
+      expect(running).toBe(0);
+    });
   });
 
   test.fixme('Muhurtham: diya calendar, Dhanurmasam hatch, 11 Feb 12:08-12:53, Add to calendar', async ({ page }) => {

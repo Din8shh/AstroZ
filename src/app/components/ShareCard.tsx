@@ -1,6 +1,6 @@
 // On-page preview of the share card (design/handoff ShareCard). Same inputs as the PNG: names, score, verdict.
 import type { ShareCardData } from '../share';
-import { formatScore } from './GunaDial';
+import { formatScore } from '../lotus';
 import { StatusChip } from './StatusChip';
 import s from './ShareCard.module.css';
 

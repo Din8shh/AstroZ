@@ -1,4 +1,4 @@
-/* From design/handoff MatchPick.dc.html and MatchStrong/MatchMixed/MatchNamesOnly.dc.html */
+/* From design/handoff MatchPick.dc.html. The result screen has its own module (MatchResult.module.css, Design 2.0). */
 .main { display: flex; flex-direction: column; gap: var(--az-space-6); padding: 12px 16px 32px; flex-grow: 1; }
 .screen { display: flex; flex-direction: column; min-height: 100dvh; }
 .seg { display: flex; padding: 3px; border-radius: var(--az-radius-md); background: var(--az-surface-sunk); border: 1px solid var(--az-line-strong); }
@@ -22,38 +22,7 @@
 .choices { display: flex; flex-wrap: wrap; gap: 6px; }
 .choice { min-height: 40px; padding: 4px 14px; border-radius: var(--az-radius-pill); border: 1.5px solid var(--az-line-strong); background: var(--az-surface); color: var(--az-ink); font-size: calc(var(--fs-label) * var(--az-scale)); cursor: pointer; }
 .choice[aria-checked='true'] { background: var(--az-kumkum); border-color: var(--az-kumkum); color: var(--az-on-kumkum); font-weight: 600; }
-.couple { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-.coupleNames { display: flex; flex-direction: column; }
-.coupleTitle { font-size: calc(19px * var(--az-scale)); font-weight: 600; line-height: 1.5; }
-.coupleSub { font-size: calc(14px * var(--az-scale)); line-height: 1.5; color: var(--az-ink-muted); }
-.dialCard { padding: 20px; display: flex; flex-direction: column; align-items: center; gap: 12px; border-color: var(--az-gold); }
-.summary { margin: 0; text-align: center; font-size: calc(17px * var(--az-scale)); line-height: 1.6; }
-.peru { padding: 16px; display: flex; flex-direction: column; gap: 10px; }
-.rowHead { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-.h3 { margin: 0; font-size: calc(19px * var(--az-scale)); font-weight: 600; line-height: 1.5; }
-.text { margin: 0; font-size: calc(17px * var(--az-scale)); line-height: 1.6; }
-.inline { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-.approx { display: inline-flex; align-items: center; gap: var(--az-space-1); padding: 2px 10px 2px 6px; border-radius: var(--az-radius-pill); border: 1px dashed var(--az-line-strong); color: var(--az-ink-muted); font-size: calc(var(--fs-caption) * var(--az-scale)); }
-.kootaList { overflow: hidden; padding: 0; }
 .section { display: flex; flex-direction: column; gap: 12px; }
-.sub { margin: 0; font-size: calc(15px * var(--az-scale)); line-height: 1.5; color: var(--az-ink-muted); }
-.banner { display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; border-radius: var(--az-radius-card); background: var(--az-turmeric-soft); border: 1px solid var(--az-gold); }
-.bannerTitle { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: calc(var(--fs-label) * var(--az-scale)); }
-.center { display: flex; justify-content: center; }
-.lockNote { margin: 0; display: flex; gap: 8px; align-items: flex-start; font-size: calc(14px * var(--az-scale)); line-height: 1.5; color: var(--az-ink-muted); }
-.lockIcon { display: inline-flex; color: var(--az-leaf-ink); }
-.disclaimer { margin: 0; padding: var(--az-space-4); border-radius: var(--az-radius-card); background: var(--az-surface-sunk); font-size: calc(var(--fs-caption) * var(--az-scale)); line-height: 1.6; color: var(--az-ink-muted); }
-.status { padding: var(--az-space-6) 0; color: var(--az-ink-muted); text-align: center; }
-
-/* Overall verdict (top card): what stands out, astrologer questions */
-.standsOut { align-self: stretch; display: flex; flex-direction: column; gap: 8px; padding-top: 12px; border-top: 1px solid var(--az-line); }
-.hlList { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
-.hl { display: flex; gap: 8px; align-items: flex-start; font-size: calc(var(--fs-label) * var(--az-scale)); line-height: 1.5; }
-.hlGood { flex: none; display: inline-flex; margin-top: 2px; color: var(--az-leaf-ink); }
-.hlMixed { flex: none; display: inline-flex; margin-top: 2px; color: var(--az-caution-ink); }
-.askList { margin: 0; padding: 12px 16px 12px 36px; display: flex; flex-direction: column; gap: 10px; }
-.ask { font-size: calc(var(--fs-label) * var(--az-scale)); line-height: 1.55; }
-.scoreNote { margin: 0; text-align: center; font-size: calc(var(--fs-label) * var(--az-scale)); line-height: 1.5; color: var(--az-ink-muted); }
 
 /* Motion: choice chips squeeze on press and settle in when picked. */
 .choice, .segOpt { transition: transform var(--az-dur-fast) ease, background-color var(--az-dur) ease, border-color var(--az-dur) ease, color var(--az-dur) ease, box-shadow var(--az-dur) ease; -webkit-tap-highlight-color: transparent; }

@@ -45,6 +45,18 @@ for (const scheme of ['light', 'dark'] as const) {
           problems.push(`${scheme} ${lang} ${name}: ${v.id} (${v.impact}) — ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(' | ')}`);
         }
       }
+      // Marriage result (Design 2.0 lotus), from a names-only match: the pair is kept in memory, not in the URL.
+      await page.goto('./#/wishes/marriage');
+      await page.getByRole('radio', { name: lang === 'te' ? 'పేర్లతో మాత్రమే' : 'Names only' }).click();
+      await page.getByLabel(lang === 'te' ? 'అమ్మాయి' : 'Bride').fill('Lavanya');
+      await page.getByLabel(lang === 'te' ? 'అబ్బాయి' : 'Groom').fill('Ravi');
+      await page.getByRole('button', { name: lang === 'te' ? 'పొంతన చూడండి' : 'See the match' }).click();
+      await expect(page.getByTestId('koota-petal')).toHaveCount(8, { timeout: 15_000 });
+      await page.waitForTimeout(3000); // the lotus blooms and the band pill lands at 2.2 s
+      const m = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
+      for (const v of m.violations.filter((x) => x.impact === 'serious' || x.impact === 'critical')) {
+        problems.push(`${scheme} ${lang} match result: ${v.id} (${v.impact}) — ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(' | ')}`);
+      }
     }
     await ctx.close();
     expect(problems, problems.join('\n')).toEqual([]);

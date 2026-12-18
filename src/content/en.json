@@ -639,5 +639,18 @@
   "today.anga.then": "then {name}",
   "today.anga.beforeSunrise": "began before sunrise",
   "today.anga.all": "All changes today",
-  "today.timeline.nextSunrise": "Tomorrow's sunrise"
+  "today.timeline.nextSunrise": "Tomorrow's sunrise",
+  "match.lotus.label": "{score} of {max} gunas",
+  "match.lotus.of": "of {max} gunas",
+  "match.lotus.tapHint": "Each petal is one koota. Tap one.",
+  "match.lotus.petal": "{koota}, {points} of {max}",
+  "match.total": "Total gunas",
+  "match.summary.full": "{kootas} are full",
+  "match.summary.fullOne": "{kootas} is full",
+  "match.summary.low": "{kootas} is low",
+  "match.summary.and": "{a} and {b}",
+  "match.summary.tap": "Tap any petal to see why.",
+  "match.detail.some": "Some points from this koota.",
+  "match.detail.full": "Full points from this koota.",
+  "match.detail.none": "No points from this koota."
 }

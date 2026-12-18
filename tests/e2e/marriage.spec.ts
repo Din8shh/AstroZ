@@ -45,6 +45,32 @@ test('match two saved people: dial, eight kootas, doshas, to-dos, disclaimer', a
   expect(card).not.toMatch(/1995|1993|05:40|10:15|Vijayawada|Hyderabad/);
 });
 
+test('lotus: petals and rows share one selection; Enter on a focused petal selects it', async ({ page }) => {
+  await addPerson(page, 'Sravani', '1995-08-14', '05:40', ['Vijay', 'Vijayawada'], 'Me', 'Female');
+  await addPerson(page, 'Kiran', '1993-02-10', '10:15', ['Hyder', 'Hyderabad'], 'Spouse', 'Male');
+  await page.goto('./#/wishes/marriage');
+  await page.getByRole('button', { name: 'See the match' }).click();
+  await expect(page.getByTestId('koota-petal')).toHaveCount(8, { timeout: 15_000 });
+  const gana = page.getByTestId('koota-row').filter({ hasText: 'Gana' });
+  await gana.getByRole('button').first().click();
+  await expect(gana).toHaveAttribute('data-selected', 'true');
+  await expect(page.locator('[data-testid="koota-petal"][data-koota="gana"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByTestId('match-detail')).toContainText('Gana');
+  const yoni = page.locator('[data-testid="koota-petal"][data-koota="yoni"]');
+  await expect(yoni).toHaveAccessibleName(/^Yoni, [\d.]+ of 4$/);
+  await yoni.focus();
+  await page.keyboard.press('Enter');
+  await expect(yoni).toHaveAttribute('aria-pressed', 'true');
+  await expect(gana).not.toHaveAttribute('data-selected', 'true');
+  await expect(page.getByTestId('match-detail')).toContainText('Yoni');
+  // Board layout: the 600 px night hero, with the paper sheet rising 22 px over it.
+  await page.evaluate(() => window.scrollTo(0, 0));
+  expect(Math.round((await page.locator('#main').boundingBox())!.y)).toBe(578);
+  // The hero is always night, so the centre disc stays cream with dark ink in the dark theme too.
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await expect(page.getByTestId('guna-score')).toHaveCSS('color', 'rgb(43, 29, 20)');
+});
+
 test('Why sheet opens for a koota and closes with Escape', async ({ page }) => {
   await addPerson(page, 'Sravani', '1995-08-14', '05:40', ['Vijay', 'Vijayawada'], 'Me', 'Female');
   await addPerson(page, 'Kiran', '1993-02-10', '10:15', ['Hyder', 'Hyderabad'], 'Spouse', 'Male');
