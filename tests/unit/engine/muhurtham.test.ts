@@ -206,6 +206,51 @@ describe('engine.findMuhurtham', () => {
     expect(k.nearest!.date >= '2027-01-14').toBe(true);
   }, 30_000);
 
+  // Design 2.0 (handover section 7): two additive fields for the diya calendar and the mini day wheel.
+  it('days[]: one entry per searched day; each exclusion is the one counted in exclusions', async () => {
+    const cases: { event: EventId; from: string; days: number; door?: Door }[] = [
+      { event: 'vivaham', from: '2026-11-21', days: 90 },
+      { event: 'gruhapravesam', from: '2026-11-22', days: 30, door: 'east' },
+      { event: 'business', from: '2026-09-15', days: 45 },
+      { event: 'vehicle', from: '2027-03-01', days: 31 },
+    ];
+    for (const c of cases) {
+      const r = await engine.findMuhurtham({ ...c, place: PLACES.hyderabad, people: couple });
+      const label = `${c.event} ${c.from}`;
+      expect(r.days.map((d) => d.date), label).toEqual(Array.from({ length: c.days }, (_, i) => addDays(c.from, i)));
+      expect(r.days, label).toHaveLength(r.daysSearched);
+      const withWindow = new Set(r.results.map((w) => w.date));
+      for (const d of r.days) if (withWindow.has(d.date)) expect(d.exclusion, `${label} ${d.date}`).toBeUndefined();
+      // For every rule, the days carrying it equal that rule's count; no day carries an uncounted rule.
+      for (const x of r.exclusions) expect(r.days.filter((d) => d.exclusion?.ruleId === x.ruleId).length, `${label} ${x.ruleId}`).toBe(x.days);
+      expect(r.days.filter((d) => d.exclusion).length, label).toBe(r.exclusions.reduce((n, x) => n + x.days, 0));
+    }
+  }, 60_000);
+
+  it('the boards\' sample: vivaham Jan–Feb 2027, Hyderabad, Meghana and Kiran', async () => {
+    const sample = [{ id: 'm', nakshatra: 4, rasi: 2 }, { id: 'k', nakshatra: 8, rasi: 4 }]; // Rohini/Vrishabha, Pushya/Karkataka
+    const r = await engine.findMuhurtham({ event: 'vivaham', from: '2027-01-01', days: 59, place: PLACES.hyderabad, people: sample });
+    // Dhanurmasam (Sun in Dhanus) to Makara sankranti: whole-period exclusions for the calendar's hatch.
+    expect(r.days.find((d) => d.date === '2027-01-05')?.exclusion?.ruleId).toBe('mh.x.kharmas');
+    expect(r.days.filter((d) => d.date <= '2027-01-13').every((d) => d.exclusion?.ruleId === 'mh.x.kharmas')).toBe(true);
+    const feb11 = r.results.find((w) => w.date === '2027-02-11')!;
+    expect(feb11.start.time.slice(0, 5)).toBe('12:08');
+    expect(feb11.end.time.slice(0, 5)).toBe('12:53');
+    expect(r.results[0]!.date).toBe('2027-02-11');
+  }, 30_000);
+
+  it('each window carries its panchangam day\'s sunrise, sunset and next sunrise', async () => {
+    const r = await engine.findMuhurtham({ event: 'vehicle', from: '2027-03-01', days: 31, place: PLACES.dallas, people: couple });
+    expect(r.results.length).toBeGreaterThan(5);
+    for (const w of r.results) {
+      const p = await engine.panchangam(w.date, PLACES.dallas);
+      expect(w.sun, w.date).toEqual({ sunrise: p.sunrise, sunset: p.sunset, nextSunrise: p.nextSunrise });
+      expect(w.sun.sunrise.date, w.date).toBe(w.date);
+      expect(w.start.jdUt, w.date).toBeGreaterThanOrEqual(w.sun.sunrise.jdUt - 1e-9);
+      expect(w.end.jdUt, w.date).toBeLessThanOrEqual(w.sun.nextSunrise.jdUt + 1e-9);
+    }
+  }, 30_000);
+
   it('regression: gruhapravesam windows after a mid-day new moon are not in the next (forbidden) month', async () => {
     const eph = await loadEphemeris();
     const allowed = table.events.gruhapravesam.exclude.months as number[];
