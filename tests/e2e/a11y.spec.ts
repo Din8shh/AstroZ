@@ -2,10 +2,10 @@
 // Fails on serious or critical violations (missing names/labels, contrast, ARIA misuse).
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+import { openApp, storedLang } from './support/start';
 
 async function seed(page: Page) {
-  await page.goto('./');
-  await page.getByRole('radio', { name: 'English' }).click();
+  await openApp(page);
   await page.goto('./#/family/new');
   await page.getByLabel('Name').fill('Sravani');
   await page.getByLabel('Birth date').fill('1995-08-14');
@@ -19,19 +19,6 @@ async function seed(page: Page) {
 }
 
 /** The language saved by the settings store (idb-keyval's default database). */
-function storedLang(page: Page) {
-  return page.evaluate(() => new Promise<string | undefined>((resolve) => {
-    const open = indexedDB.open('keyval-store');
-    open.onerror = () => resolve(undefined);
-    open.onsuccess = () => {
-      const db = open.result;
-      if (!db.objectStoreNames.contains('keyval')) { db.close(); resolve(undefined); return; }
-      const req = db.transaction('keyval').objectStore('keyval').get('settings');
-      req.onsuccess = () => { db.close(); resolve((req.result as { lang?: string } | undefined)?.lang); };
-      req.onerror = () => { db.close(); resolve(undefined); };
-    };
-  }));
-}
 
 const SCREENS: [string, string][] = [
   ['today', './'], ['wishes', './#/wishes'], ['family', './#/family'], ['settings', './#/more'],
@@ -56,8 +43,9 @@ for (const scheme of ['light', 'dark'] as const) {
       await expect.poll(() => storedLang(page)).toBe(lang);
       for (const [name, url] of SCREENS) {
         await page.goto(url);
-        // Today plays a 2 s intro (wheel sweep, sheet and tiles rising); axe reads contrast once it has landed.
-        await page.waitForTimeout(name === 'job' || name === 'income' || name === 'house' || name === 'future' || name === 'today' ? 2500 : 900);
+        // Today plays a 2 s intro (wheel sweep, sheet and tiles rising), and the Wishes cards rise in one after another
+        // once the tab's code has arrived; axe reads contrast once they have landed.
+        await page.waitForTimeout(['job', 'income', 'house', 'future', 'today', 'wishes'].includes(name) ? 2500 : 900);
         const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
         for (const v of r.violations.filter((x) => x.impact === 'serious' || x.impact === 'critical')) {
           problems.push(`${scheme} ${lang} ${name}: ${v.id} (${v.impact}) — ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(' | ')}`);
@@ -91,3 +79,14 @@ for (const scheme of ['light', 'dark'] as const) {
     expect(problems, problems.join('\n')).toEqual([]);
   });
 }
+
+test('axe: Welcome (first run) has no serious or critical issues', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 780 });
+  await page.goto('./');
+  await expect(page.getByTestId('welcome')).toBeVisible();
+  await page.waitForTimeout(5000); // the privacy line, last to land, has faded in by 4.7 s; axe reads contrast after that
+  const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
+  const problems = r.violations.filter((x) => x.impact === 'serious' || x.impact === 'critical')
+    .map((v) => `${v.id} (${v.impact}) — ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(' | ')}`);
+  expect(problems, problems.join('\n')).toEqual([]);
+});

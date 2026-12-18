@@ -15,12 +15,13 @@ for (const width of [360, 390]) {
       await page.goto('./#/today');
       if (lang === 'en') await page.getByRole('radio', { name: 'English' }).click();
       await expect(page.getByRole('heading', { name: lang === 'te' ? 'పంచాంగం' : 'Panchangam', exact: true })).toBeVisible({ timeout: 15_000 });
+      await expect(page.getByTestId('day-wheel')).toBeVisible({ timeout: 15_000 }); // the ready wheel, not the pending one
       await expect(page.getByTestId('day-wheel-clock')).toHaveText('11:02');
       await expect(page.getByTestId('anga-tile')).toHaveCount(4);
       await page.evaluate(() => document.fonts.ready);
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
       expect(overflow).toBeLessThanOrEqual(0);
-      await page.waitForTimeout(1200); // let the intro land
+      await expect(page.getByTestId('day-wheel')).not.toHaveAttribute('data-intro', /.*/, { timeout: 5_000 }); // the sun has landed
       await page.screenshot({ path: `test-results/today/app-today-${lang}-${width}.png`, fullPage: true, animations: 'disabled' });
       await ctx.close();
     });

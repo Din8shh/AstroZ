@@ -1,12 +1,12 @@
 // Phase 8 polish: Settings (larger text, theme, default city, method/privacy/disclaimer, source link), header A+,
 // reduced motion, offline state on every tab, dark-mode screenshots.
 import { expect, test, type Page } from '@playwright/test';
+import { openApp, storedSettings } from './support/start';
 
 const NOW = new Date('2026-11-22T10:00:00+05:30');
 
 async function english(page: Page) {
-  await page.goto('./');
-  await page.getByRole('radio', { name: 'English' }).click();
+  await openApp(page);
 }
 
 test('settings: larger text, theme, default city, pages and source link; settings survive a reload', async ({ page }) => {
@@ -25,7 +25,9 @@ test('settings: larger text, theme, default city, pages and source link; setting
   await page.getByRole('option', { name: /Vijayawada/ }).first().click();
   await expect(page.getByText(/Vijayawada.*sunrise from this city/)).toBeVisible();
   await expect(page.getByTestId('source-link')).toHaveAttribute('href', 'https://github.com/Din8shh/AstroZ');
-  // Settings are kept in IndexedDB.
+  // Settings are kept in IndexedDB. The last change reaches it a moment after the tap: wait for it before reloading.
+  await expect.poll(async () => { const st = await storedSettings(page); return st && [st.elderText, st.theme, st.homePlaceId !== '1269843']; })
+    .toEqual([true, 'dark', true]);
   await page.reload();
   await expect(page.getByRole('switch', { name: 'Larger text' })).toHaveAttribute('aria-checked', 'true');
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
@@ -144,6 +146,7 @@ test('Today follows the home city and the sunrise-to-sunrise day (code review)',
   await page.getByRole('option', { name: /Dallas/ }).first().click();
   await page.goto('./#/today');
   await expect(page.getByTestId('today-date')).toHaveText('Sat, 21 Nov', { timeout: 15_000 });
+  await expect(page.getByTestId('day-wheel')).toBeVisible({ timeout: 15_000 }); // the ready wheel, not the pending one
   await expect(page.getByTestId('day-wheel-clock')).toHaveText('20:00'); // Dallas clock on the live wheel
   await expect(page.getByTestId('day-wheel-label')).toHaveText('Now');
   await ctx.close();
@@ -154,6 +157,7 @@ test('Today follows the home city and the sunrise-to-sunrise day (code review)',
   await p2.clock.install({ time: new Date('2026-11-22T04:30:00+05:30') });
   await english(p2);
   await expect(p2.getByTestId('today-date')).toHaveText('Sat, 21 Nov', { timeout: 15_000 });
+  await expect(p2.getByTestId('day-wheel')).toBeVisible({ timeout: 15_000 });
   await expect(p2.getByTestId('day-wheel-clock')).toHaveText('04:30'); // before dawn, still on the 21 Nov wheel
   await expect(p2.getByTestId('sky')).toHaveAttribute('data-tone', 'dark');
   await expect(p2.getByTestId('today-disclaimer')).toBeVisible();

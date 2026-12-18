@@ -1,7 +1,7 @@
-import { lazy, Suspense, useEffect, useMemo, useRef, type ComponentType } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ComponentType } from 'react';
 import { useT } from './i18n';
 import { useSettings } from './store/settings';
-import { TABS, useRoute, type Route } from './router';
+import { atStartPage, navigate, TABS, useRoute, type Route } from './router';
 import { AppHeader } from './components/AppHeader';
 import { OfflineBanner } from './components/OfflineBanner';
 import { BottomNav } from './components/BottomNav';
@@ -9,10 +9,7 @@ import { UpdateToast } from './components/UpdateToast';
 import { PullToRefresh } from './components/PullToRefresh';
 import { ScreenBoundary } from './components/ScreenBoundary';
 import { TodayScreen } from './screens/TodayScreen';
-import { WishesScreen } from './screens/WishesScreen';
-import { FamilyScreen } from './screens/FamilyScreen';
-import { MoreScreen } from './screens/MoreScreen';
-import { FutureScreen } from './screens/FutureScreen';
+import type { Lang } from './types';
 // Full-screen flows load on demand (smaller first download; every chunk is precached for offline use).
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const lazyNamed = <K extends string>(load: () => Promise<Record<K, ComponentType<any>>>, name: K) =>
@@ -28,6 +25,22 @@ const JobScreen = lazyNamed(() => import('./screens/JobScreen'), 'JobScreen') as
 const IncomeScreen = lazyNamed(() => import('./screens/IncomeScreen'), 'IncomeScreen') as ComponentType;
 const FutureDetailScreen = lazyNamed(() => import('./screens/FutureDetailScreen'), 'FutureDetailScreen') as ComponentType<{ personId: string; start: string; end: string }>;
 const InfoScreen = lazyNamed(() => import('./screens/InfoScreen'), 'InfoScreen') as ComponentType<{ page: 'method' | 'privacy' | 'disclaimer' }>;
+// Kept out of the first download too, so Today, the start screen, paints sooner: Welcome shows once, on a first
+// run, and the other tabs are fetched in the background after load (prefetchTabs, main.tsx), so a tab is ready
+// before anyone taps it.
+const WelcomeScreen = lazyNamed(() => import('./screens/WelcomeScreen'), 'WelcomeScreen') as ComponentType<{ onChoose: (lang: Lang) => void }>;
+const loadWishes = () => import('./screens/WishesScreen');
+const loadFuture = () => import('./screens/FutureScreen');
+const loadFamily = () => import('./screens/FamilyScreen');
+const loadMore = () => import('./screens/MoreScreen');
+const WishesScreen = lazyNamed(loadWishes, 'WishesScreen') as ComponentType;
+const FutureScreen = lazyNamed(loadFuture, 'FutureScreen') as ComponentType;
+const FamilyScreen = lazyNamed(loadFamily, 'FamilyScreen') as ComponentType;
+const MoreScreen = lazyNamed(loadMore, 'MoreScreen') as ComponentType;
+/** Fetch the other tabs' code once the first screen is up. */
+export function prefetchTabs(): void {
+  for (const load of [loadWishes, loadFuture, loadFamily, loadMore]) load().catch(() => undefined);
+}
 import s from './App.module.css';
 
 /** Full-screen flows opened from a tab (own header, no bottom nav). */
@@ -69,6 +82,13 @@ export function App() {
   const theme = useSettings((st) => st.theme);
   const elder = useSettings((st) => st.elderText);
   const route = useRoute();
+  // Welcome shows once: on the very first run (no settings saved yet), when opened at the start page.
+  // A link to a screen opens that screen. Choosing a language saves settings, so it never shows again.
+  const [openedAtStart] = useState(() => atStartPage(window.location.hash));
+  const firstRun = useSettings((st) => st.loaded && st.firstRun);
+  const setLang = useSettings((st) => st.setLang);
+  const welcome = openedAtStart && firstRun;
+  const choose = (l: Lang) => { setLang(l); navigate('today'); };
 
   useEffect(() => {
     const root = document.documentElement;
@@ -93,6 +113,14 @@ export function App() {
   );
   useEffect(() => { prev.current = { route, depth }; }, [viewKey]); // eslint-disable-line react-hooks/exhaustive-deps
   const viewClass = dir ? `az-view az-view-${dir}` : 'az-view';
+  if (welcome) {
+    return (
+      <div className={['az', `az-${lang}`, s.app].join(' ')}>
+        <UpdateToast />
+        <Suspense fallback={<div className={s.night} />}><WelcomeScreen onChoose={choose} /></Suspense>
+      </div>
+    );
+  }
   return (
     <div className={['az', `az-${lang}`, elder && 'az-elder', s.app].filter(Boolean).join(' ')}>
       <PullToRefresh />
@@ -101,7 +129,7 @@ export function App() {
         <>
           {/* Today and Wishes draw their own header and offline banner over the sky (Design 2.0). */}
           {route.tab === 'today' || route.tab === 'wishes' ? null : <><AppHeader /><OfflineBanner /></>}
-          <div key={viewKey} className={viewClass}><Current /></div>
+          <div key={viewKey} className={viewClass}><Suspense fallback={null}><Current /></Suspense></div>
           <BottomNav active={route.tab} />
         </>
       )}

@@ -18,7 +18,10 @@
   transition: opacity 450ms var(--az-ease-out), background-color 400ms var(--az-ease-out), transform 350ms var(--az-ease-spring);
 }
 .row:active { transform: scale(0.98); }
-.row[data-past] { opacity: 0.5; }
+/* Rows before t read as past through muted ink (not opacity, which took the text below 4.5:1 contrast). */
+.row[data-past] .time, .row[data-past] .name { color: var(--az-ink-muted); }
+.row[data-past] .dot { opacity: 0.45; }
+.row[data-past] .chip { background: transparent; color: var(--az-ink-muted); box-shadow: inset 0 0 0 1px var(--az-line); }
 .row[data-current][data-kind='avoid'] { background: var(--az-kumkum-soft); }
 .row[data-current][data-kind='good'] { background: var(--az-leaf-soft); }
 .time { flex: none; width: 54px; text-align: right; font-family: var(--az-font-numerals); font-size: calc(14px * var(--az-scale)); font-weight: 600; }

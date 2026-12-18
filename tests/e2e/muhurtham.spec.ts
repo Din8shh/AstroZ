@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { expect, test, type Page } from '@playwright/test';
+import { openApp } from './support/start';
 
 const DESIGN_NOW = new Date('2026-11-21T11:02:00+05:30');
 
@@ -18,8 +19,7 @@ async function addPerson(page: Page, name: string, date: string, time: string, c
 
 test.beforeEach(async ({ page }) => {
   await page.clock.install({ time: DESIGN_NOW });
-  await page.goto('./');
-  await page.getByRole('radio', { name: 'English' }).click();
+  await openApp(page);
   await addPerson(page, 'Sravani', '1995-08-14', '05:40', ['Vijay', 'Vijayawada'], 'Me', 'Female');
   await addPerson(page, 'Kiran', '1993-02-10', '10:15', ['Hyder', 'Hyderabad'], 'Spouse', 'Male');
 });

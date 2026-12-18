@@ -1,9 +1,9 @@
 // Job and Income at 360/390 px in te and en, for comparison with design/handoff JobTe/JobEn, IncomeTe/IncomeEn.
 import { expect, test, type Page } from '@playwright/test';
+import { openApp } from './support/start';
 
 async function seed(page: Page) {
-  await page.goto('./');
-  await page.getByRole('radio', { name: 'English' }).click();
+  await openApp(page);
   await page.goto('./#/family/new');
   await page.getByLabel('Name').fill('శ్రావణి');
   await page.getByLabel('Birth date').fill('1995-08-14');

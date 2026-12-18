@@ -13,6 +13,10 @@
   color: var(--fg);
   transition: color 400ms ease;
 }
+/* No generic section rise (motion.css, .az-view main > *) on the sky block: as on the board, the clock is there
+   from the first frame, and the chips, wheel tracks and hint bring their own entrances. A first paint at opacity 0
+   would also keep the clock, the screen's largest text, from counting as its largest contentful paint. */
+.main > .top { animation: none; }
 .top[data-tone='dark'] {
   --fg: var(--az-starlight);
   --az-chip-bg: rgba(255, 255, 255, 0.1);
@@ -42,8 +46,6 @@
 .dateInput::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: 100%; height: 100%; cursor: pointer; }
 
 .dial { transform-origin: 50% 0; will-change: transform, opacity; }
-.wheelSpace { display: grid; place-items: center; width: 340px; height: 340px; margin: 26px auto 0; }
-.status { margin: 0; font-size: calc(15px * var(--az-scale)); }
 
 .hintRow { display: flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 16px; color: var(--az-sky-ink); }
 .hintRow[data-tone='dark'] { color: var(--az-starlight); }

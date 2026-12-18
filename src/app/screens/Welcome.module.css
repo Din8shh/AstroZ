@@ -1,0 +1,94 @@
+/* First run (Design 2.0 Onboarding board, 390 × 844). Always night: it does not follow the theme.
+   Three rows: the muggu, the name and taglines, then the language buttons at the foot. On the board's height the
+   muggu sits 74 px from the top at 300 px; on a shorter screen its row gives way first (the top space down to
+   40 px, then the muggu down to 160 px), so the whole screen, privacy line included, fits a 360 × 780 phone.
+   Below about 680 px the page scrolls instead of squeezing further. */
+.screen {
+  --az-focus: var(--az-sun);
+  position: relative;
+  height: max(100dvh, 680px);
+  overflow-x: clip;
+  display: grid;
+  grid-template-rows: minmax(222px, 396px) auto 1fr;
+  justify-items: center;
+  background: radial-gradient(120% 70% at 50% 34%, #2e2470 0%, #15123d 55%, var(--az-night-0) 100%);
+  color: var(--az-starlight);
+  font-family: 'Noto Sans Telugu', 'Noto Sans', sans-serif;
+}
+.screen > :not(.stars, .shoot, .replay) { position: relative; }
+.stars { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.star { fill: #fff3d6; transform-box: fill-box; transform-origin: center; animation: global(az2-twinkle) 3.2s ease-in-out infinite; }
+.shoot {
+  position: absolute; left: calc(100% - 70px); top: 120px; width: 120px; height: 2px; border-radius: 2px;
+  background: linear-gradient(90deg, #fff, rgba(255, 255, 255, 0));
+  opacity: 0; pointer-events: none;
+  animation: global(az2-shoot) 11s linear 4s infinite;
+}
+.replay {
+  position: absolute; top: max(16px, env(safe-area-inset-top)); right: 16px; z-index: 1;
+  width: 44px; height: 44px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.14); color: var(--az-starlight);
+}
+.muggu {
+  container-type: size; justify-self: stretch;
+  display: flex; align-items: flex-end; justify-content: center; padding-bottom: 22px;
+  --muggu: clamp(160px, calc(100cqh - 62px), 300px);
+}
+
+.brand {
+  padding: 0 20px;
+  display: flex; flex-direction: column; align-items: center; text-align: center;
+}
+.wordRow { display: flex; align-items: flex-end; gap: 10px; animation: global(az2-blur-in) 550ms var(--az-ease-out) 2.6s backwards; }
+.word { margin: 0; font-family: var(--font-display-te); font-weight: 400; font-size: 46px; line-height: 1.25; letter-spacing: 0.5px; }
+.diya { margin-bottom: 10px; flex: none; }
+.flame { fill: var(--az-diya); transform-box: fill-box; transform-origin: 50% 100%; animation: global(az2-flicker) 1.6s ease-in-out infinite; }
+.flameCore { fill: #fff1c2; animation-duration: 1.2s; }
+.latin {
+  margin: 6px 0 0; font-family: var(--font-display-en); font-style: italic; font-size: 17px; line-height: normal; opacity: 0.72;
+  animation: global(az2-blur-in) 550ms var(--az-ease-out) 2.8s backwards;
+}
+.taglineTe { margin: 14px 0 0; max-width: 340px; font-size: 16px; line-height: 1.6; animation: global(az2-rise) 700ms var(--az-ease-out) 3.1s backwards; }
+.taglineEn {
+  margin: 2px 0 0; max-width: 350px; font-family: 'Noto Sans', sans-serif; font-size: 14px; line-height: 1.5; opacity: 0.7;
+  animation: global(az2-rise) 700ms var(--az-ease-out) 3.2s backwards;
+}
+
+.choose {
+  align-self: end; justify-self: stretch;
+  padding: 12px 24px max(40px, env(safe-area-inset-bottom));
+  display: flex; flex-direction: column; gap: 12px;
+}
+.label { margin: 0; text-align: center; font-size: 13px; line-height: 1.5; letter-spacing: 0.4px; opacity: 0.7; animation: global(az2-fade) 800ms ease-out 3.4s backwards; }
+.choice {
+  position: relative; overflow: hidden;
+  min-height: 60px; border-radius: 20px; padding: 0 22px;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  text-align: start; cursor: pointer;
+  animation: global(az2-rise) 700ms var(--az-ease-out) 3.5s backwards;
+}
+.choice > svg { position: relative; flex: none; }
+.choiceName { position: relative; }
+.te { border: 0; background: var(--az-sun); color: var(--az-sky-ink); box-shadow: 0 12px 32px rgba(245, 196, 58, 0.35); }
+.te .choiceName { font-family: 'Noto Sans Telugu', sans-serif; font-size: 21px; font-weight: 700; }
+.en {
+  border: 1.5px solid rgba(255, 246, 230, 0.35); background: rgba(255, 255, 255, 0.06); color: var(--az-starlight);
+  animation-delay: 3.6s;
+}
+.en .choiceName { font-family: 'Noto Sans', sans-serif; font-size: 19px; font-weight: 600; }
+.choice:active { transform: scale(0.98); }
+.shimmer {
+  position: absolute; top: 0; bottom: 0; left: 0; width: 60px; pointer-events: none;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0));
+  animation: global(az2-shimmer) 3.2s ease-in-out 4.4s infinite backwards;
+}
+.privacy {
+  margin: 6px 0 0; display: flex; align-items: center; justify-content: center; gap: 8px;
+  font-size: 13px; line-height: 1.5; opacity: 0.75; text-align: center;
+  animation: global(az2-fade) 800ms ease-out 3.9s backwards;
+}
+.privacy > svg { flex: none; }
+@media (prefers-reduced-motion: reduce) {
+  .shimmer { display: none; }
+}
