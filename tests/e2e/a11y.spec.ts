@@ -43,8 +43,9 @@ for (const scheme of ['light', 'dark'] as const) {
       await expect.poll(() => storedLang(page)).toBe(lang);
       for (const [name, url] of SCREENS) {
         await page.goto(url);
-        // Today plays a 2 s intro (wheel sweep, sheet and tiles rising); axe reads contrast once it has landed.
-        await page.waitForTimeout(name === 'job' || name === 'income' || name === 'house' || name === 'future' || name === 'today' ? 2500 : 900);
+        // Today plays a 2 s intro (wheel sweep, sheet and tiles rising), and the Wishes cards rise in one after another
+        // once the tab's code has arrived; axe reads contrast once they have landed.
+        await page.waitForTimeout(['job', 'income', 'house', 'future', 'today', 'wishes'].includes(name) ? 2500 : 900);
         const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
         for (const v of r.violations.filter((x) => x.impact === 'serious' || x.impact === 'critical')) {
           problems.push(`${scheme} ${lang} ${name}: ${v.id} (${v.impact}) — ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(' | ')}`);

@@ -29,6 +29,12 @@
 :global(.az-en.az-elder) .card:not(.hero) .title {
   font-size: max(clamp(16px, 4.7vw, 19px), min(calc(clamp(16px, 4.7vw, 19px) * var(--az-scale)), 4.5vw));
 }
+/* Narrow phones, English: at both text sizes the two-up title is capped at 4.5vw, so "Gruhapravesam" stays one word
+   (it needs about 16.2 px in the 131 px column at 360). Telugu keeps its full size. */
+@media (max-width: 374.98px) {
+  :global(.az-en) .card:not(.hero) .title,
+  :global(.az-en.az-elder) .card:not(.hero) .title { font-size: min(calc(clamp(16px, 4.7vw, 19px) * var(--az-scale)), 4.5vw); }
+}
 .sub { margin-top: 3px; font-size: calc(12.5px * var(--az-scale)); line-height: 1.45; color: #6b5848; }
 .arrow {
   position: absolute;

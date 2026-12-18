@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { get, set } from 'idb-keyval';
+import { get, keys, set } from 'idb-keyval';
 import type { Lang, Settings, Theme } from '../types';
 
 const KEY = 'settings';
@@ -13,7 +13,11 @@ export const DEFAULT_SETTINGS: Settings = {
 
 type SettingsState = Settings & {
   loaded: boolean;
-  /** True when IndexedDB was readable and held no settings yet: the very first run (Welcome shows). Not stored. */
+  /**
+   * True on the very first run (Welcome shows): IndexedDB was readable and held nothing of ours yet. Settings are
+   * saved only when one is changed, so a returning reader with saved people but no saved settings is not a first
+   * run. Not stored.
+   */
   firstRun: boolean;
   setLang: (lang: Lang) => void;
   setTheme: (theme: Theme) => void;
@@ -42,8 +46,8 @@ export const useSettings = create<SettingsState>()((setState, getState) => {
     setHomePlaceId: (homePlaceId) => { setState({ homePlaceId }); save(); },
     load: async () => {
       try {
-        const stored = await get<Partial<Settings>>(KEY);
-        setState({ ...DEFAULT_SETTINGS, ...stored, loaded: true, firstRun: stored === undefined });
+        const [stored, saved] = await Promise.all([get<Partial<Settings>>(KEY), keys()]);
+        setState({ ...DEFAULT_SETTINGS, ...stored, loaded: true, firstRun: stored === undefined && saved.length === 0 });
       } catch {
         setState({ loaded: true }); // storage blocked: never a first run, or Welcome would show on every launch
       }

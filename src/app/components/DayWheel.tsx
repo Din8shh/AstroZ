@@ -2,7 +2,7 @@
 // sun rides the upper half from sunrise (left) to sunset (right), the moon the lower half until the next sunrise.
 // Avoid periods are hatched red arcs, good windows glow green; the frosted centre plate answers "is this a good
 // time?". The whole dial is a slider: drag anywhere, or use the keyboard. Pure layout: times arrive as minutes.
-import type { CSSProperties, KeyboardEvent, PointerEvent } from 'react';
+import { useEffect, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react';
 import { ang, arcPath, hm, moonPath, pt, timeAt, CENTRE, WHEEL, type SunMinutes } from '../dayWheel';
 import type { SkyTone } from '../sky';
 import s from './DayWheel.module.css';
@@ -30,12 +30,40 @@ type Props = {
   onScrub: (t: number) => void;
   onDragging: (on: boolean) => void;
   onKey: (key: string) => boolean;
+  /**
+   * The day is still calculating. The frame and the clock (device time in the home city) are drawn at once, at
+   * their final size, so the first paint already shows the screen's largest text; the ticks, sun or moon, arcs
+   * and verdict fade in when the day arrives. Not a slider until then.
+   */
+  pending?: boolean;
 };
 
 const R = 140;
+const CLOCK_FONT = "54px 'AstroZ Clock'";
+
+/**
+ * True once the clock's font can paint (or after 1.5 s, or where the font API is missing). Until then the clock is
+ * kept invisible, like font-display: block for this one line: its first paint is then at its final size, so it is
+ * the page's largest text from that paint on, and the engine's later updates do not count as a new, larger paint.
+ */
+function useClockFont(): boolean {
+  const fonts = typeof document !== 'undefined' ? document.fonts : undefined;
+  const [ready, setReady] = useState(() => !fonts || fonts.check(CLOCK_FONT));
+  useEffect(() => {
+    if (ready || !fonts) return;
+    let live = true;
+    const done = () => { if (live) setReady(true); };
+    const timer = setTimeout(done, 1500);
+    fonts.load(CLOCK_FONT).then(done, done);
+    return () => { live = false; clearTimeout(timer); };
+  }, [ready, fonts]);
+  return ready;
+}
 
 export function DayWheel(p: Props) {
   const { sun, t, tone } = p;
+  const pending = !!p.pending;
+  const fontReady = useClockFont();
   const day = arcPath(sun.sr, sun.ss, R, sun);
   const night = arcPath(sun.ss, sun.nsr - 0.5, R, sun);
   const elapsed = t > sun.sr + 1 ? arcPath(sun.sr, t, 108, sun).d : '';
@@ -55,6 +83,7 @@ export function DayWheel(p: Props) {
 
   const at = (e: PointerEvent<HTMLDivElement>) => timeAt(e.clientX, e.clientY, e.currentTarget.getBoundingClientRect(), sun);
   const down = (e: PointerEvent<HTMLDivElement>) => {
+    if (pending) return;
     if (e.button !== 0 && e.pointerType === 'mouse') return;
     e.preventDefault(); // no text selection, no focus steal
     e.currentTarget.setPointerCapture?.(e.pointerId);
@@ -70,14 +99,12 @@ export function DayWheel(p: Props) {
       className={s.wheel}
       data-tone={tone}
       data-dragging={p.dragging || undefined}
-      data-testid="day-wheel"
-      role="slider"
-      tabIndex={0}
-      aria-label={p.ariaLabel}
-      aria-valuemin={sun.sr}
-      aria-valuemax={sun.nsr}
-      aria-valuenow={Math.floor(t)}
-      aria-valuetext={p.valueText}
+      data-pending={pending || undefined}
+      data-testid={pending ? 'day-wheel-pending' : 'day-wheel'}
+      {...(pending ? {} : {
+        role: 'slider', tabIndex: 0, 'aria-label': p.ariaLabel, 'aria-valuemin': sun.sr, 'aria-valuemax': sun.nsr,
+        'aria-valuenow': Math.floor(t), 'aria-valuetext': p.valueText,
+      })}
       onPointerDown={down}
       onPointerMove={move}
       onPointerUp={up}
@@ -94,10 +121,14 @@ export function DayWheel(p: Props) {
         <line className={s.horizon} x1={-16} y1={CENTRE} x2={WHEEL + 16} y2={CENTRE} />
         <path className={`${s.track} ${s.trackDay}`} d={day.d} style={{ '--len': 440 } as CSSProperties} />
         <path className={`${s.track} ${s.trackNight}`} d={night.d} style={{ '--len': 440, animationDelay: '200ms' } as CSSProperties} />
-        {ticks.map((k, i) => (
-          <line key={i} className={s.tick} x1={k.x1.toFixed(1)} y1={k.y1.toFixed(1)} x2={k.x2.toFixed(1)} y2={k.y2.toFixed(1)} strokeWidth={k.big ? 2 : 1} />
-        ))}
-        {elapsed ? <path className={s.elapsed} d={elapsed} /> : null}
+        {pending ? null : (
+          <g className={s.late}>
+            {ticks.map((k, i) => (
+              <line key={i} className={s.tick} x1={k.x1.toFixed(1)} y1={k.y1.toFixed(1)} x2={k.x2.toFixed(1)} y2={k.y2.toFixed(1)} strokeWidth={k.big ? 2 : 1} />
+            ))}
+            {elapsed ? <path className={s.elapsed} d={elapsed} /> : null}
+          </g>
+        )}
         {p.arcs.map((a, j) => {
           const g = arcPath(a.start, a.end, R, sun);
           const on = t >= a.start && t < a.end;
@@ -111,11 +142,15 @@ export function DayWheel(p: Props) {
             </g>
           );
         })}
-        <text className={s.label} x={-6} y={190} textAnchor="start">{hm(sun.sr)}</text>
-        <text className={s.label} x={WHEEL + 6} y={190} textAnchor="end">{hm(sun.ss)}</text>
-        <text className={`${s.label} ${s.small}`} x={CENTRE} y={-2} textAnchor="middle">12:00</text>
-        <text className={`${s.label} ${s.small}`} x={midX.toFixed(1)} y={337} textAnchor="middle">00:00</text>
-        <g transform={`translate(${bx.toFixed(1)} ${by.toFixed(1)})`}>
+        {pending ? null : (
+          <g className={s.late}>
+            <text className={s.label} x={-6} y={190} textAnchor="start">{hm(sun.sr)}</text>
+            <text className={s.label} x={WHEEL + 6} y={190} textAnchor="end">{hm(sun.ss)}</text>
+            <text className={`${s.label} ${s.small}`} x={CENTRE} y={-2} textAnchor="middle">12:00</text>
+            <text className={`${s.label} ${s.small}`} x={midX.toFixed(1)} y={337} textAnchor="middle">00:00</text>
+          </g>
+        )}
+        {pending ? null : <g className={s.late}><g transform={`translate(${bx.toFixed(1)} ${by.toFixed(1)})`}>
           <circle className={s.halo} r={16} />
           {isDay ? (
             <g>
@@ -132,15 +167,17 @@ export function DayWheel(p: Props) {
               <path d={moonPath(p.tithi, 13)} fill="#FFF6DD" />
             </g>
           )}
-        </g>
+        </g></g>}
       </svg>
       <div className={s.plate}>
         <span className={s.now} data-testid="day-wheel-label">{p.label}</span>
-        <span className={s.clock} data-testid="day-wheel-clock">{hm(t)}</span>
-        <span key={p.verdictKey} className={`${s.pill} ${s[p.verdict]}`} data-testid="day-wheel-status">
-          <span className={s.dot} aria-hidden="true" />{p.statusName}
-        </span>
-        <span className={s.sub} data-testid="day-wheel-sub">{p.sub}</span>
+        <span className={s.clock} data-testid="day-wheel-clock" style={fontReady ? undefined : { visibility: 'hidden' }}>{hm(t)}</span>
+        {pending ? <span className={`${s.pill} ${s.pillPending}`} aria-hidden="true" /> : (
+          <span key={p.verdictKey} className={`${s.pill} ${s[p.verdict]}`} data-testid="day-wheel-status">
+            <span className={s.dot} aria-hidden="true" />{p.statusName}
+          </span>
+        )}
+        <span className={s.sub} data-testid="day-wheel-sub" {...(pending ? { role: 'status' } : {})}>{p.sub}</span>
       </div>
     </div>
   );

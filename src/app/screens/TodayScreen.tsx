@@ -195,19 +195,18 @@ export function TodayScreen() {
         </div>
 
         <div ref={dialRef} className={s.dial}>
-          {p && sun ? (
-            <DayWheel
-              sun={sun} t={tNow} arcs={arcs} tone={sky.tone} tithi={tithiAtT}
-              label={label} verdict={verdictKind} verdictKey={verdictKey} statusName={statusName} sub={sub}
-              ariaLabel={t('today.wheel.label')}
-              valueText={t('today.wheel.valueText', { time: hm(tNow), status: statusName, sub })}
-              dragging={clock.dragging} onScrub={clock.scrubTo} onDragging={clock.setDragging} onKey={onKey}
-            />
-          ) : (
-            <div className={s.wheelSpace}>
-              <p className={s.status} role={dayRaw.status === 'error' ? 'alert' : 'status'}>{dayRaw.status === 'error' ? '—' : t('today.calculating')}</p>
-            </div>
-          )}
+          {/* The wheel is drawn at once with the clock (no engine needed), so Today's largest text paints first;
+              the rest of the dial fades in when the day arrives. */}
+          <DayWheel
+            pending={!(p && sun)}
+            sun={sun ?? PLACEHOLDER_SUN} t={tNow} arcs={p && sun ? arcs : []} tone={sky.tone} tithi={tithiAtT}
+            label={p && sun ? label : userDate === null ? t('today.wheel.now') : t('today.wheel.atTime')}
+            verdict={verdictKind} verdictKey={verdictKey} statusName={statusName}
+            sub={p && sun ? sub : dayRaw.status === 'error' ? '—' : t('today.calculating')}
+            ariaLabel={t('today.wheel.label')}
+            valueText={t('today.wheel.valueText', { time: hm(tNow), status: statusName, sub })}
+            dragging={clock.dragging} onScrub={clock.scrubTo} onDragging={clock.setDragging} onKey={onKey}
+          />
         </div>
 
         <div className={s.hintRow} data-tone={sky.toneLow}>
@@ -216,12 +215,12 @@ export function TodayScreen() {
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5" /></svg>
               {t('today.wheel.back')}
             </button>
-          ) : p ? (
+          ) : (
             <span className={s.hint}>
               <svg className={s.hand} width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12" /><path d="M11 11.5V10a1.5 1.5 0 0 1 3 0v2" /><path d="M14 11a1.5 1.5 0 0 1 3 0v1.5" /><path d="M17 12a1.5 1.5 0 0 1 3 0v3a6 6 0 0 1-6 6h-2a6 6 0 0 1-5-2.7L4.3 15a1.5 1.5 0 0 1 2.4-1.8L8 15" /></svg>
               {t('today.wheel.hint')}
             </span>
-          ) : null}
+          )}
         </div>
         <Skyline tone={sky.toneLow} />
       </div>

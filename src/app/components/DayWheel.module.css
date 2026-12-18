@@ -84,7 +84,7 @@
 }
 .now { font-size: 13px; font-weight: 600; line-height: 1.3; text-transform: uppercase; letter-spacing: 0.08em; opacity: 0.78; }
 :global(.az-te) .now { letter-spacing: 0; }
-.clock { margin-top: 4px; font-family: var(--az-font-numerals); font-size: 54px; font-weight: 400; line-height: 1; letter-spacing: -1px; font-variant-numeric: tabular-nums; font-variation-settings: 'opsz' 144; }
+.clock { margin-top: 4px; font-family: 'AstroZ Clock', var(--az-font-numerals); font-size: 54px; font-weight: 400; line-height: 1; letter-spacing: -1px; font-variant-numeric: tabular-nums; font-variation-settings: 'opsz' 144; }
 .pill {
   display: inline-flex;
   align-items: center;
@@ -99,6 +99,10 @@
   line-height: 1.25;
   animation: global(az2-flip-a) var(--az-dur-flip) var(--az-ease-out) backwards;
 }
+/* While the day calculates: the pill keeps its place, empty, so nothing below moves when the verdict arrives. */
+.pillPending { visibility: hidden; animation: none; }
+/* Ticks, sunrise and sunset times, and the sun or moon arrive with the day. */
+.late { animation: global(az2-fade) 400ms ease-out backwards; }
 .pillSmall { min-height: 26px; margin: 0; padding: 0 10px; font-size: 12.5px; gap: 6px; animation: none; white-space: nowrap; }
 .dot { flex: none; width: 8px; height: 8px; border-radius: 50%; transform-box: fill-box; animation: global(az2-breathe) 2.4s ease-in-out infinite; }
 .pillSmall .dot { width: 7px; height: 7px; animation: none; }

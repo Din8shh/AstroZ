@@ -1,1 +1,3 @@
 .app { display: flex; flex-direction: column; min-height: 100dvh; max-width: 480px; margin: 0 auto; background: var(--az-bg); overflow-x: clip; /* a screen sliding in never adds a horizontal scroll */ }
+/* While the Welcome screen's code arrives (first run only): its night sky, so nothing flashes. */
+.night { flex-grow: 1; min-height: 100dvh; background: radial-gradient(120% 70% at 50% 34%, #2e2470 0%, #15123d 55%, var(--az-night-0) 100%); }
