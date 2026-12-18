@@ -39,6 +39,16 @@ async function wheelPoint(page: Page, m: number): Promise<[number, number]> {
   return [box.x + (170 + 125 * Math.cos(q)) * s, box.y + (170 - 125 * Math.sin(q)) * s];
 }
 
+/**
+ * The day is ready (the slider, not the pending wheel) and the 2 s load intro has landed. Never use the clock text
+ * as this signal: the pending wheel and the intro already show now.
+ */
+async function wheelReady(page: Page, { intro = false } = {}) {
+  const wheel = page.getByTestId('day-wheel');
+  await expect(wheel).toBeVisible({ timeout: 15_000 });
+  if (intro) await expect(wheel).not.toHaveAttribute('data-intro', /.*/, { timeout: 5_000 });
+}
+
 async function noHorizontalOverflow(page: Page) {
   const [sw, vw] = await page.evaluate(() => [document.documentElement.scrollWidth, window.innerWidth]);
   expect(sw).toBeLessThanOrEqual(vw);
@@ -49,7 +59,7 @@ test.describe('Today: day wheel', () => {
     await page.clock.install({ time: at('13:50') });
     await english(page);
     await page.goto('./#/today');
-    await expect(page.getByTestId('day-wheel')).toBeVisible({ timeout: 15_000 });
+    await wheelReady(page);
   });
 
   test('live: Now, 13:50, Rahu kalam, ends in 1 h 8 min; slider semantics', async ({ page }) => {
@@ -99,7 +109,7 @@ test.describe('Today: day wheel', () => {
   });
 
   test('timeline: current row marked, tapping Gulika jumps the wheel to 09:26', async ({ page }) => {
-    // Wait for the 2 s intro: while the wheel sweeps from sunrise, overlapping periods can both be current.
+    // The timeline reads now from the first ready frame, also while the sun sweeps up in the intro.
     await expect(page.getByTestId('day-wheel-clock')).toHaveText('13:50');
     await expect(page.locator('[data-testid="timeline-row"][data-current="true"]')).toContainText('Rahu kalam');
     await page.locator('[data-testid="timeline-row"]').filter({ hasText: 'Gulika' }).click();
@@ -131,7 +141,8 @@ test.describe('Today: day wheel', () => {
   test('dark theme: text on a day sky stays dark ink', async ({ page }) => {
     await page.emulateMedia({ colorScheme: 'dark' });
     await page.reload();
-    await expect(page.getByTestId('day-wheel-clock')).toHaveText('13:50', { timeout: 15_000 });
+    await wheelReady(page); // not the clock text: the pending wheel shows 13:50 before the panchangam exists
+    await expect(page.getByTestId('day-wheel-clock')).toHaveText('13:50');
     await expect(page.getByTestId('sky')).toHaveAttribute('data-tone', 'light');
     for (const id of ['day-wheel-clock', 'day-wheel-label', 'day-wheel-sub']) await expect(page.getByTestId(id)).toHaveCSS('color', 'rgb(43, 29, 20)');
     await page.mouse.wheel(0, 600);
@@ -142,9 +153,29 @@ test.describe('Today: day wheel', () => {
   test('night: at 02:00 the sky is dark and Varjyam shows', async ({ page }) => {
     await page.clock.setFixedTime(at('02:00', '2026-12-18'));
     await page.reload();
-    await expect(page.getByTestId('day-wheel-clock')).toHaveText('02:00', { timeout: 15_000 });
+    await wheelReady(page);
+    await expect(page.getByTestId('day-wheel-clock')).toHaveText('02:00');
     await expect(page.getByTestId('day-wheel-status')).toHaveText('Varjyam');
     await expect(page.getByTestId('sky')).toHaveAttribute('data-tone', 'dark');
+  });
+
+  test('warm load: the clock and label stay on now through the intro while the sun sweeps up from sunrise', async ({ page }) => {
+    await page.addInitScript(() => {
+      const seen = { clock: [] as string[], label: [] as string[], bead: [] as string[] };
+      (window as unknown as { __seen: typeof seen }).__seen = seen;
+      const push = (list: string[], v: string | null | undefined) => { if (v && list[list.length - 1] !== v) list.push(v); };
+      new MutationObserver(() => {
+        push(seen.clock, document.querySelector('[data-testid="day-wheel-clock"]')?.textContent);
+        push(seen.label, document.querySelector('[data-testid="day-wheel-label"]')?.textContent);
+        push(seen.bead, document.querySelector('[data-testid="day-wheel"] svg g[transform^="translate"]')?.getAttribute('transform'));
+      }).observe(document, { subtree: true, childList: true, characterData: true, attributes: true });
+    });
+    await page.reload();
+    await wheelReady(page, { intro: true });
+    const seen = await page.evaluate(() => (window as unknown as { __seen: { clock: string[]; label: string[]; bead: string[] } }).__seen);
+    expect(seen.clock).toEqual(['13:50']);
+    expect(seen.label).not.toContain('At');
+    expect(seen.bead.length).toBeGreaterThan(5); // the sun still sweeps (not under Reduce Motion)
   });
 
   test('scroll shows the mini header after 330 px', async ({ page }) => {
@@ -161,7 +192,9 @@ test.describe('Reduce Motion', () => {
     await page.clock.install({ time: at('13:50') });
     await english(page);
     await page.goto('./#/today');
-    await expect(page.getByTestId('day-wheel-clock')).toHaveText('13:50', { timeout: 15_000 });
+    await wheelReady(page);
+    await expect(page.getByTestId('day-wheel')).not.toHaveAttribute('data-intro', /.*/); // no intro at all
+    await expect(page.getByTestId('day-wheel-clock')).toHaveText('13:50');
     const running = await page.evaluate(() => document.getAnimations().filter((a) => a.playState === 'running').length);
     expect(running).toBe(0);
   });

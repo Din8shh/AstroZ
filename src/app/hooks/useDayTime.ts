@@ -12,8 +12,13 @@ export type DayTime = {
   t: number | null;
   /** Live "now", in the same minutes. */
   now: number | null;
-  /** True while t is not the live time: after a scrub, while dragging, and during any tween. */
+  /** True while t is not the live time: after a scrub, while dragging, and during any tween but the intro. */
   away: boolean;
+  /**
+   * True during the load intro (sunrise to now). Only the sun and the elapsed arc sweep then: the clock, verdict,
+   * tiles and timeline stay on now, because the screen already showed now while the day was calculating.
+   */
+  intro: boolean;
   /** True after the person moved t themselves (Back to now is shown). */
   scrubbed: boolean;
   dragging: boolean;
@@ -41,9 +46,10 @@ export function useDayTime(sun: SunMinutes | null, { nowMinutes, dayKey, refresh
   const [scrubbed, setScrubbed] = useState(false);
   const [dragging, setDraggingState] = useState(false);
   const [moving, setMoving] = useState(false);
+  const [intro, setIntro] = useState(false);
   const raf = useRef(0);
   const tRef = useRef<number | null>(null);
-  const state = useRef({ scrubbed: false, dragging: false, moving: false });
+  const state = useRef({ scrubbed: false, dragging: false, moving: false, intro: false });
   const sunRef = useRef(sun);
   sunRef.current = sun;
   const nowRef = useRef(nowMinutes);
@@ -55,27 +61,35 @@ export function useDayTime(sun: SunMinutes | null, { nowMinutes, dayKey, refresh
     return s ? clampT(nowRef.current(), s) : nowRef.current();
   }, []);
 
-  const stop = useCallback(() => {
-    cancelAnimationFrame(raf.current);
-    if (state.current.moving) { state.current.moving = false; setMoving(false); }
+  const settle = useCallback(() => {
+    const st = state.current;
+    if (st.moving) { st.moving = false; setMoving(false); }
+    if (st.intro) { st.intro = false; setIntro(false); }
   }, []);
 
-  const tween = useCallback((from: number, to: number, ms: number) => {
+  const stop = useCallback(() => {
+    cancelAnimationFrame(raf.current);
+    settle();
+  }, [settle]);
+
+  const tween = useCallback((from: number, to: number, ms: number, isIntro = false) => {
     stop();
     if (prefersReducedMotion() || ms <= 0 || from === to) { put(to); return; }
     const t0 = performance.now();
     state.current.moving = true;
     setMoving(true);
+    if (isIntro) { state.current.intro = true; setIntro(true); }
     const step = (ts: number) => {
       const k = Math.min(1, (ts - t0) / ms);
       put(from + (to - from) * easeInOutCubic(k));
       if (k < 1) raf.current = requestAnimationFrame(step);
-      else { state.current.moving = false; setMoving(false); }
+      else settle();
     };
     raf.current = requestAnimationFrame(step);
-  }, [put, stop]);
+  }, [put, stop, settle]);
 
-  // Intro: once the day's sun times are known, sweep from sunrise to now (or land on now under Reduce Motion).
+  // Intro: once the day's sun times are known, the sun sweeps from sunrise to now (or lands on now under Reduce
+  // Motion). The readouts stay on now throughout (see intro above).
   const ready = sun !== null;
   useEffect(() => {
     const s = sunRef.current;
@@ -84,7 +98,7 @@ export function useDayTime(sun: SunMinutes | null, { nowMinutes, dayKey, refresh
     setNow(n);
     state.current.scrubbed = false;
     setScrubbed(false);
-    tween(s.sr, n, introMs);
+    tween(s.sr, n, introMs, true);
     return stop;
   }, [ready, dayKey, introMs, liveNow, tween, stop]);
 
@@ -133,5 +147,5 @@ export function useDayTime(sun: SunMinutes | null, { nowMinutes, dayKey, refresh
 
   useEffect(() => () => cancelAnimationFrame(raf.current), []);
 
-  return { t, now, away: scrubbed || dragging || moving, scrubbed, dragging, scrubTo, glideTo, backToNow, setDragging };
+  return { t, now, away: scrubbed || dragging || (moving && !intro), intro, scrubbed, dragging, scrubTo, glideTo, backToNow, setDragging };
 }

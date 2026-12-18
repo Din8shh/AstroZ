@@ -72,7 +72,11 @@ export function TodayScreen() {
     return live || !sun ? m : sun.sr; // another day: the wheel starts at its sunrise
   }, [place.tz, date, live, sun]);
   const clock = useDayTime(sun, { nowMinutes: nowFn, dayKey: `${date}|${place.id}` });
-  const tNow = clock.t ?? nowMinutes(localDateTime(place.tz, now), todayIn(place.tz, now));
+  // tSweep moves the sun and the elapsed arc; tNow drives every readout. They differ only during the load intro,
+  // when the sun sweeps up from sunrise but the clock, verdict, tiles and timeline stay on now: the pending wheel
+  // already showed now, so counting up from sunrise would read as the clock jumping back (PR 8 review).
+  const tSweep = clock.t ?? nowMinutes(localDateTime(place.tz, now), todayIn(place.tz, now));
+  const tNow = clock.intro && clock.now !== null ? clock.now : tSweep;
 
   // Periods on the wheel, in minutes; the index is the key back into the engine's list.
   const periods = day?.periods ?? [];
@@ -199,7 +203,7 @@ export function TodayScreen() {
               the rest of the dial fades in when the day arrives. */}
           <DayWheel
             pending={!(p && sun)}
-            sun={sun ?? PLACEHOLDER_SUN} t={tNow} arcs={p && sun ? arcs : []} tone={sky.tone} tithi={tithiAtT}
+            sun={sun ?? PLACEHOLDER_SUN} t={tNow} bead={clock.intro ? tSweep : undefined} arcs={p && sun ? arcs : []} tone={sky.tone} tithi={tithiAtT}
             label={p && sun ? label : userDate === null ? t('today.wheel.now') : t('today.wheel.atTime')}
             verdict={verdictKind} verdictKey={verdictKey} statusName={statusName}
             sub={p && sun ? sub : dayRaw.status === 'error' ? '—' : t('today.calculating')}

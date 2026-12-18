@@ -12,7 +12,13 @@ export type WheelVerdict = 'avoid' | 'good' | 'clear';
 
 type Props = {
   sun: SunMinutes;
+  /** The time the clock, the arcs and the slider read. */
   t: number;
+  /**
+   * Given only during the load intro: where the sun or moon and the elapsed arc are drawn while they sweep up from
+   * sunrise. The clock and the verdict stay on t. The wheel carries data-intro while it is set.
+   */
+  bead?: number | undefined;
   arcs: WheelArc[];
   tone: SkyTone;
   /** Tithi number (1 to 30) running at t, for the moon's phase. */
@@ -66,10 +72,11 @@ export function DayWheel(p: Props) {
   const fontReady = useClockFont();
   const day = arcPath(sun.sr, sun.ss, R, sun);
   const night = arcPath(sun.ss, sun.nsr - 0.5, R, sun);
-  const elapsed = t > sun.sr + 1 ? arcPath(sun.sr, t, 108, sun).d : '';
-  const [bx, by] = pt(ang(t, sun), R);
+  const b = p.bead ?? t;
+  const elapsed = b > sun.sr + 1 ? arcPath(sun.sr, b, 108, sun).d : '';
+  const [bx, by] = pt(ang(b, sun), R);
   const [midX] = pt(ang(1440, sun), R);
-  const isDay = t >= sun.sr && t <= sun.ss;
+  const isDay = b >= sun.sr && b <= sun.ss;
 
   const ticks: { x1: number; y1: number; x2: number; y2: number; big: boolean }[] = [];
   for (let h = Math.ceil(sun.sr / 60); h * 60 < sun.nsr; h++) {
@@ -100,6 +107,7 @@ export function DayWheel(p: Props) {
       data-tone={tone}
       data-dragging={p.dragging || undefined}
       data-pending={pending || undefined}
+      data-intro={p.bead !== undefined || undefined}
       data-testid={pending ? 'day-wheel-pending' : 'day-wheel'}
       {...(pending ? {} : {
         role: 'slider', tabIndex: 0, 'aria-label': p.ariaLabel, 'aria-valuemin': sun.sr, 'aria-valuemax': sun.nsr,
