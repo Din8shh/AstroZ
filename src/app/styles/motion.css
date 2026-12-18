@@ -62,3 +62,85 @@
   :root:not([data-theme='light']) { --az-shadow-lift: 0 2px 4px rgba(0, 0, 0, 0.45), 0 10px 24px rgba(0, 0, 0, 0.4); }
 }
 :root[data-theme='dark'] { --az-shadow-lift: 0 2px 4px rgba(0, 0, 0, 0.45), 0 10px 24px rgba(0, 0, 0, 0.4); }
+
+/* ===================== Design 2.0 · living sky (design/handoff-2/az2.css) =====================
+   Three speeds. SKY: ambient loops of 2 to 120 s that never ask for attention (twinkle, glow, sway, the
+   muggu turning). DATA: 160 to 700 ms, explaining a change (a name flips, an arc draws, a score counts up).
+   CELEBRATION: under 2.5 s, once, only when earned (spark burst, petal shower for a good result).
+   Only transform, opacity and stroke-dashoffset animate. Every entrance runs from its `from` state to the
+   element's own style, so with Reduce Motion (base.css removes all animation) everything is simply there.
+   The keyframes carry an az2- prefix so the first design's az-* set keeps working unchanged; CSS modules
+   use them as global(az2-name). */
+:root {
+  --az-ease-inout: cubic-bezier(0.65, 0, 0.35, 1);
+  /* Data speed */
+  --az-dur-flip: 500ms;
+  --az-dur-dial: 700ms;
+  --az-dur-enter: 700ms;
+  --az-stagger-2: 80ms;
+  /* Sky speed */
+  --az-sky-twinkle: 3.2s;
+  --az-sky-glow: 2.6s;
+  --az-sky-sway: 3.6s;
+  --az-sky-shoot: 11s;
+  --az-sky-turn: 120s;
+}
+
+@keyframes az2-rise { from { opacity: 0; transform: translateY(18px); } }
+@keyframes az2-rise-sm { from { opacity: 0; transform: translateY(8px); } }
+@keyframes az2-drop { from { opacity: 0; transform: translateY(-14px); } }
+@keyframes az2-fade { from { opacity: 0; } }
+/* The board's blur-in also animated filter; the port keeps to opacity and transform. */
+@keyframes az2-blur-in { from { opacity: 0; transform: translateY(4px); } }
+@keyframes az2-pop { 0% { opacity: 0; transform: scale(0.4); } 60% { opacity: 1; transform: scale(1.08); } 100% { transform: scale(1); } }
+@keyframes az2-bloom { 0% { transform: scale(0) rotate(-24deg); } 70% { transform: scale(1.06) rotate(2deg); } 100% { transform: scale(1) rotate(0); } }
+/* Two identical flips: switching between them restarts the animation when a value changes. */
+@keyframes az2-flip-a { 0% { opacity: 0; transform: perspective(400px) rotateX(-80deg); } 100% { opacity: 1; transform: none; } }
+@keyframes az2-flip-b { 0% { opacity: 0; transform: perspective(400px) rotateX(-80deg); } 100% { opacity: 1; transform: none; } }
+@keyframes az2-sheet { from { opacity: 0; transform: translateY(120px); } }
+@keyframes az2-draw { from { stroke-dashoffset: var(--len, 1000); } }
+@keyframes az2-twinkle { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.25; transform: scale(0.6); } }
+@keyframes az2-spin { to { transform: rotate(360deg); } }
+@keyframes az2-spin-rev { to { transform: rotate(-360deg); } }
+@keyframes az2-breathe { 0%, 100% { opacity: 0.9; transform: scale(1); } 50% { opacity: 0.45; transform: scale(1.18); } }
+@keyframes az2-halo { 0% { opacity: 0.75; transform: scale(0.9); } 100% { opacity: 0; transform: scale(2.4); } }
+@keyframes az2-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+@keyframes az2-sway { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
+@keyframes az2-flicker {
+  0%, 100% { transform: scaleY(1) scaleX(1) rotate(-1deg); }
+  25% { transform: scaleY(1.12) scaleX(0.92) rotate(2deg); }
+  50% { transform: scaleY(0.94) scaleX(1.04) rotate(-2deg); }
+  75% { transform: scaleY(1.08) scaleX(0.96) rotate(1deg); }
+}
+@keyframes az2-glow { 0%, 100% { opacity: 0.55; transform: scale(1); } 50% { opacity: 0.95; transform: scale(1.12); } }
+@keyframes az2-shoot {
+  0%, 86% { opacity: 0; transform: translate(0, 0) rotate(-28deg) scaleX(0.2); }
+  88% { opacity: 1; }
+  96% { opacity: 0; transform: translate(-260px, 140px) rotate(-28deg) scaleX(1); }
+  100% { opacity: 0; }
+}
+@keyframes az2-petal {
+  0% { opacity: 0; transform: translate3d(0, -40px, 0) rotate(0); }
+  8% { opacity: 1; }
+  100% { opacity: 0; transform: translate3d(var(--dx, 30px), 900px, 0) rotate(var(--rot, 540deg)); }
+}
+@keyframes az2-burst { 0% { opacity: 1; transform: translate(0, 0) scale(0.4); } 100% { opacity: 0; transform: translate(var(--bx), var(--by)) scale(1); } }
+@keyframes az2-shimmer { 0% { transform: translateX(-120%) skewX(-20deg); } 60%, 100% { transform: translateX(320%) skewX(-20deg); } }
+@keyframes az2-orbit { to { transform: rotate(360deg); } }
+@keyframes az2-ring-in { from { opacity: 0.2; stroke-dashoffset: var(--len, 900); } }
+@keyframes az2-rewind { from { transform: rotate(0); } to { transform: rotate(-1080deg); } }
+@keyframes az2-settle { 0% { transform: rotate(40deg) scale(1.25); } 100% { transform: rotate(0) scale(1); } }
+@keyframes az2-tick { 0%, 100% { transform: translateY(0); } 20% { transform: translateY(-2px); } }
+@keyframes az2-door-l { 0%, 30% { transform: perspective(200px) rotateY(0); } 70%, 100% { transform: perspective(200px) rotateY(58deg); } }
+@keyframes az2-door-r { 0%, 30% { transform: perspective(200px) rotateY(0); } 70%, 100% { transform: perspective(200px) rotateY(-58deg); } }
+@keyframes az2-rise-loop { 0% { opacity: 0; transform: translateY(10px); } 20%, 80% { opacity: 1; } 100% { opacity: 0; transform: translateY(-26px); } }
+@keyframes az2-coin {
+  0% { opacity: 0; transform: translateY(-60px); }
+  25% { opacity: 1; }
+  45% { transform: translateY(0); }
+  55% { transform: translateY(-4px); }
+  65%, 100% { opacity: 1; transform: translateY(0); }
+}
+@keyframes az2-bar { 0%, 10% { transform: scaleY(0.15); } 45%, 100% { transform: scaleY(1); } }
+@keyframes az2-dash { to { stroke-dashoffset: -40; } }
+@keyframes az2-press { 50% { transform: scale(0.96); } }

@@ -1,5 +1,5 @@
 {
-  "$source": "Telugu copy taken verbatim from design/handoff (Claude Design export, 2026-11-21). Needs review by a Telugu-speaking person before launch; never machine-translate. Keys in $pending still hold English and need human-written Telugu.",
+  "$source": "Telugu copy taken verbatim from design/handoff (Claude Design export, 2026-11-21). Needs review by a Telugu-speaking person before launch; never machine-translate. Keys in $pending still hold English and need human-written Telugu. Keys in $draft hold Telugu drafted by Claude from the Design 2.0 boards (design/handoff-2): a person must rewrite each one, then remove it from $draft.",
   "app.name": "ఆస్ట్రోజ్",
   "lang.groupLabel": "భాష / Language",
   "lang.te": "తెలుగు",
@@ -841,5 +841,13 @@
   "verdict.rule.shashtashtakaList": "a listed 6/8 pair",
   "verdict.rule.dwirdwadashaVashya": "one rasi under the other's influence",
   "verdict.rule.navamshaLords": "friendly navamsha lords",
-  "todo.safetyNote": "Optional practices only. Use what you already have, spend nothing you can't spare, and keep a lit diya away from cash and anything that can catch fire. They do not promise any outcome."
+  "todo.safetyNote": "Optional practices only. Use what you already have, spend nothing you can't spare, and keep a lit diya away from cash and anything that can catch fire. They do not promise any outcome.",
+  "time.hm": "{h} గం. {m} ని.",
+  "time.h": "{h} గం.",
+  "time.m": "{m} ని.",
+  "$draft": [
+    "time.hm",
+    "time.h",
+    "time.m"
+  ]
 }

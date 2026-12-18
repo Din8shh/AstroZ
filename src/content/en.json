@@ -622,5 +622,8 @@
   "verdict.rule.shashtashtakaList": "a listed 6/8 pair",
   "verdict.rule.dwirdwadashaVashya": "one rasi under the other's influence",
   "verdict.rule.navamshaLords": "friendly navamsha lords",
-  "todo.safetyNote": "Optional practices only. Use what you already have, spend nothing you can't spare, and keep a lit diya away from cash and anything that can catch fire. They do not promise any outcome."
+  "todo.safetyNote": "Optional practices only. Use what you already have, spend nothing you can't spare, and keep a lit diya away from cash and anything that can catch fire. They do not promise any outcome.",
+  "time.hm": "{h} h {m} min",
+  "time.h": "{h} h",
+  "time.m": "{m} min"
 }

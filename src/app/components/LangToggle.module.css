@@ -1,11 +1,44 @@
-/* Ported from bundle.css: .az-lang */
-.root { display: inline-flex; padding: 3px; border-radius: var(--az-radius-pill); background: var(--az-surface-sunk); border: 1px solid var(--az-line-strong); }
-.opt { min-width: 52px; min-height: 42px; padding: 0 14px; border: 0; border-radius: var(--az-radius-pill); background: transparent; color: var(--az-ink-muted); font-weight: 600; cursor: pointer; transition: background-color 150ms ease; }
-.te { font-family: var(--font-body-te); font-size: 18px; }
-.en { font-family: var(--font-body-en); font-size: 15px; letter-spacing: 0.02em; }
-.on { background: var(--az-kumkum); color: var(--az-on-kumkum); }
-
-/* Motion: the chosen language pops in. */
-.opt { transition: background-color var(--az-dur) ease, color var(--az-dur) ease, transform var(--az-dur-fast) ease; -webkit-tap-highlight-color: transparent; }
+/* Design 2.0 (design/handoff-2/Main.dc.html header): a sliding turmeric thumb under the chosen language.
+   The track reads --az-chip-bg / --az-chip-line / --az-on-chip, so a screen over the sky can tint it;
+   over paper it uses the sunk surface. Each option fills the full 48 px height, so the tap target stays
+   at least 44 px while the thumb looks like the board's pill. */
+.root {
+  position: relative;
+  display: inline-grid;
+  grid-template-columns: 1fr 1fr;
+  width: 108px;
+  height: 48px;
+  border-radius: var(--az-radius-pill);
+  background: var(--az-chip-bg, var(--az-surface-sunk));
+  border: 1px solid var(--az-chip-line, var(--az-line-strong));
+}
+.thumb {
+  position: absolute;
+  top: 5px;
+  bottom: 5px;
+  left: 5px;
+  width: calc(50% - 5px);
+  border-radius: var(--az-radius-pill);
+  background: var(--az-sun);
+  box-shadow: 0 4px 14px rgba(245, 196, 58, 0.45);
+  transition: transform 500ms var(--az-ease-spring);
+}
+.root[data-lang='en'] .thumb { transform: translateX(100%); }
+.opt {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--az-radius-pill);
+  background: transparent;
+  color: var(--az-on-chip, var(--az-ink-muted));
+  font-weight: 600;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: color 300ms var(--az-ease-out), transform var(--az-dur-fast) ease;
+}
+.te { font-family: var(--font-body-te); font-size: 17px; }
+.en { font-family: var(--font-body-en); font-size: 14px; font-weight: 700; letter-spacing: 0.04em; }
+.on { color: var(--az-on-turmeric); }
 .opt:active { transform: scale(0.94); }
-.on { animation: global(az-pop) var(--az-dur-slow) var(--az-ease-spring); }
