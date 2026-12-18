@@ -24,8 +24,11 @@
 .art { display: flex; align-items: center; justify-content: center; height: 92px; margin: -6px -4px 6px; }
 .text { position: relative; display: flex; flex-direction: column; }
 .title { font-family: var(--az-font-display); font-weight: var(--fw-display); font-size: calc(clamp(16px, 4.7vw, 19px) * var(--az-scale)); line-height: 1.3; overflow-wrap: anywhere; }
-/* Larger text: a two-up title is capped by the screen width so "Gruhapravesam" still fits its half (131 px at 360). */
-:global(.az-elder) .card:not(.hero) .title { font-size: min(calc(clamp(16px, 4.7vw, 19px) * var(--az-scale)), 4.5vw); }
+/* Larger text, English: a two-up title grows only as far as the screen width allows, so "Gruhapravesam" still fits
+   its half (131 px at 360), and never drops below the normal size. Telugu titles fit at the full larger size. */
+:global(.az-en.az-elder) .card:not(.hero) .title {
+  font-size: max(clamp(16px, 4.7vw, 19px), min(calc(clamp(16px, 4.7vw, 19px) * var(--az-scale)), 4.5vw));
+}
 .sub { margin-top: 3px; font-size: calc(12.5px * var(--az-scale)); line-height: 1.45; color: #6b5848; }
 .arrow {
   position: absolute;

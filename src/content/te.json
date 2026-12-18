@@ -343,6 +343,8 @@
   "reveal.turning": "ఆకాశాన్ని మీ పుట్టిన క్షణానికి తిప్పుతున్నాం",
   "reveal.replay": "మళ్లీ చూపించు",
   "reveal.lagnaNeedsTime": "Needs birth time",
+  "welcome.tagline": "నేటి పంచాంగం, కుటుంబ కోరికలు, ఉచిత పరిహారాలు.",
+  "welcome.replay": "మళ్లీ చూపించు",
   "approx": "సుమారు",
   "today.yourDay": "మీ రోజు",
   "today.chandrabalam": "చంద్రబలం",
@@ -929,6 +931,8 @@
     "mh.detail.more",
     "mh.ranked.title",
     "mh.change",
-    "mhx.mh.x.kharmas"
+    "mhx.mh.x.kharmas",
+    "welcome.tagline",
+    "welcome.replay"
   ]
 }

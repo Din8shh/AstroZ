@@ -1,7 +1,7 @@
-import { lazy, Suspense, useEffect, useMemo, useRef, type ComponentType } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ComponentType } from 'react';
 import { useT } from './i18n';
 import { useSettings } from './store/settings';
-import { TABS, useRoute, type Route } from './router';
+import { atStartPage, navigate, TABS, useRoute, type Route } from './router';
 import { AppHeader } from './components/AppHeader';
 import { OfflineBanner } from './components/OfflineBanner';
 import { BottomNav } from './components/BottomNav';
@@ -13,6 +13,8 @@ import { WishesScreen } from './screens/WishesScreen';
 import { FamilyScreen } from './screens/FamilyScreen';
 import { MoreScreen } from './screens/MoreScreen';
 import { FutureScreen } from './screens/FutureScreen';
+import { WelcomeScreen } from './screens/WelcomeScreen';
+import type { Lang } from './types';
 // Full-screen flows load on demand (smaller first download; every chunk is precached for offline use).
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const lazyNamed = <K extends string>(load: () => Promise<Record<K, ComponentType<any>>>, name: K) =>
@@ -69,6 +71,13 @@ export function App() {
   const theme = useSettings((st) => st.theme);
   const elder = useSettings((st) => st.elderText);
   const route = useRoute();
+  // Welcome shows once: on the very first run (no settings saved yet), when opened at the start page.
+  // A link to a screen opens that screen. Choosing a language saves settings, so it never shows again.
+  const [openedAtStart] = useState(() => atStartPage(window.location.hash));
+  const firstRun = useSettings((st) => st.loaded && st.firstRun);
+  const setLang = useSettings((st) => st.setLang);
+  const welcome = openedAtStart && firstRun;
+  const choose = (l: Lang) => { setLang(l); navigate('today'); };
 
   useEffect(() => {
     const root = document.documentElement;
@@ -93,6 +102,14 @@ export function App() {
   );
   useEffect(() => { prev.current = { route, depth }; }, [viewKey]); // eslint-disable-line react-hooks/exhaustive-deps
   const viewClass = dir ? `az-view az-view-${dir}` : 'az-view';
+  if (welcome) {
+    return (
+      <div className={['az', `az-${lang}`, s.app].join(' ')}>
+        <UpdateToast />
+        <WelcomeScreen onChoose={choose} />
+      </div>
+    );
+  }
   return (
     <div className={['az', `az-${lang}`, elder && 'az-elder', s.app].filter(Boolean).join(' ')}>
       <PullToRefresh />

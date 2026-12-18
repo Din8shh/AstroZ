@@ -1,9 +1,9 @@
 // Future tab: configurable horizon (3 years by month, 10 years by year, whole life by mahadasha).
 import { expect, test, type Page } from '@playwright/test';
+import { openApp } from './support/start';
 
 async function seed(page: Page, name = 'Sravani') {
-  await page.goto('./');
-  await page.getByRole('radio', { name: 'English' }).click();
+  await openApp(page);
   await page.goto('./#/family/new');
   await page.getByLabel('Name').fill(name);
   await page.getByLabel('Birth date').fill('1995-08-14');
@@ -47,8 +47,7 @@ test('Future tab: now card, 10 years by default, then 3 years and whole life', a
 });
 
 test('Future tab without a saved person asks for birth details', async ({ page }) => {
-  await page.goto('./');
-  await page.getByRole('radio', { name: 'English' }).click();
+  await openApp(page);
   await page.goto('./#/future');
   await expect(page.getByText('Add birth details to see dashas and transits.')).toBeVisible();
 });

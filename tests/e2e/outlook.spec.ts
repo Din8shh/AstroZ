@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { expect, test, type Page } from '@playwright/test';
+import { openApp } from './support/start';
 
 async function addSravani(page: Page) {
   await page.goto('./#/family/new');
@@ -16,8 +17,7 @@ async function addSravani(page: Page) {
 
 async function start(page: Page, now: string) {
   await page.clock.install({ time: new Date(now) });
-  await page.goto('./');
-  await page.getByRole('radio', { name: 'English' }).click();
+  await openApp(page);
   await addSravani(page);
 }
 

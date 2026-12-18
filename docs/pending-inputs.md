@@ -197,11 +197,12 @@ Find a pandit or experienced astrologer (AP/TS tradition, amanta) to answer thes
 
 ## 5. Telugu text (A): written by a person, never machine-translated
 
-Two CSVs are ready. Fill the last column with Telugu.
+Three CSVs are ready. Fill the last column with Telugu.
 
 | File | Rows | What |
 |---|---|---|
-| `docs/inputs/telugu-content.csv` | **208** | App sentences: `verdict` and `match.ask` (marriage overall picture, 49), `todo.safetyNote`, `future` (25), `mhx` muhurtham extras (14), `job` (11), `gochara` (11), `inc` income (11), `settings` (10), `mh`, `mhr` (8 each), `dasha` (8), `method` (8), and smaller groups |
+| `docs/inputs/telugu-design2-drafts.csv` | **39** | Design 2.0 (Dec 2026): Telugu that Claude drafted from the boards, already in the app and marked `$draft` in `te.json`. Rewrite or approve each line: Today's wheel, the Marriage lotus, the Muhurtham calendar, Reveal and Welcome |
+| `docs/inputs/telugu-content.csv` | **223** | App sentences: `verdict` and `match.ask` (marriage overall picture, 49), `todo.safetyNote`, `future` (25), `mhx` muhurtham extras (14), `job` (11), `gochara` (11), `inc` income (11), `settings` (10), `mh`, `mhr` (8 each), `dasha` (8), `method` (8), and smaller groups |
 | `docs/inputs/telugu-names.csv` | **141** | Names in tables: samvatsaras (59), koota labels (27), yogas (25), karanas (8), calendar terms (7), tarabalam (6), rasis (5), grahas (2), tithi (1), vara (1) |
 
 Notes for the translator:

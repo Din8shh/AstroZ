@@ -1,12 +1,12 @@
 // Phase 8 polish: Settings (larger text, theme, default city, method/privacy/disclaimer, source link), header A+,
 // reduced motion, offline state on every tab, dark-mode screenshots.
 import { expect, test, type Page } from '@playwright/test';
+import { openApp, storedSettings } from './support/start';
 
 const NOW = new Date('2026-11-22T10:00:00+05:30');
 
 async function english(page: Page) {
-  await page.goto('./');
-  await page.getByRole('radio', { name: 'English' }).click();
+  await openApp(page);
 }
 
 test('settings: larger text, theme, default city, pages and source link; settings survive a reload', async ({ page }) => {
@@ -25,7 +25,9 @@ test('settings: larger text, theme, default city, pages and source link; setting
   await page.getByRole('option', { name: /Vijayawada/ }).first().click();
   await expect(page.getByText(/Vijayawada.*sunrise from this city/)).toBeVisible();
   await expect(page.getByTestId('source-link')).toHaveAttribute('href', 'https://github.com/Din8shh/AstroZ');
-  // Settings are kept in IndexedDB.
+  // Settings are kept in IndexedDB. The last change reaches it a moment after the tap: wait for it before reloading.
+  await expect.poll(async () => { const st = await storedSettings(page); return st && [st.elderText, st.theme, st.homePlaceId !== '1269843']; })
+    .toEqual([true, 'dark', true]);
   await page.reload();
   await expect(page.getByRole('switch', { name: 'Larger text' })).toHaveAttribute('aria-checked', 'true');
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');

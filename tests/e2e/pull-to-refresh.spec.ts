@@ -1,6 +1,7 @@
 // Pull-to-refresh in the installed app (home-screen PWA on iPhone/Android): a swipe down at the top checks for a new
 // version and reloads. Standalone mode is emulated by making matchMedia('(display-mode: standalone)') match.
 import { expect, test, type Page } from '@playwright/test';
+import { openApp } from './support/start';
 
 async function swipeDown(page: Page, from: number, to: number, release = true) {
   const cdp = await page.context().newCDPSession(page); // one session per gesture: touch state lives in it
@@ -24,9 +25,11 @@ test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 800 }
 
 test('installed app: swipe down at the top shows the indicator and reloads into the latest version', async ({ page }) => {
   await standalone(page);
-  await page.goto('./');
-  await page.getByRole('radio', { name: 'English' }).click();
+  await openApp(page);
   await expect(page.locator('section[aria-labelledby="panchangam-h"]')).toBeVisible({ timeout: 15_000 });
+  // Let the first install finish: a pull while the service worker is still precaching waits for that install
+  // (registration.update() queues behind it), which can outlast the test's timeout on a loaded machine.
+  await page.evaluate(() => navigator.serviceWorker.ready);
   await page.evaluate(() => { (window as unknown as { __marker: number }).__marker = 1; });
 
   // A short pull is not enough: the indicator says "Pull", then goes away without reloading.
@@ -50,8 +53,7 @@ test('installed app: swipe down at the top shows the indicator and reloads into 
 
 test('installed app: no pull-to-refresh when scrolled down or while a sheet is open', async ({ page }) => {
   await standalone(page);
-  await page.goto('./');
-  await page.getByRole('radio', { name: 'English' }).click();
+  await openApp(page);
   await expect(page.locator('section[aria-labelledby="panchangam-h"]')).toBeVisible({ timeout: 15_000 });
   await page.evaluate(() => window.scrollTo(0, 600));
   await swipeDown(page, 120, 420);
@@ -86,7 +88,7 @@ test('installed app: pulling down picks up a new deploy', async ({ page }) => {
   const server = await startThrottledServer(root, base, { latencyMs: 0, downKbps: 1e9 });
   try {
     await standalone(page);
-    await page.goto(server.url);
+    await openApp(page, 'English', server.url);
     await page.evaluate(() => navigator.serviceWorker.ready);
     await page.reload();
     await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
@@ -124,8 +126,7 @@ test('back in the foreground: a new deploy is offered in the update toast and ap
   await cp('dist', root, { recursive: true });
   const server = await startThrottledServer(root, base, { latencyMs: 0, downKbps: 1e9 });
   try {
-    await page.goto(server.url);
-    await page.getByRole('radio', { name: 'English' }).click();
+    await openApp(page, 'English', server.url);
     await page.evaluate(() => navigator.serviceWorker.ready);
     await page.reload();
     await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);

@@ -1,5 +1,6 @@
 // Marriage screens at 360/390 px in te and en, for comparison with design/handoff Match*.dc.html.
 import { expect, test, type Page } from '@playwright/test';
+import { openApp } from './support/start';
 
 const DESIGN_NOW = new Date('2026-11-21T11:02:00+05:30');
 
@@ -16,8 +17,7 @@ async function seed(page: Page) {
     await page.getByRole('button', { name: 'Show my chart' }).click();
     await expect(page.getByRole('heading', { name: 'Your chart is ready' })).toBeVisible({ timeout: 15_000 });
   };
-  await page.goto('./');
-  await page.getByRole('radio', { name: 'English' }).click();
+  await openApp(page);
   await add('శ్రావణి', '1995-08-14', '05:40', ['Vijay', 'Vijayawada'], 'Me', 'Female');
   await add('కిరణ్', '1993-02-10', '10:15', ['Hyder', 'Hyderabad'], 'Spouse', 'Male');
 }

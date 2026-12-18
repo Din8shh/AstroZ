@@ -13,6 +13,9 @@ export function parseRoute(hash: string): Route {
   return (TABS as readonly string[]).includes(seg) ? { tab: seg as Tab, rest } : { tab: DEFAULT_TAB, rest: [] };
 }
 
+/** The app was opened at its start page (the installed app's start_url, or the bare address), not a link to a screen. */
+export const atStartPage = (hash: string) => hash === '' || hash === '#' || hash === '#/';
+
 /** Kept for callers that only need the tab. */
 export const parseHash = (hash: string): Tab => parseRoute(hash).tab;
 

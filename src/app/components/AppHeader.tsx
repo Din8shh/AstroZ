@@ -22,13 +22,15 @@ export function AppHeader({ sky = false }: { sky?: boolean }) {
   const lang = useSettings((st) => st.lang);
   const elder = useSettings((st) => st.elderText);
   const setElder = useSettings((st) => st.setElderText);
+  const glyph = lang === 'te' ? 'అ+' : 'A+';
   return (
     <header className={sky ? `${s.header} ${s.sky}` : s.header}>
       <span className={s.brand}><Glyph />{t('app.name')}</span>
       <div className={s.tools}>
         {/* design/handoff TodayTeOffline: the "అ+" larger-text button next to the language toggle */}
-        <button type="button" className={s.elder} aria-pressed={elder} aria-label={t('header.elder')} onClick={() => setElder(!elder)}>
-          <span aria-hidden="true" lang={lang}>{lang === 'te' ? 'అ+' : 'A+'}</span>
+        {/* The name starts with the visible "అ+" / "A+", so voice control users can say what they see (WCAG 2.5.3). */}
+        <button type="button" className={s.elder} aria-pressed={elder} aria-label={`${glyph} ${t('header.elder')}`} onClick={() => setElder(!elder)}>
+          <span aria-hidden="true" lang={lang}>{glyph}</span>
         </button>
         <LangToggle />
       </div>

@@ -24,8 +24,10 @@ async function english(page: Page) {
   await page.goto('./');
   // First run shows Welcome; later runs show the header toggle.
   const welcome = page.getByTestId('welcome');
-  if (await welcome.isVisible().catch(() => false)) await page.getByRole('button', { name: 'English' }).click();
-  else await page.getByRole('radio', { name: 'English' }).click();
+  const toggle = page.getByRole('radio', { name: 'English' });
+  await expect(welcome.or(toggle)).toBeVisible(); // the app mounts once settings are read
+  if (await welcome.isVisible()) await page.getByRole('button', { name: 'English' }).click();
+  else await toggle.click();
 }
 
 /** Screen point on the day wheel for minute-of-day m (Hyderabad, 17 Dec 2026: sunrise 06:39, sunset 17:44, next sunrise 06:40). */
@@ -259,7 +261,7 @@ test.describe('People screens', () => {
 });
 
 test.describe('Welcome', () => {
-  test.fixme('first run shows the muggu and two language buttons; choosing one opens Today and is remembered', async ({ page }) => {
+  test('first run shows the muggu and two language buttons; choosing one opens Today and is remembered', async ({ page }) => {
     await page.clock.install({ time: at('13:50') });
     await page.goto('./');
     await expect(page.getByTestId('welcome')).toBeVisible();
@@ -277,7 +279,8 @@ test.describe('Layout at 360 px', () => {
       await page.clock.install({ time: at('13:50') });
       await page.goto('./');
       const welcome = page.getByTestId('welcome');
-      if (await welcome.isVisible().catch(() => false)) await page.getByRole('button', { name: lang }).click();
+      await expect(welcome.or(page.getByRole('radio', { name: lang }))).toBeVisible(); // the app mounts once settings are read
+      if (await welcome.isVisible()) await page.getByRole('button', { name: lang }).click();
       await page.goto('./#/today');
       await expect(page.getByTestId('day-wheel')).toBeVisible({ timeout: 15_000 });
       await noHorizontalOverflow(page);
