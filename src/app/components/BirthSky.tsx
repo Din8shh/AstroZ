@@ -70,7 +70,8 @@ export function BirthSky({ phase, run, nakshatra, neighbour, kicker, name, moon 
       </svg>
       <div className={s.name} style={{ opacity: settled ? 1 : 0 }}>
         <div className={s.kicker}>{kicker}</div>
-        <div className={s.star2}>{name}</div>
+        {/* Time unknown and the Moon changed star that day: the candidates, smaller, as on the nakshatra tile. */}
+        <div className={name.includes(' / ') ? `${s.star2} ${s.several}` : s.star2} data-testid="sky-star">{name}</div>
       </div>
     </div>
   );

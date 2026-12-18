@@ -71,7 +71,7 @@
 .edit { flex: none; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin: -6px -8px -6px 0; border-radius: 50%; color: var(--az-ink-muted); }
 .who { margin: 4px 0 14px; font-size: calc(13.5px * var(--az-scale)); line-height: 1.5; color: var(--az-ink-muted); animation: global(az2-blur-in) 550ms var(--az-ease-out) 300ms backwards; }
 .facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-.note { margin: 12px 2px 16px; font-size: calc(12.5px * var(--az-scale)); line-height: 1.55; color: var(--az-ink-muted); animation: global(az2-fade) 600ms var(--az-ease-out) 900ms backwards; }
+.note { margin: 12px 2px 0; font-size: calc(12.5px * var(--az-scale)); line-height: 1.55; color: var(--az-ink-muted); animation: global(az2-fade) 600ms var(--az-ease-out) 900ms backwards; }
 .cta {
   position: relative;
   overflow: hidden;

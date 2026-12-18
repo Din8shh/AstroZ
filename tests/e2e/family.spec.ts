@@ -47,6 +47,24 @@ test('time not known: no lagna anywhere, approximate label instead', async ({ pa
   await expect(row).toContainText('Purva Phalguni · Simha rasi'); // fixture: nakshatra 11, rasi 5
 });
 
+test('time not known and the Moon changed star that day: the sky names both stars, like the tile', async ({ page }) => {
+  // Meghana's sample date (Design 2.0 boards): the Moon moved from Rohini to Mrigashira on 25 Mar 1996.
+  await addPerson(page, { name: 'Meghana', date: '1996-03-25', timeUnknown: true, city: ['Vijay', 'Vijayawada'], relation: 'Me' });
+  await expect(page.getByRole('heading', { name: 'Your chart is ready' })).toBeVisible({ timeout: 15_000 });
+  const tile = page.locator('[data-testid="fact-tile"][data-fact="nakshatra"]');
+  await expect(tile).toContainText('Rohini / Mrigashira');
+  await expect(page.getByTestId('sky-star')).toHaveText('Rohini / Mrigashira');
+});
+
+test('Reveal: keyboard focus reaching the sheet during the animation lands it at once', async ({ page }) => {
+  await addPerson(page, { name: 'Sravani', date: '1995-08-14', time: '05:40', city: ['Vijay', 'Vijayawada'], relation: 'Me' });
+  const screen = page.locator('[data-phase]').first();
+  await expect(screen).toHaveAttribute('data-phase', 'rewind', { timeout: 15_000 });
+  for (let i = 0; i < 8 && (await screen.getAttribute('data-phase')) !== 'reveal'; i++) await page.keyboard.press('Tab');
+  await expect(screen).toHaveAttribute('data-phase', 'reveal');
+  await expect(page.locator('main :focus')).toBeInViewport();
+});
+
 test('name only: nama nakshatra, prompt to add birth details', async ({ page }) => {
   await addPerson(page, { name: 'Naveen', relation: 'Father' });
   await expect(page.getByTestId('reveal-nama')).toContainText('Hasta / Anuradha / Uttara Bhadra', { timeout: 15_000 });

@@ -116,7 +116,7 @@ export function RevealScreen({ id }: { id: string }) {
   const candidates = nama?.candidates ?? [];
   const namaNames = [...new Set(candidates.map((c) => name(c.name)))].join(' / ');
 
-  // The sky shows the birth star; with a name only, the name's first nakshatra.
+  // The sky shows the birth star (the noon Moon's, when the time is unknown); with a name only, the name's first nakshatra.
   const skyNak = chart ? chart.moon.nakshatra : candidates[0]?.nakshatra;
   const prev = skyNak ? (skyNak === 1 ? 27 : skyNak - 1) : 0;
   const nakName = (n: number) => (names?.nakshatras[n - 1] ? name(names.nakshatras[n - 1]!) : '');
@@ -126,7 +126,8 @@ export function RevealScreen({ id }: { id: string }) {
     <div className={s.screen} data-phase={phase}>
       {skyNak ? (
         <BirthSky phase={phase} run={run} nakshatra={skyNak} neighbour={{ nakshatra: prev, name: nakName(prev) }}
-          kicker={chart ? t('reveal.nakSub') : t('reveal.nama')} name={chart ? name(chart.moon.nakshatraName) : name(candidates[0]!.name)}
+          kicker={chart ? t('reveal.nakSub') : t('reveal.nama')}
+          name={chart ? (uncertainNak ? list(chart.dayRange!.nakshatras, names?.nakshatras) : name(chart.moon.nakshatraName)) : name(candidates[0]!.name)}
           moon={chart ? phaseNumber(chart.planets.sun.longitude, chart.moon.longitude) : null} />
       ) : null}
       {/* A tap on the sky skips to the chart (pointer only: the sheet below is already readable). */}
@@ -142,7 +143,8 @@ export function RevealScreen({ id }: { id: string }) {
         </div>
       ) : null}
 
-      <main className={s.sheet} id="main">
+      {/* Keyboard focus reaching the sheet during the animation lands it at once, so focus is never off screen. */}
+      <main className={s.sheet} id="main" onFocusCapture={skip}>
         <div className={s.titleRow}>
           <svg className={s.spark} width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4Z" fill="#F5C43A" /><circle cx="19" cy="4" r="1.6" fill="#E5484D" /></svg>
           <h1 className={s.title}>{t('reveal.title')}</h1>
