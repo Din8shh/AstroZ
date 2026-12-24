@@ -4,6 +4,12 @@ Source: `design/handoff/` (Claude Design export: 54 artboards, `canvas.json`,
 `ds/astroz/tokens.json`, `astroz-tokens.css`, `ds/astroz/components/bundle.{js,css}`, 5 woff2 fonts).
 Written 2026-11-21, before Phase 1. Treat `design/handoff/` as read-only reference; port into `src/`.
 
+> **Status, Dec 2026:** this maps the first design. Design 2.0 "living sky" (`design/handoff-2/`, merged
+> 18 Dec 2026) replaced Onboarding (now one Welcome screen), Today, Reveal, Wishes, Marriage and Muhurtham:
+> `DayRibbon` became `DayWheel` + `DayTimeline`, `GunaDial` became `KootaLotus`, and the `Muggulu` loader and
+> the icons `muggulu`, `thoranam`, `banana-leaf` and `person` are no longer in the app. The other screens
+> (New house, Job, Income, Family, Settings) and the tokens below still follow this document.
+
 **Source of truth:** the canvas pages P2–P7 plus the P1 Foundations sheets. The 7 "Core screens"
 (`Main`, `Today`, `Marriage`, `Muhurtham`, `NewHouse`, `Job`, `Income`) are an earlier English-only
 pass and are superseded.

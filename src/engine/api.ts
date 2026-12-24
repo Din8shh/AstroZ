@@ -359,7 +359,6 @@ export interface AstroEngine {
   dayStrength(person: { nakshatra: number; rasi: number }, date: string, place: GeoPlace): Promise<DayStrength>;
   /** Marriage matching (Ashtakoota, Rajju, Vedha, Kuja). basis 'names' = peru balam from names only, approximate. */
   match(input: { bride: MatchPersonInput; groom: MatchPersonInput; basis: 'chart' | 'names' }): Promise<MatchReading>;
-  /** Rasi and nakshatra names (index 0 = number 1), for showing stored profile numbers. */
   /** Dasha now, Guru/Shani/Rahu transits from janma rasi, best windows and joining days over a range. */
   jobOutlook(q: JobOutlookInput): Promise<JobOutlook>;
   /** The Ugadi year containing `date`: aadayam-vyayam (tables/yearly), month-by-month transit strip. */
@@ -370,5 +369,6 @@ export interface AstroEngine {
   futureDetail(q: FutureDetailInput): Promise<FutureDetail>;
   /** Ranked muhurtham windows for an event over a date range (rules: tables/muhurtham.json). */
   findMuhurtham(q: MuhurthamQuery): Promise<MuhurthamResult>;
+  /** Rasi and nakshatra names (index 0 = number 1), for showing stored profile numbers. */
   names(): Promise<{ rasis: Name[]; rasisCompound: Name[]; nakshatras: Name[]; tithis: Name[]; futureHorizons: { options: number[]; default: number }; kootas: Record<string, Name>; classes: Record<string, Name> }>;
 }
