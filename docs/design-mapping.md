@@ -9,6 +9,8 @@ Written 2026-11-21, before Phase 1. Treat `design/handoff/` as read-only referen
 > `DayRibbon` became `DayWheel` + `DayTimeline`, `GunaDial` became `KootaLotus`, and the `Muggulu` loader and
 > the icons `muggulu`, `thoranam`, `banana-leaf` and `person` are no longer in the app. The other screens
 > (New house, Job, Income, Family, Settings) and the tokens below still follow this document.
+> Design 3.0 (`design/handoff-3/`, wave A) replaced `BirthForm` with one question at a time, quick add and
+> Change details, and gave Today a large date and the next good time.
 
 **Source of truth:** the canvas pages P2–P7 plus the P1 Foundations sheets. The 7 "Core screens"
 (`Main`, `Today`, `Marriage`, `Muhurtham`, `NewHouse`, `Job`, `Income`) are an earlier English-only
