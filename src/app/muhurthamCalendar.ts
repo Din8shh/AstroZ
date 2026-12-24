@@ -102,7 +102,7 @@ export function windowSpan(w: MuhurthamWindowView): { start: number; end: number
 /** Mini wheel geometry (the board's 86 px wheel): centre and radius in its viewBox. */
 export const MINI = 86;
 export const MINI_C = 43;
-export const MINI_R = 35;
+const MINI_R = 35;
 
 /** The window as an arc on the mini wheel (same ang() as Today), with its start point for the dot. */
 export function miniArc(w: MuhurthamWindowView, r = MINI_R, c = MINI_C): { d: string; len: number; start: [number, number] } {

@@ -64,7 +64,7 @@ function subScreen(r: Route) {
 }
 
 /** How the next screen should come in, given where we were (see styles/motion.css). */
-export function viewDirection(prev: Route | null, next: Route, prevDepth: number, nextDepth: number): string | null {
+function viewDirection(prev: Route | null, next: Route, prevDepth: number, nextDepth: number): string | null {
   if (!prev) return null; // first screen after launch: no animation, nothing delays the first paint
   if (prev.tab === next.tab) {
     if (nextDepth > prevDepth) return 'forward';

@@ -33,7 +33,7 @@ export function FactTile({ fact, label, value, sub, segments, lit, delay, valueT
   );
 }
 
-export function SegmentRing({ n, lit }: { n: number; lit: number[] }) {
+function SegmentRing({ n, lit }: { n: number; lit: number[] }) {
   return (
     <svg className={s.ring} width="30" height="30" viewBox="-15 -15 30 30" aria-hidden="true">
       {Array.from({ length: n }, (_, i) => <path key={i} d={segmentPath(i, n)} data-lit={lit.includes(i + 1) || undefined} />)}

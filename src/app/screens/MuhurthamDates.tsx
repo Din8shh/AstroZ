@@ -21,7 +21,7 @@ type Person = { id: string; name: string };
 
 /** "before dawn, Fri 15 Jan": a window after midnight is listed under its panchangam day, so it also names the
  *  calendar date it falls on (the .ics carries that date too). Empty for a window within its own day. */
-export function useBeforeDawn() {
+function useBeforeDawn() {
   const t = useT();
   const lang = useSettings((st) => st.lang);
   return (w: MuhurthamWindowView) => (afterMidnight(w) ? t('mh.beforeDawnOn', { date: weekdayDayMonth(w.start.date, lang) }) : '');

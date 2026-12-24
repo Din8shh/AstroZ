@@ -24,7 +24,7 @@ type Errors = Partial<Record<'name' | 'date', MessageKey>>;
 /** Earliest date the bundled ephemeris files cover (swisseph .se1, 1800–2400). */
 const MIN_DATE = '1800-01-01';
 
-export function validate(v: BirthFormValues, today: string): Errors {
+function validate(v: BirthFormValues, today: string): Errors {
   const e: Errors = {};
   if (!v.name.trim()) e.name = 'form.nameError';
   if (v.date && (!/^\d{4}-\d{2}-\d{2}$/.test(v.date) || v.date < MIN_DATE || v.date > today)) e.date = 'form.dateError';

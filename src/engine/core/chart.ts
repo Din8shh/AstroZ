@@ -14,7 +14,7 @@ const pick = (te: string | null | undefined, en: string): Name => ({ en, te: te 
 
 export const rasiOf = (lon: number) => Math.floor(lon / RASI) + 1;
 export const nakshatraOf = (lon: number) => Math.floor(lon / NAK) + 1;
-export const padaOf = (lon: number) => Math.floor((lon % NAK) / PADA) + 1;
+const padaOf = (lon: number) => Math.floor((lon % NAK) / PADA) + 1;
 
 export function rasiName(n: number): Name {
   const r = rasis.items[n - 1];
@@ -37,20 +37,13 @@ export type Placement = {
   retrograde: boolean;
 };
 
-export function placement(longitude: number, speed: number): Placement {
+function placement(longitude: number, speed: number): Placement {
   return { longitude, rasi: rasiOf(longitude), degree: longitude % RASI, nakshatra: nakshatraOf(longitude), pada: padaOf(longitude), retrograde: speed < 0 };
 }
 
 export type Lord = (typeof vimshottari.order)[number]['lord'];
 export type DashaPeriod = { lord: Lord; start: number; end: number };
 export type Mahadasha = DashaPeriod & { antardashas: DashaPeriod[] };
-
-/** Nakshatra lord: the Vimshottari order repeats every 9 nakshatras from Ashwini (= Ketu). */
-export function nakshatraLord(nakshatra: number): Lord {
-  const row = vimshottari.order[(nakshatra - 1) % vimshottari.order.length];
-  if (!row) throw new RangeError(`nakshatra ${nakshatra}`);
-  return row.lord;
-}
 
 /**
  * Vimshottari mahadashas (with antardashas) covering one full 120-year cycle from the dasha running at birth.

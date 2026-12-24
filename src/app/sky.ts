@@ -55,7 +55,7 @@ const mix = (a: RGB, b: RGB, f: number): RGB => [0, 1, 2].map((i) => Math.round(
 /** Relative brightness 0..1 (Rec. 601 weights, as on the boards). */
 export const luminance = (c: RGB) => (0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]) / 255;
 
-export const rgb = (c: RGB) => `rgb(${c[0]}, ${c[1]}, ${c[2]})`;
+const rgb = (c: RGB) => `rgb(${c[0]}, ${c[1]}, ${c[2]})`;
 
 /** The sky at minute t of the panchangam day. */
 export function skyAt(t: number, sun: SunMinutes): Sky {

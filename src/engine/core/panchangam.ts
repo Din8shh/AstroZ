@@ -72,7 +72,7 @@ export function findCrossing(f: AngleFn, target: number, from: number, direction
 }
 
 /** All angas of size `span` degrees current at any moment in [from, to). */
-export function angaSpans(f: AngleFn, span: number, count: number, from: number, to: number, name: (n: number) => Name): AngaSpan[] {
+function angaSpans(f: AngleFn, span: number, count: number, from: number, to: number, name: (n: number) => Name): AngaSpan[] {
   const out: AngaSpan[] = [];
   let idx = Math.floor(f(from) / span); // 0-based
   let start = findCrossing(f, idx * span, from + SECOND, -1);
@@ -199,5 +199,3 @@ export function ruthu(number: number): { number: number; name: Name } {
   if (!r) throw new RangeError(`ruthu ${number}`);
   return { number, name: pick(r.te, r.en) };
 }
-
-export { rasiOf };

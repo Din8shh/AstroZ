@@ -8,11 +8,6 @@ export function todayIn(tz: string, now = Date.now()): string {
   return new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(now);
 }
 
-/** HH:MM (24 h) of an instant in a time zone. */
-export function clockIn(tz: string, now = Date.now()): string {
-  return new Intl.DateTimeFormat('en-GB', { timeZone: tz, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(now);
-}
-
 const parts = (date: string, lang: Lang, opts: Intl.DateTimeFormatOptions) => {
   const [y, m, d] = date.split('-').map(Number);
   const f = new Intl.DateTimeFormat(LOCALE[lang], { ...opts, timeZone: 'UTC' }).formatToParts(Date.UTC(y!, m! - 1, d!));

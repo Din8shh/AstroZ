@@ -4,7 +4,7 @@ import type { Lang, Settings, Theme } from '../types';
 
 const KEY = 'settings';
 
-export const DEFAULT_SETTINGS: Settings = {
+const DEFAULT_SETTINGS: Settings = {
   lang: 'te',
   homePlaceId: '1269843', // GeoNames id: Hyderabad
   elderText: false,

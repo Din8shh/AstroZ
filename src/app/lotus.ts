@@ -71,7 +71,7 @@ export function showerPetals(count = 28, seed = 31): FallingPetal[] {
 export const PETAL_COLOURS = ['#FF9F1C', '#F5C43A', '#FF6F91', '#E5484D', '#FFB020'] as const;
 
 /** Ease-out cubic, the count-up's curve. */
-export const easeOutCubic = (x: number) => 1 - Math.pow(1 - Math.max(0, Math.min(1, x)), 3);
+const easeOutCubic = (x: number) => 1 - Math.pow(1 - Math.max(0, Math.min(1, x)), 3);
 
 /**
  * The centre number while it counts up: `elapsed` ms after the count starts, over `dur` ms. Whole scores step by

@@ -16,8 +16,6 @@
 .section { display: flex; flex-direction: column; gap: 12px; }
 .h2 { margin: 0; font-family: var(--az-font-display); font-weight: var(--fw-display); font-size: calc(24px * var(--az-scale)); line-height: 1.4; }
 .sub { margin: 0; font-size: calc(15px * var(--az-scale)); line-height: 1.5; color: var(--az-ink-muted); }
-.list { display: flex; flex-direction: column; gap: 12px; }
-.more { align-self: center; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; border: 0; background: none; color: var(--az-kumkum-ink); font: inherit; font-weight: 600; cursor: pointer; }
 .status { padding: var(--az-space-6) 0; color: var(--az-ink-muted); text-align: center; margin: 0; }
 .none { display: flex; flex-direction: column; gap: 10px; padding: 16px; border-radius: var(--az-radius-card); background: var(--az-turmeric-soft); border: 1px solid var(--az-gold); }
 .noneTitle { margin: 0; font-size: calc(19px * var(--az-scale)); font-weight: 600; line-height: 1.4; }
@@ -79,8 +77,8 @@
 .riktaNote > :first-child { flex: none; color: var(--az-caution-ink); }
 
 /* Motion: choice chips squeeze on press and settle in when picked. */
-.choice, .more { transition: transform var(--az-dur-fast) ease, background-color var(--az-dur) ease, border-color var(--az-dur) ease, color var(--az-dur) ease, box-shadow var(--az-dur) ease; -webkit-tap-highlight-color: transparent; }
-.choice:active, .more:active { transform: scale(0.96); }
+.choice { transition: transform var(--az-dur-fast) ease, background-color var(--az-dur) ease, border-color var(--az-dur) ease, color var(--az-dur) ease, box-shadow var(--az-dur) ease; -webkit-tap-highlight-color: transparent; }
+.choice:active { transform: scale(0.96); }
 
 /* ---- Design 2.0 finder (design/handoff-2/Muhurtham.dc.html) ---- */
 /* Dusk header: always dusk, whatever the theme, with the board's 26 twinkling stars and a paper wave. */
