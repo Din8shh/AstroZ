@@ -1,19 +1,10 @@
 // Job and Income at 360/390 px in te and en, for comparison with design/handoff JobTe/JobEn, IncomeTe/IncomeEn.
 import { expect, test, type Page } from '@playwright/test';
-import { openApp } from './support/start';
+import { addPerson, openApp } from './support/start';
 
 async function seed(page: Page) {
   await openApp(page);
-  await page.goto('./#/family/new');
-  await page.getByLabel('Name').fill('శ్రావణి');
-  await page.getByLabel('Birth date').fill('1995-08-14');
-  await page.getByLabel('Birth time').fill('05:40');
-  await page.getByRole('combobox', { name: 'Birthplace' }).fill('Vijay');
-  await page.getByRole('option', { name: /Vijayawada/ }).first().click();
-  await page.getByRole('radio', { name: 'Me', exact: true }).click();
-  await page.getByRole('radio', { name: 'Female', exact: true }).click();
-  await page.getByRole('button', { name: 'Show my chart' }).click();
-  await expect(page.getByRole('heading', { name: 'Your chart is ready' })).toBeVisible({ timeout: 15_000 });
+  await addPerson(page, { name: 'శ్రావణి', date: '1995-08-14', time: '05:40', city: ['Vijay', 'Vijayawada'], relation: 'Me', gender: 'Female' });
 }
 
 async function shot(page: Page, file: string, width: number) {

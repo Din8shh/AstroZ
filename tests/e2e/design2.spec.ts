@@ -4,31 +4,9 @@
 // The test ids used here are the contract in handover section 10; keep them stable.
 import { readFile } from 'node:fs/promises';
 import { expect, test, type Page } from '@playwright/test';
+import { addPerson, openApp } from './support/start';
 
 const at = (hhmm: string, date = '2026-12-17') => new Date(`${date}T${hhmm}:00+05:30`);
-
-async function addPerson(page: Page, name: string, date: string, time: string, city: [string, string], relation: string, gender: 'Female' | 'Male') {
-  await page.goto('./#/family/new');
-  await page.getByLabel('Name').fill(name);
-  await page.getByLabel('Birth date').fill(date);
-  await page.getByLabel('Birth time').fill(time);
-  await page.getByRole('combobox', { name: 'Birthplace' }).fill(city[0]);
-  await page.getByRole('option', { name: new RegExp(city[1]) }).first().click();
-  await page.getByRole('radio', { name: relation, exact: true }).click();
-  await page.getByRole('radio', { name: gender, exact: true }).click();
-  await page.getByRole('button', { name: 'Show my chart' }).click();
-  await expect(page.getByRole('heading', { name: 'Your chart is ready' })).toBeVisible({ timeout: 15_000 });
-}
-
-async function english(page: Page) {
-  await page.goto('./');
-  // First run shows Welcome; later runs show the header toggle.
-  const welcome = page.getByTestId('welcome');
-  const toggle = page.getByRole('radio', { name: 'English' });
-  await expect(welcome.or(toggle)).toBeVisible(); // the app mounts once settings are read
-  if (await welcome.isVisible()) await page.getByRole('button', { name: 'English' }).click();
-  else await toggle.click();
-}
 
 /** Screen point on the day wheel for minute-of-day m (Hyderabad, 17 Dec 2026: sunrise 06:39, sunset 17:44, next sunrise 06:40). */
 async function wheelPoint(page: Page, m: number): Promise<[number, number]> {
@@ -57,7 +35,7 @@ async function noHorizontalOverflow(page: Page) {
 test.describe('Today: day wheel', () => {
   test.beforeEach(async ({ page }) => {
     await page.clock.install({ time: at('13:50') });
-    await english(page);
+    await openApp(page);
     await page.goto('./#/today');
     await wheelReady(page);
   });
@@ -190,7 +168,7 @@ test.describe('Reduce Motion', () => {
   test.use({ reducedMotion: 'reduce' });
   test('Today lands on now with nothing animating', async ({ page }) => {
     await page.clock.install({ time: at('13:50') });
-    await english(page);
+    await openApp(page);
     await page.goto('./#/today');
     await wheelReady(page);
     await expect(page.getByTestId('day-wheel')).not.toHaveAttribute('data-intro', /.*/); // no intro at all
@@ -203,9 +181,9 @@ test.describe('Reduce Motion', () => {
 test.describe('People screens', () => {
   test.beforeEach(async ({ page }) => {
     await page.clock.install({ time: at('13:50') });
-    await english(page);
-    await addPerson(page, 'Meghana', '1996-03-25', '05:42', ['Vijay', 'Vijayawada'], 'Me', 'Female');
-    await addPerson(page, 'Kiran', '1993-08-16', '10:15', ['Hyder', 'Hyderabad'], 'Spouse', 'Male');
+    await openApp(page);
+    await addPerson(page, { name: 'Meghana', date: '1996-03-25', time: '05:42', city: ['Vijay', 'Vijayawada'], relation: 'Me', gender: 'Female' });
+    await addPerson(page, { name: 'Kiran', date: '1993-08-16', time: '10:15', city: ['Hyder', 'Hyderabad'], relation: 'Spouse', gender: 'Male' });
   });
 
   test('Reveal: four fact tiles for Meghana (Vrishabha, Rohini 3, Meena, Magha)', async ({ page }) => {
@@ -294,26 +272,23 @@ test.describe('People screens', () => {
 });
 
 test.describe('Welcome', () => {
-  test('first run shows the muggu and two language buttons; choosing one opens Today and is remembered', async ({ page }) => {
+  test('first run shows the muggu and two language buttons; a language and a town open Today and are remembered', async ({ page }) => {
     await page.clock.install({ time: at('13:50') });
-    await page.goto('./');
-    await expect(page.getByTestId('welcome')).toBeVisible();
-    await page.getByRole('button', { name: 'English' }).click();
+    await openApp(page);
     await expect(page.getByTestId('day-wheel')).toBeVisible({ timeout: 15_000 });
     await page.reload();
+    await expect(page.getByTestId('day-wheel')).toBeVisible({ timeout: 15_000 });
     await expect(page.getByTestId('welcome')).toHaveCount(0);
+    await expect(page.getByTestId('town-screen')).toHaveCount(0);
   });
 });
 
 test.describe('Layout at 360 px', () => {
   test.use({ viewport: { width: 360, height: 780 } });
-  for (const lang of ['English', 'తెలుగు']) {
+  for (const lang of ['English', 'తెలుగు'] as const) {
     test(`Today has no horizontal overflow (${lang})`, async ({ page }) => {
       await page.clock.install({ time: at('13:50') });
-      await page.goto('./');
-      const welcome = page.getByTestId('welcome');
-      await expect(welcome.or(page.getByRole('radio', { name: lang }))).toBeVisible(); // the app mounts once settings are read
-      if (await welcome.isVisible()) await page.getByRole('button', { name: lang }).click();
+      await openApp(page, lang);
       await page.goto('./#/today');
       await expect(page.getByTestId('day-wheel')).toBeVisible({ timeout: 15_000 });
       await noHorizontalOverflow(page);

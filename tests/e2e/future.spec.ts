@@ -1,19 +1,10 @@
 // Future tab: configurable horizon (3 years by month, 10 years by year, whole life by mahadasha).
 import { expect, test, type Page } from '@playwright/test';
-import { openApp } from './support/start';
+import { addPerson, openApp } from './support/start';
 
 async function seed(page: Page, name = 'Sravani') {
   await openApp(page);
-  await page.goto('./#/family/new');
-  await page.getByLabel('Name').fill(name);
-  await page.getByLabel('Birth date').fill('1995-08-14');
-  await page.getByLabel('Birth time').fill('05:40');
-  await page.getByRole('combobox', { name: 'Birthplace' }).fill('Vijay');
-  await page.getByRole('option', { name: /Vijayawada/ }).first().click();
-  await page.getByRole('radio', { name: 'Me', exact: true }).click();
-  await page.getByRole('radio', { name: 'Female', exact: true }).click();
-  await page.getByRole('button', { name: 'Show my chart' }).click();
-  await expect(page.getByRole('heading', { name: 'Your chart is ready' })).toBeVisible({ timeout: 15_000 });
+  await addPerson(page, { name, date: '1995-08-14', time: '05:40', city: ['Vijay', 'Vijayawada'], relation: 'Me', gender: 'Female' });
 }
 
 test('Future tab: now card, 10 years by default, then 3 years and whole life', async ({ page }) => {

@@ -1,24 +1,11 @@
 import { readFile } from 'node:fs/promises';
 import { expect, test, type Page } from '@playwright/test';
-import { openApp } from './support/start';
-
-async function addSravani(page: Page) {
-  await page.goto('./#/family/new');
-  await page.getByLabel('Name').fill('Sravani');
-  await page.getByLabel('Birth date').fill('1995-08-14');
-  await page.getByLabel('Birth time').fill('05:40');
-  await page.getByRole('combobox', { name: 'Birthplace' }).fill('Vijay');
-  await page.getByRole('option', { name: /Vijayawada/ }).first().click();
-  await page.getByRole('radio', { name: 'Me', exact: true }).click();
-  await page.getByRole('radio', { name: 'Female', exact: true }).click();
-  await page.getByRole('button', { name: 'Show my chart' }).click();
-  await expect(page.getByRole('heading', { name: 'Your chart is ready' })).toBeVisible({ timeout: 15_000 });
-}
+import { addPerson, openApp } from './support/start';
 
 async function start(page: Page, now: string) {
   await page.clock.install({ time: new Date(now) });
   await openApp(page);
-  await addSravani(page);
+  await addPerson(page, { name: 'Sravani', date: '1995-08-14', time: '05:40', city: ['Vijay', 'Vijayawada'], relation: 'Me', gender: 'Female' });
 }
 
 test('job: dasha now, three transits, windows, joining days, free to-dos, .ics without birth details', async ({ page }) => {
