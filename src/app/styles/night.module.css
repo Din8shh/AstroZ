@@ -77,6 +77,7 @@
 .srch { display: flex; align-items: center; gap: 10px; height: 60px; padding: 0 16px; border-radius: 20px; border: 1.5px solid rgba(var(--fg), 0.42); background: rgba(var(--fg), 0.07); }
 .srch:focus-within { border-color: var(--az-sun); box-shadow: 0 0 0 1px var(--az-sun); }
 .srch input { flex: 1; min-width: 0; height: 56px; padding: 0; border: 0; outline: none; background: transparent; color: inherit; font-family: inherit; font-size: calc(20px * var(--az-scale-q)); font-weight: 600; }
+.srch input { text-overflow: ellipsis; }
 .srch svg { flex: none; }
 .small.srch { height: 54px; border-radius: 18px; }
 .small.srch input { height: 50px; font-size: calc(17px * var(--az-scale-q)); }

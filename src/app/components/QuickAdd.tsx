@@ -154,7 +154,7 @@ export function QuickAdd({ slot, home, onPreview, onSaved, onClose }: Props) {
             {more.place ? (
               <div id={`${uid}-place`}>
                 <p className={`${n.t13} ${n.mut} ${n.b6}`} id={`${uid}-pl`}>{t('form.place')}</p>
-                <PlaceField small picked={place} onPick={setPlace} testId="quick-place" placeholder={t('form.placePlaceholder')} labelledBy={`${uid}-pl`} limit={3} />
+                <PlaceField small nameOnly picked={place} onPick={setPlace} testId="quick-place" placeholder={t('form.placePlaceholder')} labelledBy={`${uid}-pl`} limit={3} />
               </div>
             ) : null}
           </div>

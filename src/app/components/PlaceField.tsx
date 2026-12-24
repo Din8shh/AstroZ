@@ -18,11 +18,13 @@ type Props = {
   label?: string;
   labelledBy?: string;
   small?: boolean;
+  /** For a narrow field: a chosen town stands alone, so its whole name fits. */
+  nameOnly?: boolean;
   autoFocus?: boolean;
   limit?: number;
 };
 
-export function PlaceField({ picked, onPick, onOpen, testId, placeholder, label, labelledBy, small, autoFocus, limit = 4 }: Props) {
+export function PlaceField({ picked, onPick, onOpen, testId, placeholder, label, labelledBy, small, nameOnly, autoFocus, limit = 4 }: Props) {
   const t = useT();
   const lang = useSettings((st) => st.lang);
   const id = useId();
@@ -44,10 +46,11 @@ export function PlaceField({ picked, onPick, onOpen, testId, placeholder, label,
   // Picked: put the phone's keyboard away, the answer is behind it.
   const choose = (p: Place) => { setQuery(null); setFound(null); onPick(p); input.current?.blur(); };
   const rows = found?.places ?? [];
+  const chosen = picked !== null && query === null;
   return (
     <>
       <div className={small ? `${n.srch} ${n.small}` : n.srch}>
-        <Icon name="search" size={small ? 20 : 22} />
+        {nameOnly && chosen ? null : <Icon name="search" size={small ? 20 : 22} />}
         <input ref={input} data-testid={testId} role="combobox" autoComplete="off" autoCorrect="off" spellCheck={false} enterKeyHint="search"
           aria-expanded={open && rows.length > 0} aria-controls={`${id}-list`} aria-autocomplete="list"
           aria-activedescendant={open && rows[at] ? `${id}-${at}` : undefined}
@@ -64,7 +67,7 @@ export function PlaceField({ picked, onPick, onOpen, testId, placeholder, label,
             if (e.key === 'Enter') { e.preventDefault(); choose(rows[at]!); }
             if (e.key === 'Escape') { e.stopPropagation(); setQuery(''); }
           }} />
-        {picked && query === null ? <span style={{ color: 'var(--az-sun)' }}><Icon name="check" size={22} /></span> : null}
+        {chosen && !nameOnly ? <span style={{ color: 'var(--az-sun)' }}><Icon name="check" size={22} /></span> : null}
       </div>
       {open && rows.length ? (
         <ul className={n.res} role="listbox" id={`${id}-list`} aria-label={label ?? placeholder}>
