@@ -102,6 +102,74 @@ describe('findCrossing', () => {
     }
   });
 
+  const same = (f: (jd: number) => number, target: number, from: number, direction: 1 | -1, maxDays?: number, step?: number) => {
+    const want = outcome(() => walkCrossing(f, target, from, direction, maxDays, step));
+    const got = outcome(() => findCrossing(f, target, from, direction, maxDays, step));
+    expect(Object.is(got, want), `→ ${target}° from JD ${from} dir ${direction} (${maxDays ?? 32} d): ${got} vs ${want}`).toBe(true);
+    return want;
+  };
+
+  it('crossings in the first steps, from exactly on a crossing, and within a second of one', () => {
+    const a = angles(eph);
+    const rand = rng(11);
+    for (let i = 0; i < 12; i++) {
+      const t0 = JD_1900 + rand() * (JD_2100 - JD_1900);
+      for (const [f, span] of [[a.moon, 360 / 27], [a.sun, 30], [a.elongation, 12], [a.yogaSum, 360 / 27]] as const) {
+        const target = ((Math.floor(f(t0) / span) + 1) * span) % 360;
+        const x = walkCrossing(f, target, t0, 1); // a real boundary
+        for (const direction of [1, -1] as const) {
+          // The boundary lies 0, 1, 2 and 3 steps away, and the search starts on it or a second either side.
+          for (const off of [0.4 * HOUR, 1.4 * HOUR, 2.4 * HOUR, 3.4 * HOUR, 0, SECOND, -SECOND, 0.5 * SECOND]) same(f, target, x - direction * off, direction);
+        }
+      }
+    }
+  });
+
+  it('crossings at the edge of the search limit, either side', () => {
+    const a = angles(eph);
+    const rand = rng(13);
+    const limits = [[a.sun, 32, HOUR], [a.elongation, 3, HOUR], [a.elongation, 35, 6 * HOUR], [a.moon, 32, HOUR]] as const;
+    for (let i = 0; i < 8; i++) {
+      const from = JD_1900 + rand() * (JD_2100 - JD_1900);
+      for (const [f, maxDays, step] of limits) {
+        for (const direction of [1, -1] as const) {
+          // Aim at the value the angle has just inside and just outside the last step the walk takes.
+          for (const steps of [-2.5, -1.5, -0.5, 0.5, 1.5, 2.5]) {
+            const at = from + direction * (maxDays + steps * step);
+            const got = same(f, f(at), from, direction, maxDays, step);
+            if (f === a.sun && steps > 1) expect(typeof got).toBe('string'); // beyond the limit the walk throws (the Moon and the elongation come round again first)
+          }
+        }
+      }
+    }
+  });
+
+  it('two crossings inside the window: the first one', () => {
+    const f = angles(eph).moon; // a full turn every 27.3 days, so 32 days hold the same longitude twice
+    const rand = rng(17);
+    for (let i = 0; i < 20; i++) {
+      const from = JD_1900 + rand() * (JD_2100 - JD_1900);
+      for (const direction of [1, -1] as const) {
+        const got = same(f, f(from + direction * 2), from, direction);
+        expect(Math.abs((got as number) - (from + direction * 2))).toBeLessThan(2 * SECOND);
+      }
+    }
+  });
+
+  it('step sizes that do not divide the limit: same last step as the walk', () => {
+    const f = angles(eph).elongation;
+    const from = 2461400.5;
+    for (const [maxDays, step] of [[1.75, 1 / 144], [1, 0.3], [2, 1 / 7]] as const) {
+      for (const steps of [-1.5, -0.5, 0.5, 1.5]) same(f, f(from + maxDays + steps * step), from, 1, maxDays, step);
+    }
+  });
+
+  it('an angle whose rate swings far from its first step falls back to the walk', () => {
+    // Not an angle the engine searches: the rate in the first hour is an eighth of the mean rate.
+    const f = (t: number) => (((285.5736682098359 + 13.176 * t + 1.1424229229334741 * Math.sin((2 * Math.PI * t) / 0.6 + 0.20674706725092853)) % 360) + 360) % 360;
+    same(f, 105.94383551739156, 345.32170300371945, -1);
+  });
+
   it('a crossing beyond maxDays is the same error', () => {
     const f = angles(eph).sun;
     const from = 2461400.5;
