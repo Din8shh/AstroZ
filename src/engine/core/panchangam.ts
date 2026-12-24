@@ -43,32 +43,71 @@ export const angles = (e: Ephemeris) => {
 
 /**
  * The instant the (increasing) angle f reaches `target` (mod 360), searching forward from `from`
- * (direction +1) or backward (−1). Steps an hour at a time, then bisects to 1 second.
+ * (direction +1) or backward (−1). Finds the step in which the angle crosses, then bisects to 1 second.
  * Precondition: the crossing is within `maxDays` and f advances < 180° per step.
+ *
+ * The steps are the grid from, from ± step, from ± 2·step…, and the answer is the bisection of the first
+ * grid step that holds the crossing. Walking that grid one evaluation at a time is slow when the crossing
+ * is far (the Sun's next rasi is up to 30 days = 720 hourly steps away), so the step is predicted from the
+ * angle's rate and checked with two evaluations. The walk remains as the fallback, and both give the same
+ * instant bit for bit (tests/unit/engine/crossing.test.ts compares them).
  */
 export function findCrossing(f: AngleFn, target: number, from: number, direction: 1 | -1, maxDays = 32, step = HOUR): number {
   const g = (t: number) => wrap180(f(t) - target);
-  let a = from;
-  let ga = g(a);
+  const d = direction * step;
   // Forward: looking for g going − → +. Backward: looking for g at a ≥ 0 and earlier < 0.
-  for (let n = 0; n * step <= maxDays; n++) {
-    const b = a + direction * step;
-    const gb = g(b);
-    const crossed = direction === 1 ? ga < 0 && gb >= 0 : ga >= 0 && gb < 0;
-    if (crossed) {
-      let lo = Math.min(a, b);
-      let hi = Math.max(a, b);
-      while (hi - lo > SECOND) {
-        const mid = (lo + hi) / 2;
-        if (g(mid) < 0) lo = mid;
-        else hi = mid;
-      }
-      return hi; // first instant with g ≥ 0, to within 1 s
+  const crossed = (ga: number, gb: number) => (direction === 1 ? ga < 0 && gb >= 0 : ga >= 0 && gb < 0);
+  const bisect = (a: number, b: number) => {
+    let lo = Math.min(a, b);
+    let hi = Math.max(a, b);
+    while (hi - lo > SECOND) {
+      const mid = (lo + hi) / 2;
+      if (g(mid) < 0) lo = mid;
+      else hi = mid;
     }
-    a = b;
-    ga = gb;
+    return hi; // first instant with g ≥ 0, to within 1 s
+  };
+  /** The plain walk, from grid point `a` (index n) where g = ga. */
+  const walk = (a: number, ga: number, n: number): number => {
+    for (; n * step <= maxDays; n++) {
+      const b = a + d;
+      const gb = g(b);
+      if (crossed(ga, gb)) return bisect(a, b);
+      a = b;
+      ga = gb;
+    }
+    throw new Error(`no crossing of ${target}° within ${maxDays} days`);
+  };
+
+  const g0 = g(from);
+  const a1 = from + d;
+  const g1 = g(a1);
+  if (crossed(g0, g1)) return bisect(from, a1);
+  // Degrees the angle moves per step, and how far it still is from the crossing at grid point 1.
+  const perStep = Math.abs(wrap180(g1 - g0));
+  const togo = (gv: number) => (direction === 1 ? (gv < 0 ? -gv : 360 - gv) : gv >= 0 ? gv : 360 + gv);
+  const last = Math.floor(maxDays / step + 1e-9); // the walk's last step index
+  if (perStep > 0) {
+    // Grid points are reached by the same repeated additions as the walk, so they are the same numbers.
+    let n = 1, a = a1;
+    const at = (k: number) => {
+      if (k < n) { n = 1; a = a1; }
+      for (; n < k; n++) a += d;
+      return a;
+    };
+    let k = 1 + Math.floor(togo(g1) / perStep);
+    for (let tries = 0; tries < 6 && k >= 1 && k <= last && (k - 1) * perStep < 360; tries++) {
+      const ak = at(k);
+      const ga = g(ak);
+      const gb = g(ak + d);
+      if (crossed(ga, gb)) return bisect(ak, ak + d);
+      // Missed by a step or more (the rate drifts): the crossing is ahead when both ends are still on the
+      // near side of it, behind otherwise. Re-aim from here.
+      const ahead = direction === 1 ? gb < 0 : gb >= 0;
+      k += ahead ? 1 + Math.floor(Math.abs(gb) / perStep) : -(1 + Math.floor(Math.abs(ga) / perStep));
+    }
   }
-  throw new Error(`no crossing of ${target}° within ${maxDays} days`);
+  return walk(a1, g1, 1);
 }
 
 /** All angas of size `span` degrees current at any moment in [from, to). */
