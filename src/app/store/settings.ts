@@ -19,6 +19,12 @@ type SettingsState = Settings & {
    * run. Not stored.
    */
   firstRun: boolean;
+  /**
+   * True once the reader has a home town of their own. Until then homePlaceId holds Hyderabad so Today can work, but
+   * it is not saved, and the start page asks for the town. Anyone who used the app before Design 3.0 keeps the town
+   * they had and is not asked. Not stored: it follows from what is.
+   */
+  townChosen: boolean;
   setLang: (lang: Lang) => void;
   setTheme: (theme: Theme) => void;
   setElderText: (on: boolean) => void;
@@ -26,8 +32,8 @@ type SettingsState = Settings & {
   load: () => Promise<void>;
 };
 
-function pick(s: SettingsState): Settings {
-  return { lang: s.lang, homePlaceId: s.homePlaceId, elderText: s.elderText, theme: s.theme };
+function pick(s: SettingsState): Partial<Settings> {
+  return { lang: s.lang, ...(s.townChosen && { homePlaceId: s.homePlaceId }), elderText: s.elderText, theme: s.theme };
 }
 
 export const useSettings = create<SettingsState>()((setState, getState) => {
@@ -40,16 +46,21 @@ export const useSettings = create<SettingsState>()((setState, getState) => {
     ...DEFAULT_SETTINGS,
     loaded: false,
     firstRun: false,
+    townChosen: false,
     setLang: (lang) => { setState({ lang }); save(); },
     setTheme: (theme) => { setState({ theme }); save(); },
     setElderText: (elderText) => { setState({ elderText }); save(); },
-    setHomePlaceId: (homePlaceId) => { setState({ homePlaceId }); save(); },
+    setHomePlaceId: (homePlaceId) => { setState({ homePlaceId, townChosen: true }); save(); },
     load: async () => {
       try {
         const [stored, saved] = await Promise.all([get<Partial<Settings>>(KEY), keys()]);
-        setState({ ...DEFAULT_SETTINGS, ...stored, loaded: true, firstRun: stored === undefined && saved.length === 0 });
+        const firstRun = stored === undefined && saved.length === 0;
+        // Saved people but no saved settings: a reader from before, whose town has always been Hyderabad.
+        const townChosen = stored ? !!stored.homePlaceId : !firstRun;
+        setState({ ...DEFAULT_SETTINGS, ...stored, loaded: true, firstRun, townChosen });
       } catch {
-        setState({ loaded: true }); // storage blocked: never a first run, or Welcome would show on every launch
+        // Storage blocked: never a first run, or Welcome and the town question would show on every launch.
+        setState({ loaded: true, townChosen: true });
       }
     },
   };

@@ -29,6 +29,7 @@ const InfoScreen = lazyNamed(() => import('./screens/InfoScreen'), 'InfoScreen')
 // run, and the other tabs are fetched in the background after load (prefetchTabs, main.tsx), so a tab is ready
 // before anyone taps it.
 const WelcomeScreen = lazyNamed(() => import('./screens/WelcomeScreen'), 'WelcomeScreen') as ComponentType<{ onChoose: (lang: Lang) => void }>;
+const TownScreen = lazyNamed(() => import('./screens/TownScreen'), 'TownScreen') as ComponentType<{ again?: boolean }>;
 const loadWishes = () => import('./screens/WishesScreen');
 const loadFuture = () => import('./screens/FutureScreen');
 const loadFamily = () => import('./screens/FamilyScreen');
@@ -55,6 +56,7 @@ function subScreen(r: Route) {
   // Future detail: a random profile id and the period's dates only.
   if (r.tab === 'future' && r.rest.length === 3 && isDate(r.rest[1]) && isDate(r.rest[2])) return <FutureDetailScreen key={r.rest.join('/')} personId={r.rest[0]!} start={r.rest[1]!} end={r.rest[2]!} />;
   if (r.tab === 'more' && (r.rest[0] === 'method' || r.rest[0] === 'privacy' || r.rest[0] === 'disclaimer')) return <InfoScreen key={r.rest[0]} page={r.rest[0]} />;
+  if (r.tab === 'today' && r.rest[0] === 'town') return <TownScreen again />;
   if (r.tab !== 'family') return null;
   const [a, b] = r.rest;
   if (a === 'new') return <PersonFormScreen />;
@@ -88,6 +90,9 @@ export function App() {
   const firstRun = useSettings((st) => st.loaded && st.firstRun);
   const setLang = useSettings((st) => st.setLang);
   const welcome = openedAtStart && firstRun;
+  // Then the town, until one is chosen: Today's times belong to a town. Asked at the start page only, like Welcome.
+  const townOpen = useSettings((st) => st.loaded && !st.townChosen);
+  const askTown = openedAtStart && townOpen && route.tab === 'today' && route.rest.length === 0;
   const choose = (l: Lang) => { setLang(l); navigate('today'); };
 
   useEffect(() => {
@@ -121,8 +126,17 @@ export function App() {
       </div>
     );
   }
+  const app = ['az', `az-${lang}`, elder && 'az-elder', s.app].filter(Boolean).join(' ');
+  if (askTown) {
+    return (
+      <div className={app}>
+        <UpdateToast />
+        <Suspense fallback={<div className={s.night} />}><TownScreen /></Suspense>
+      </div>
+    );
+  }
   return (
-    <div className={['az', `az-${lang}`, elder && 'az-elder', s.app].filter(Boolean).join(' ')}>
+    <div className={app}>
       <PullToRefresh />
       <UpdateToast />
       {sub ? <div key={viewKey} className={viewClass}><Boundary><Suspense fallback={<Loading />}>{sub}</Suspense></Boundary></div> : (

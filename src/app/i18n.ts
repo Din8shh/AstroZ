@@ -6,8 +6,9 @@ import { splitDuration } from './dayWheel';
 
 export type MessageKey = Exclude<keyof typeof en, '$source' | '$pending'>;
 
-// $pending: keys still in English; $draft: Telugu drafted by Claude for a person to rewrite (both lists, not messages).
-const { $pending: _pending, $draft: _draft, ...teMessages } = te;
+// Not messages: $pending (keys still in English), $draft (Telugu drafted by Claude for a person to rewrite) and
+// $borrowed (keys whose Telugu is made of words the app already has, until a person writes the line).
+const { $pending: _pending, $draft: _draft, $borrowed: _borrowed, ...teMessages } = te;
 const catalogs: Record<Lang, Record<MessageKey, string>> = { te: teMessages, en };
 
 /** Message for `key`, with {placeholders} filled from `vars`. */

@@ -6,3 +6,4 @@
 .skyline { display: block; width: 100%; height: auto; max-height: 64px; margin: -8px 0 -26px; }
 .skyline > * { fill: rgba(140, 84, 24, 0.16); transition: fill 400ms ease; }
 .skyline[data-tone='dark'] > * { fill: rgba(6, 4, 24, 0.5); }
+.land { position: absolute; left: 0; width: 100%; pointer-events: none; }

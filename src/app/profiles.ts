@@ -8,13 +8,17 @@ import { del, get, set } from 'idb-keyval';
 export type Relation = 'self' | 'spouse' | 'child' | 'parent' | 'other';
 export type Gender = 'f' | 'm' | 'x';
 
+/** `placeKnown: false`: the birthplace was skipped and placeId is the home town, standing in for its clock only. */
+export type Birth = { date: string; time?: string; timeKnown: boolean; placeId: string; placeKnown?: false };
+
 export type Profile = {
   id: string;
   name: string;
   relation: Relation;
-  gender: Gender;
+  /** Absent when it was not answered: the question never blocks (Design 3.0). */
+  gender?: Gender;
   /** Optional: "a name is enough to start" (design). Without it only the nama nakshatra is known. */
-  birth?: { date: string; time?: string; timeKnown: boolean; placeId: string };
+  birth?: Birth;
   derived?: { rasi?: number; nakshatra?: number; pada?: number; lagna?: number; namaNakshatra?: number[] };
   createdAt: number;
 };

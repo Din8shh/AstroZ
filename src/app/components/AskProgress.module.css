@@ -1,0 +1,9 @@
+.svg { display: block; overflow: visible; }
+.line, .lit { fill: none; stroke-linecap: round; }
+.line { stroke: rgba(var(--fg), 0.5); stroke-width: 1.2; stroke-dasharray: 1.5 4.5; }
+.lit { stroke: var(--az-sun); stroke-width: 1.8; }
+.star { fill: var(--az-sun); stroke: var(--az-star-edge, none); stroke-width: 0.9; transform-box: fill-box; transform-origin: center; animation: global(az3-pop) 450ms var(--az-ease-spring) backwards; }
+.open, .at, .ring { fill: none; stroke: currentColor; }
+.open { stroke-width: 1.4; }
+.at { stroke-width: 1.1; }
+.ring { stroke-width: 1.2; opacity: 0; transform-box: fill-box; transform-origin: center; animation: global(az3-ring) 1.8s ease-out infinite; }

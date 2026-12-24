@@ -5,8 +5,8 @@ import { placeById, type Place } from '../places';
 import type { Profile } from '../profiles';
 
 /** A profile's birth details as the engine takes them: the place resolved to coordinates and time zone. */
-const birthInput = (b: NonNullable<Profile['birth']>, place: Place): BirthInput => ({
-  date: b.date, ...(b.time && { time: b.time }), timeKnown: b.timeKnown, place: { lat: place.lat, lon: place.lon, tz: place.tz },
+export const birthInput = (b: NonNullable<Profile['birth']>, place: Place): BirthInput => ({
+  date: b.date, ...(b.time && { time: b.time }), timeKnown: b.timeKnown, ...(b.placeKnown === false && { placeKnown: false }), place: { lat: place.lat, lon: place.lon, tz: place.tz },
 });
 
 type Names = { rasis: Name[]; rasisCompound: Name[]; nakshatras: Name[]; tithis: Name[]; futureHorizons: { options: number[]; default: number }; kootas: Record<string, Name>; classes: Record<string, Name> };
