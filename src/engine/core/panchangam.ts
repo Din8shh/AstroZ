@@ -43,36 +43,89 @@ export const angles = (e: Ephemeris) => {
 
 /**
  * The instant the (increasing) angle f reaches `target` (mod 360), searching forward from `from`
- * (direction +1) or backward (−1). Steps an hour at a time, then bisects to 1 second.
+ * (direction +1) or backward (−1). Finds the step in which the angle crosses, then bisects to 1 second.
  * Precondition: the crossing is within `maxDays` and f advances < 180° per step.
+ *
+ * The steps are the grid from, from ± step, from ± 2·step…, and the answer is the bisection of the first
+ * grid step that holds the crossing. Walking that grid one evaluation at a time is slow when the crossing
+ * is far (the Sun's next rasi is up to 30 days = 720 hourly steps away), so the step is predicted from the
+ * angle's rate and checked with two evaluations. The walk remains as the fallback.
+ *
+ * The prediction relies on one more thing than the walk does: the angle's rate stays near its rate in the first
+ * step. That holds for every angle the engine searches (Sun, Moon, elongation, yoga sum: within about ±17%),
+ * and for those both ways give the same instant bit for bit (tests/unit/engine/crossing.test.ts compares them).
+ * A step whose rate is more than 1.5 times off the first step's sends the search back to the walk, but that is
+ * a safety net, not a proof: do not pass an angle whose rate can double or reverse (a planet that goes
+ * retrograde) without revisiting this.
  */
 export function findCrossing(f: AngleFn, target: number, from: number, direction: 1 | -1, maxDays = 32, step = HOUR): number {
   const g = (t: number) => wrap180(f(t) - target);
-  let a = from;
-  let ga = g(a);
+  const d = direction * step;
   // Forward: looking for g going − → +. Backward: looking for g at a ≥ 0 and earlier < 0.
-  for (let n = 0; n * step <= maxDays; n++) {
-    const b = a + direction * step;
-    const gb = g(b);
-    const crossed = direction === 1 ? ga < 0 && gb >= 0 : ga >= 0 && gb < 0;
-    if (crossed) {
-      let lo = Math.min(a, b);
-      let hi = Math.max(a, b);
-      while (hi - lo > SECOND) {
-        const mid = (lo + hi) / 2;
-        if (g(mid) < 0) lo = mid;
-        else hi = mid;
-      }
-      return hi; // first instant with g ≥ 0, to within 1 s
+  const crossed = (ga: number, gb: number) => (direction === 1 ? ga < 0 && gb >= 0 : ga >= 0 && gb < 0);
+  const bisect = (a: number, b: number) => {
+    let lo = Math.min(a, b);
+    let hi = Math.max(a, b);
+    while (hi - lo > SECOND) {
+      const mid = (lo + hi) / 2;
+      if (g(mid) < 0) lo = mid;
+      else hi = mid;
     }
-    a = b;
-    ga = gb;
+    return hi; // first instant with g ≥ 0, to within 1 s
+  };
+  /** The plain walk, from grid point `a` (index n) where g = ga. */
+  const walk = (a: number, ga: number, n: number): number => {
+    for (; n * step <= maxDays; n++) {
+      const b = a + d;
+      const gb = g(b);
+      if (crossed(ga, gb)) return bisect(a, b);
+      a = b;
+      ga = gb;
+    }
+    throw new Error(`no crossing of ${target}° within ${maxDays} days`);
+  };
+
+  const g0 = g(from);
+  const a1 = from + d;
+  const g1 = g(a1);
+  if (crossed(g0, g1)) return bisect(from, a1);
+  // Degrees the angle moves per step, and how far it still is from the crossing at grid point 1.
+  const perStep = Math.abs(wrap180(g1 - g0));
+  const togo = (gv: number) => (direction === 1 ? (gv < 0 ? -gv : 360 - gv) : gv >= 0 ? gv : 360 + gv);
+  // The walk's last step index, by the walk's own test (n * step <= maxDays).
+  let last = Math.floor(maxDays / step);
+  while ((last + 1) * step <= maxDays) last++;
+  while (last * step > maxDays) last--;
+  if (perStep > 0) {
+    // Grid points are reached by the same repeated additions as the walk, so they are the same numbers.
+    let n = 1, a = a1;
+    const at = (k: number) => {
+      if (k < n) { n = 1; a = a1; }
+      for (; n < k; n++) a += d;
+      return a;
+    };
+    let k = 1 + Math.floor(togo(g1) / perStep);
+    for (let tries = 0; tries < 6 && k >= 1 && k <= last && (k - 1) * perStep < 360; tries++) {
+      const ak = at(k);
+      const ga = g(ak);
+      const gb = g(ak + d);
+      // The rate here must look like the rate the aim was based on, or the aim cannot be trusted: walk instead.
+      const here = Math.abs(wrap180(gb - ga));
+      if (here > 1.5 * perStep || perStep > 1.5 * here) break;
+      if (crossed(ga, gb)) return bisect(ak, ak + d);
+      // Missed by a step or more (the rate drifts): the crossing is ahead when both ends are still on the
+      // near side of it, behind otherwise. Re-aim from here. A miss by more than a quarter turn means the rate
+      // is not what the first step showed, and near and far side can no longer be told apart: walk instead.
+      const ahead = direction === 1 ? gb < 0 : gb >= 0;
+      if (Math.abs(ahead ? gb : ga) > 90) break;
+      k += ahead ? 1 + Math.floor(Math.abs(gb) / perStep) : -(1 + Math.floor(Math.abs(ga) / perStep));
+    }
   }
-  throw new Error(`no crossing of ${target}° within ${maxDays} days`);
+  return walk(a1, g1, 1);
 }
 
 /** All angas of size `span` degrees current at any moment in [from, to). */
-export function angaSpans(f: AngleFn, span: number, count: number, from: number, to: number, name: (n: number) => Name): AngaSpan[] {
+function angaSpans(f: AngleFn, span: number, count: number, from: number, to: number, name: (n: number) => Name): AngaSpan[] {
   const out: AngaSpan[] = [];
   let idx = Math.floor(f(from) / span); // 0-based
   let start = findCrossing(f, idx * span, from + SECOND, -1);
@@ -199,5 +252,3 @@ export function ruthu(number: number): { number: number; name: Name } {
   if (!r) throw new RangeError(`ruthu ${number}`);
   return { number, name: pick(r.te, r.en) };
 }
-
-export { rasiOf };

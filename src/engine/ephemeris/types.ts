@@ -42,7 +42,7 @@ export type EphemerisOptions = {
 export const DEFAULT_EPHEMERIS_OPTIONS: Readonly<Required<EphemerisOptions>> = { node: 'mean', sunrise: 'upper-limb' };
 
 export interface Ephemeris {
-  /** Library and data description, e.g. "Swiss Ephemeris 2.10.03 (swisseph-wasm 0.1.0)". */
+  /** Library and data description, e.g. "Swiss Ephemeris 2.10.03 (swisseph-wasm 1.1.0)". */
   readonly name: string;
   readonly options: Readonly<Required<EphemerisOptions>>;
 

@@ -3,7 +3,7 @@
 const pad = (n: number) => String(n).padStart(2, '0');
 
 /** JD UT → 20261211T041000Z */
-export function icsTime(jdUt: number): string {
+function icsTime(jdUt: number): string {
   const d = new Date(Math.round((jdUt - 2440587.5) * 86_400_000));
   return `${d.getUTCFullYear()}${pad(d.getUTCMonth() + 1)}${pad(d.getUTCDate())}T${pad(d.getUTCHours())}${pad(d.getUTCMinutes())}${pad(d.getUTCSeconds())}Z`;
 }

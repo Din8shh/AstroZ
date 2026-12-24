@@ -13,9 +13,9 @@ type Indexed = Place & { keys: string[] };
 let loading: Promise<Indexed[]> | null = null;
 
 /** Lower-case, strip accents and punctuation, so "Viśākhapaṭnam" ~ "visakhapatnam". */
-export const fold = (s: string) => s.normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^\p{L}\p{N}\p{M}]+/gu, ' ').trim();
+const fold = (s: string) => s.normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^\p{L}\p{N}\p{M}]+/gu, ' ').trim();
 
-export function loadPlaces(): Promise<Indexed[]> {
+function loadPlaces(): Promise<Indexed[]> {
   loading ??= fetch(`${import.meta.env.BASE_URL}data/cities.json`)
     .then((r) => {
       if (!r.ok) throw new Error(`cities.json ${r.status}`);

@@ -109,7 +109,7 @@ export function ashtakoota(bride: MatchSide, groom: MatchSide): KootaResult[] {
   ];
 }
 
-export function bandOf(score: number): Status {
+function bandOf(score: number): Status {
   return score >= kootas.bands.good ? 'good' : score >= kootas.bands.mixed ? 'mixed' : 'avoid';
 }
 

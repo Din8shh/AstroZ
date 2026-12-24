@@ -101,7 +101,6 @@
 @keyframes az2-draw { from { stroke-dashoffset: var(--len, 1000); } }
 @keyframes az2-twinkle { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.25; transform: scale(0.6); } }
 @keyframes az2-spin { to { transform: rotate(360deg); } }
-@keyframes az2-spin-rev { to { transform: rotate(-360deg); } }
 @keyframes az2-breathe { 0%, 100% { opacity: 0.9; transform: scale(1); } 50% { opacity: 0.45; transform: scale(1.18); } }
 @keyframes az2-halo { 0% { opacity: 0.75; transform: scale(0.9); } 100% { opacity: 0; transform: scale(2.4); } }
 @keyframes az2-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
@@ -129,11 +128,8 @@
 @keyframes az2-orbit { to { transform: rotate(360deg); } }
 @keyframes az2-ring-in { from { opacity: 0.2; stroke-dashoffset: var(--len, 900); } }
 @keyframes az2-rewind { from { transform: rotate(0); } to { transform: rotate(-1080deg); } }
-@keyframes az2-settle { 0% { transform: rotate(40deg) scale(1.25); } 100% { transform: rotate(0) scale(1); } }
-@keyframes az2-tick { 0%, 100% { transform: translateY(0); } 20% { transform: translateY(-2px); } }
 @keyframes az2-door-l { 0%, 30% { transform: perspective(200px) rotateY(0); } 70%, 100% { transform: perspective(200px) rotateY(58deg); } }
 @keyframes az2-door-r { 0%, 30% { transform: perspective(200px) rotateY(0); } 70%, 100% { transform: perspective(200px) rotateY(-58deg); } }
-@keyframes az2-rise-loop { 0% { opacity: 0; transform: translateY(10px); } 20%, 80% { opacity: 1; } 100% { opacity: 0; transform: translateY(-26px); } }
 @keyframes az2-coin {
   0% { opacity: 0; transform: translateY(-60px); }
   25% { opacity: 1; }
@@ -143,4 +139,3 @@
 }
 @keyframes az2-bar { 0%, 10% { transform: scaleY(0.15); } 45%, 100% { transform: scaleY(1); } }
 @keyframes az2-dash { to { stroke-dashoffset: -40; } }
-@keyframes az2-press { 50% { transform: scale(0.96); } }

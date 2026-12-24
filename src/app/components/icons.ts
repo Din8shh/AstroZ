@@ -6,9 +6,6 @@ export const ICONS = {
   "crossed-circle": "<circle cx=\"12\" cy=\"12\" r=\"8\"/><path d=\"M6.4 17.6 17.6 6.4\"/>",
   "diya": "<path d=\"M4 13.5h16c-.7 3.3-3.9 5.5-8 5.5s-7.3-2.2-8-5.5z\"/><path d=\"M12 4.5c1.7 1.9 2.5 3.4 2.5 4.8A2.5 2.5 0 0 1 12 11.8a2.5 2.5 0 0 1-2.5-2.5c0-1.4.8-2.9 2.5-4.8z\"/><path d=\"M10 21h4\"/>",
   "kalasham": "<circle cx=\"12\" cy=\"5.5\" r=\"2.5\"/><path d=\"M9.6 6.6 6.5 5.2M14.4 6.6l3.1-1.4\"/><path d=\"M9 8.5h6V10H9z\"/><path d=\"M9 10c-2.6 1.4-4 3.3-4 5.3C5 18.5 8 20 12 20s7-1.5 7-4.7c0-2-1.4-3.9-4-5.3\"/><path d=\"M6.2 14h11.6\"/>",
-  "muggulu": "<path d=\"M12 4c2.2 0 4 1.8 4 4s-1.8 4-4 4-4 1.8-4 4 1.8 4 4 4 4-1.8 4-4-1.8-4-4-4-4-1.8-4-4 1.8-4 4-4z\"/><path d=\"M4 12c0-2.2 1.8-4 4-4s4 1.8 4 4 1.8 4 4 4 4-1.8 4-4-1.8-4-4-4-4 1.8-4 4-1.8 4-4 4-4-1.8-4-4z\"/><circle cx=\"12\" cy=\"8\" r=\".9\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"8\" cy=\"12\" r=\".9\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"16\" cy=\"12\" r=\".9\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"12\" cy=\"16\" r=\".9\" fill=\"currentColor\" stroke=\"none\"/>",
-  "thoranam": "<path d=\"M3 5c3 1.3 6 2 9 2s6-.7 9-2\"/><path d=\"M6 6.2c-1 1.8-1 4.3 0 6.3 1-2 1-4.5 0-6.3zM10 6.9c-1 2-1 5 0 7.6 1-2.6 1-5.6 0-7.6zM14 6.9c-1 2-1 5 0 7.6 1-2.6 1-5.6 0-7.6zM18 6.2c-1 1.8-1 4.3 0 6.3 1-2 1-4.5 0-6.3z\"/>",
-  "banana-leaf": "<path d=\"M4 20C6 11 11.5 5.5 20 4c-.8 8.5-6.6 14-16 16z\"/><path d=\"M4 20 16.5 7.5\"/><path d=\"M9 15l-1.5-3M12 12l-1-3.2M9 15l3 1.2M12 12l3.2 1\"/>",
   "palm-leaf": "<rect x=\"3\" y=\"6.5\" width=\"18\" height=\"4.5\" rx=\"2.25\"/><rect x=\"3\" y=\"13\" width=\"18\" height=\"4.5\" rx=\"2.25\"/><path d=\"M6.5 8.75h7M6.5 15.25h9\"/><circle cx=\"17.5\" cy=\"8.75\" r=\".75\"/>",
   "sunrise": "<path d=\"M3.5 17h17\"/><path d=\"M7 17a5 5 0 0 1 10 0\"/><path d=\"M12 6.5v2.5M5.3 10.3l1.8 1.8M18.7 10.3l-1.8 1.8\"/><path d=\"M8.5 20.5h7\"/>",
   "moon": "<path d=\"M19 14.6A7.5 7.5 0 1 1 9.4 5a6 6 0 0 0 9.6 9.6z\"/>",
@@ -32,7 +29,6 @@ export const ICONS = {
   "briefcase": "<rect x=\"3.5\" y=\"7.5\" width=\"17\" height=\"12\" rx=\"2.5\"/><path d=\"M9 7.5V6a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 6v1.5\"/><path d=\"M3.5 12.5h17\"/>",
   "coins": "<ellipse cx=\"9.5\" cy=\"7\" rx=\"5.5\" ry=\"2.5\"/><path d=\"M4 7v4c0 1.4 2.5 2.5 5.5 2.5S15 12.4 15 11V7\"/><path d=\"M4 11v4c0 1.4 2.5 2.5 5.5 2.5\"/><ellipse cx=\"15\" cy=\"15\" rx=\"5\" ry=\"2.3\"/><path d=\"M10 15v2.5c0 1.3 2.2 2.3 5 2.3s5-1 5-2.3V15\"/>",
   "family": "<circle cx=\"8.5\" cy=\"8\" r=\"2.75\"/><circle cx=\"16\" cy=\"9.5\" r=\"2.25\"/><path d=\"M3.5 19c0-3 2.2-5.5 5-5.5s5 2.5 5 5.5\"/><path d=\"M13.6 14.6c.7-.7 1.5-1.1 2.4-1.1 2.3 0 4 2.2 4 5\"/>",
-  "person": "<circle cx=\"12\" cy=\"8\" r=\"3.5\"/><path d=\"M5 20c0-3.9 3.1-7 7-7s7 3.1 7 7\"/>",
   "more": "<circle cx=\"6\" cy=\"12\" r=\"1.2\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"12\" cy=\"12\" r=\"1.2\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"18\" cy=\"12\" r=\"1.2\" fill=\"currentColor\" stroke=\"none\"/>"
 } as const;
 

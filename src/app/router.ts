@@ -3,11 +3,11 @@ import { useSyncExternalStore } from 'react';
 // Hash routing only: GitHub Pages has no SPA fallback. Never put birth details in a route.
 export const TABS = ['today', 'wishes', 'future', 'family', 'more'] as const;
 export type Tab = (typeof TABS)[number];
-export const DEFAULT_TAB: Tab = 'today';
+const DEFAULT_TAB: Tab = 'today';
 
 export type Route = { tab: Tab; rest: string[] };
 
-export function parseRoute(hash: string): Route {
+function parseRoute(hash: string): Route {
   const [path = ''] = hash.replace(/^#\/?/, '').split('?');
   const [seg = '', ...rest] = path.split('/').filter(Boolean);
   return (TABS as readonly string[]).includes(seg) ? { tab: seg as Tab, rest } : { tab: DEFAULT_TAB, rest: [] };

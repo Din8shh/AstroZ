@@ -8,9 +8,9 @@ It includes or bundles the following third-party software and fonts, each under 
 | Component | Version | Licence | Notes |
 |---|---|---|---|
 | Swiss Ephemeris (via swisseph-wasm) | 2.10.03 | AGPL-3.0 or Swiss Ephemeris Professional Licence | © Astrodienst AG, Zürich. https://www.astro.com/swisseph/ — used here under the AGPL. Includes the ephemeris files `sepl_18.se1`, `semo_18.se1`, `seas_18.se1` (1800–2400 AD). |
-| swisseph-wasm | 0.1.0 | GPL-3.0-or-later | © prolaxu. https://github.com/prolaxu/swisseph-wasm |
+| swisseph-wasm | 1.1.0 | AGPL-3.0-or-later | © prolaxu. https://github.com/prolaxu/swisseph-wasm |
 | React, React DOM | 19.3.1 | MIT | © Meta Platforms, Inc. and affiliates |
-| Zustand | 5.1.0 | MIT | © Paul Henschel |
+| Zustand | 5.1.1 | MIT | © Paul Henschel |
 | Luxon | 3.7.2 | MIT | © JS Foundation and other contributors |
 | Comlink | 4.4.2 | Apache-2.0 | © Google LLC |
 | idb-keyval | 6.3.0 | Apache-2.0 | © Jake Archibald |

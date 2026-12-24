@@ -123,6 +123,3 @@ export function addDays(date: string, n: number): string {
   if (!dt.isValid || !DATE_RE.test(date)) throw new TimeInputError('date must be YYYY-MM-DD');
   return dt.plus({ days: n }).toFormat('yyyy-MM-dd');
 }
-
-/** Seconds between two Julian Days (b − a). */
-export const secondsBetween = (a: number, b: number): number => (b - a) * 86_400;

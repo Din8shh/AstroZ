@@ -18,20 +18,21 @@ Out of scope for MVP: accounts, sync, paid features, gemstones/paid remedies, Ta
 ## 2. Locked decisions
 - Real ephemeris in browser (Swiss Ephemeris WASM behind `Ephemeris` interface; astronomy-engine fallback). Licence: repo public under AGPL-3.0-or-later (decided 2026-11-21) — see §11.
 - Sidereal, Lahiri, drik ganitam, amanta months, sunrise-to-sunrise day.
-- Telugu + English. Remedies simple and free only. Modern-festive design (see `design/handoff/`).
+- Telugu + English. Remedies simple and free only. Modern-festive design: Design 2.0 "living sky" (`design/handoff-2/`, Dec 2026) for Welcome, Today, Reveal, Wishes, Marriage and Muhurtham; the first design (`design/handoff/`) for the other screens.
 
 ## 3. Stack
 Vite · React · TypeScript strict · vite-plugin-pwa (Workbox) · hash routing · Comlink worker · Zustand · idb-keyval (IndexedDB) · Luxon (IANA tz) · CSS modules + `tokens.css` · self-hosted woff2 (Noto Sans Telugu, Noto Sans, Ramabhadra, Fraunces) · Vitest · Playwright.
 
 ## 4. Folder layout
 ```
-src/app/ screens/ components/ content/{te,en,remedies}.json styles/tokens.css
-src/engine/ephemeris/ core/ rules/ tables/ worker.ts
+src/app/ screens/ components/ hooks/ store/ data/ styles/{tokens,motion}.css
+src/content/{te,en,remedies}.json
+src/engine/ephemeris/ core/ rules/ tables/ api.ts client.ts worker.ts
 public/data/cities.json
 tests/unit/ tests/fixtures/ tests/e2e/
-design/handoff/
+design/handoff/ design/handoff-2/
 ```
-Component names (shared with Claude Design): WishCard, ProfileChip, DayRibbon, GunaDial, KootaRow, DoshaCallout, DateResultCard, WhySheet, TodoList, LangToggle, BottomNav, BirthForm, ShareCard.
+Component names (shared with Claude Design): WishCard, ProfileChip, KootaRow, DoshaCallout, DateResultCard, WhySheet, TodoList, LangToggle, BottomNav, BirthForm, ShareCard. Design 2.0 replaced DayRibbon with DayWheel + DayTimeline and GunaDial with KootaLotus, and added SkyBackdrop, AngaTile, DiyaCalendar, RankedDates, BirthSky and FactTile.
 
 ## 5. Data model
 ```ts
@@ -46,24 +47,33 @@ type Reading = { status: 'good'|'mixed'|'avoid'; score?: number; reasons: {ruleI
 ```
 
 ## 6. Engine API (worker, via Comlink)
+The interface as built is `src/engine/api.ts` (that file is the reference; this is its outline):
 ```ts
 interface AstroEngine {
-  init(): Promise<void>;
-  birthChart(p: BirthInput): Promise<BirthChart>;
-  panchangam(date: string, place: Place): Promise<DayPanchangam>;
-  dayPeriods(date: string, place: Place): Promise<Period[]>;
-  namaNakshatra(name: string): Promise<NamaResult[]>;
-  match(a: PersonRef, b: PersonRef): Promise<MatchReading>;
-  findMuhurtham(q: MuhurthamQuery): Promise<MuhurthamResult[]>;
-  jobOutlook(p: PersonRef, from: string, days: number): Promise<OutlookReading>;
-  yearOutlook(p: PersonRef, samvatsara?: string): Promise<YearReading>;
+  init(): Promise<EngineInfo>;
+  positions(at: LocalMoment): Promise<PositionsResult>;          // fixtures
+  sunTimes(date: string, place: GeoPlace): Promise<SunTimes>;    // fixtures
+  ascendant(at: LocalMoment, place: GeoPlace): Promise<number>;  // fixtures
+  panchangam(date: string, place: GeoPlace): Promise<DayPanchangam>;
+  dayPeriods(date: string, place: GeoPlace): Promise<DayPeriodView[]>;
+  dayStrength(person: { nakshatra: number; rasi: number }, date: string, place: GeoPlace): Promise<DayStrength>;
+  birthChart(input: BirthInput): Promise<BirthChart>;
+  namaNakshatra(name: string): Promise<NamaResult | null>;
+  match(input: { bride: MatchPersonInput; groom: MatchPersonInput; basis: 'chart' | 'names' }): Promise<MatchReading>;
+  findMuhurtham(q: MuhurthamQuery): Promise<MuhurthamResult>;
+  jobOutlook(q: JobOutlookInput): Promise<JobOutlook>;
+  yearOutlook(q: YearOutlookInput): Promise<YearOutlook>;
+  futureOutlook(q: FutureInput): Promise<FutureOutlook>;
+  futureDetail(q: FutureDetailInput): Promise<FutureDetail>;
+  names(): Promise<Names>;
 }
 ```
 Pipeline: input → UTC (Luxon) → JD → sidereal positions (Lahiri) → panchangam/chart/dasha/transits (pure functions) → rules (tables) → Reading.
 Time unknown: Moon at local noon, warn near nakshatra boundary, skip lagna/house checks, label "approximate".
 
 ## 7. Screens
-1 Onboarding · 2 Add person · 3 Reveal · 4 Today · 5 Wishes · 6 Marriage result · 7 Muhurtham finder · 8 Muhurtham detail (.ics export) · 9 New house · 10 Job · 11 Income & expense · 12 Family + Settings (export/delete data, methodology, disclaimer).
+1 Onboarding (as built: one Welcome screen with the language choice, first run only) · 2 Add person · 3 Reveal · 4 Today · 5 Wishes · 6 Marriage result · 7 Muhurtham finder · 8 Muhurtham detail (.ics export) · 9 New house · 10 Job · 11 Income & expense · 12 Family + Settings (export/delete data, methodology, disclaimer).
+Added after v0.1: the Future tab (dasha timeline and transits for a saved person, with a detail screen per period). Tabs: Today, Wishes, Future, Family, More.
 States: calculating, time unknown, nothing auspicious in range, offline, mixed signals.
 
 ## 8. Content rules
@@ -85,9 +95,10 @@ States: calculating, time unknown, nothing auspicious in range, offline, mixed s
 | 8 | Polish: elder text, dark, reduced motion, a11y, settings, methodology | Lighthouse PWA/a11y/perf ≥ 90 throttled mobile; launch checklist done |
 
 ## 10. Deploy
-- `base: '/astroz/'` (or `/` with CNAME). Pages source = GitHub Actions.
-- `.github/workflows/deploy.yml`: on push to main → checkout → setup-node → `npm ci` → `npm run build` → `actions/configure-pages` → `actions/upload-pages-artifact` (`./dist`) → `actions/deploy-pages`. Permissions: `contents: read`, `pages: write`, `id-token: write`.
-- PWA: `start_url` and `scope` = base; `registerType: 'autoUpdate'` + update toast; `globPatterns` include `**/*.{js,css,html,wasm,woff2,json}`; maskable icons; `lang: 'te'`.
+- `base: '/AstroZ/'` (the Pages path follows the repository's case; CI passes the real path as `VITE_BASE`), or `/` with CNAME. Pages source = GitHub Actions.
+- `.github/workflows/deploy.yml`: on push to main → checkout → setup-node (Node 24) → `npm ci` → `actions/configure-pages` → `npm run build` → `actions/upload-pages-artifact` (`./dist`) → `actions/deploy-pages`. Permissions: `contents: read`, `pages: write`, `id-token: write`.
+- `.github/workflows/ci.yml`: on every pull request → `npm ci` → `npm run build` (type-check + build) → `npm test`.
+- PWA: `start_url` and `scope` = base; `registerType: 'prompt'` + update toast (a new version waits for a tap, so a reload never drops a half-filled form); `globPatterns` include `**/*.{js,css,html,wasm,data,woff2,json}`; maskable icons; `lang: 'te'`.
 
 ## 11. Risks
 - Swiss Ephemeris is AGPL-3.0 or commercial. **Decided 2026-11-21: keep the repo public under AGPL-3.0-or-later** (`LICENSE`, `THIRD_PARTY_NOTICES.md`). AGPL §13: the deployed app must offer its source — README links it; add an in-app "Source" link in Phase 8 (Settings → About). Alternatives were a commercial licence or astronomy-engine (MIT, ±1′ ≈ up to ~2 min on nakshatra times).

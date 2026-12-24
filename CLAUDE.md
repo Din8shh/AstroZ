@@ -4,7 +4,7 @@ Mobile-first, offline-first PWA for Telugu jyotisham (AP/TS tradition). Telugu d
 Static site on GitHub Pages. No backend, no accounts. Full spec: @docs/SPEC.md
 
 ## Commands
-- `npm run dev` / `npm run build` / `npm run preview`
+- `npm run dev` / `npm run build` (type-check + build) / `npm run preview` / `npm run typecheck`
 - `npm test` (Vitest, engine + rules) · `npm run test:e2e` (Playwright, screens)
 - `npm run test -- tests/unit/<file>` to run one file; prefer single files while iterating
 
@@ -26,7 +26,7 @@ Static site on GitHub Pages. No backend, no accounts. Full spec: @docs/SPEC.md
 
 ## Verification
 - IMPORTANT: engine changes must pass `tests/fixtures/*golden*.json` (sunrise ±1 min, other times ±2 min). Show test output as evidence.
-- UI changes: Playwright screenshot at 360 and 390 px, te and en; compare with `design/handoff/`.
+- UI changes: Playwright screenshot at 360 and 390 px, te and en; compare with `design/handoff-2/` (Design 2.0: Welcome, Today, Reveal, Wishes, Marriage, Muhurtham) or `design/handoff/` (the other screens).
 - When a source table and the fixtures disagree, report it; do not tweak tolerances to pass.
 
 ## Domain knowledge

@@ -1,5 +1,5 @@
 // Swiss Ephemeris adapter (swisseph-wasm). The ONLY module allowed to import the library.
-// Licence: Swiss Ephemeris is AGPL-3.0 or commercial (docs/SPEC.md §11); swisseph-wasm is GPL-3.0-or-later.
+// Licence: Swiss Ephemeris is AGPL-3.0 or commercial (docs/SPEC.md §11); swisseph-wasm is AGPL-3.0-or-later.
 import SwissEph from 'swisseph-wasm';
 import libPkg from 'swisseph-wasm/package.json';
 import type { Body, BodyPosition, Ephemeris, EphemerisOptions, GeoLocation, SunriseMode } from './types';
