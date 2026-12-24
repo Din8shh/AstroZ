@@ -1,24 +1,20 @@
 // Engine logic over the Ephemeris interface. Runs in the worker, and directly in Vitest.
 import { DateTime } from 'luxon';
-import { NoSunriseError, type AstroEngine, type BirthChart, type BirthInput, type DayPanchangam, type DayPeriodView, type DayStrength, type EngineInfo, type GeoPlace, type PlacementView, type PositionsResult, type SunTimes } from '../api';
+import { NoSunriseError, type AstroEngine, type BirthChart, type BirthInput, type DayPanchangam, type DayPeriodView, type DayStrength, type Door, type EngineInfo, type FutureDetailInput, type FutureInput, type GeoPlace, type JobOutlookInput, type MatchPersonInput, type MatchReading, type MatchSideView, type MuhurthamDay, type MuhurthamQuery, type MuhurthamResult, type MuhurthamWindowView, type PlacementView, type PositionsResult, type SunTimes, type YearOutlookInput } from '../api';
 import type { Ephemeris } from '../ephemeris/types';
 import { addDays, resolveLocal, startOfLocalDay, toLocal, type LocalMoment } from './time';
-import { amantaMasa, ayana, fiveAngas, names as angaNames, paksha, ruthu, samvatsara, vara, type AngaSpan, type Masa } from './panchangam';
+import { amantaMasa, angles, ayana, findCrossing, fiveAngas, names as angaNames, paksha, ruthu, samvatsara, vara, type AngaSpan, type Masa } from './panchangam';
 import { dayPeriods, type DayFrame } from './dayPeriods';
 import { chartAt, nakshatraName, nakshatraOf, rasiName, rasiOf, vimshottariDashas, type Placement } from './chart';
 import { namaNakshatra } from './nama';
 import { chandrabalam, tarabalam } from '../rules/strength';
 import { guidanceFor, matchCore, type MatchSide } from '../rules/matching';
 import { verdict } from '../rules/verdict';
-import type { MatchPersonInput, MatchReading, MatchSideView } from '../api';
-import { angles, findCrossing } from './panchangam';
 import { dayExclusions, scoreDay, type DayContext, type DayHead, type VaraId, type Window } from '../rules/muhurtham';
 import muhurthamTable from '../tables/muhurtham.json';
 import futureTable from '../tables/future.json';
 import tarabalamTable from '../tables/tarabalam.json';
-import type { Door, MuhurthamDay, MuhurthamQuery, MuhurthamResult, MuhurthamWindowView } from '../api';
 import { futureDetail, futureOutlook, jobOutlook, kshayaUgadiToday, yearOutlook, type OutlookDeps } from './outlook';
-import type { FutureDetailInput, FutureInput, JobOutlookInput, YearOutlookInput } from '../api';
 import nakshatraTable from '../tables/nakshatras.json';
 import rasiTable from '../tables/rasis.json';
 import kootaTable from '../tables/kootas.json';
@@ -227,7 +223,7 @@ export function createEngine(load: () => Promise<Ephemeris>): AstroEngine {
 
     async sunTimes(date: string, place: GeoPlace): Promise<SunTimes> {
       const e = await ready();
-      const loc = { lat: place.lat, lon: place.lon, ...(place.altitude !== undefined && { altitude: place.altitude }) };
+      const loc = geo(place);
       const dayStart = startOfLocalDay(date, place.tz);
       const dayEnd = startOfLocalDay(addDays(date, 1), place.tz);
       // Polar night: the library returns null. A sunrise on a later civil date is not this date's.
@@ -462,21 +458,9 @@ export function createEngine(load: () => Promise<Ephemeris>): AstroEngine {
     async dayStrength(person: { nakshatra: number; rasi: number }, date: string, place: GeoPlace): Promise<DayStrength> {
       const e = await ready();
       const { f } = day(e, date, place);
-      const a = angles(e);
       const L = (jd: number) => toLocal(jd, place.tz);
       // Split the day where the Moon enters a new nakshatra (tarabalam) or rasi (chandrabalam).
-      const segments = (span: number, count: number) => {
-        const out: { start: number; end: number; index: number }[] = [];
-        let start = f.sunrise;
-        let index = Math.floor(a.moon(start + 1 / 86_400) / span) + 1;
-        while (start < f.nextSunrise) {
-          const end = Math.min(f.nextSunrise, findCrossing(a.moon, (index % count) * span, start + 1 / 86_400, 1));
-          out.push({ start, end, index });
-          start = end;
-          index = (index % count) + 1;
-        }
-        return out;
-      };
+      const segments = (span: number, count: number) => moonSpans(e, f.sunrise, f.nextSunrise, span, count);
       return {
         tarabalam: segments(nakshatraTable.spanDegrees, 27).map((s) => ({ start: L(s.start), end: L(s.end), reading: tarabalam(person.nakshatra, s.index) })),
         chandrabalam: segments(rasiTable.spanDegrees, 12).map((s) => ({ start: L(s.start), end: L(s.end), reading: chandrabalam(person.rasi, s.index) })),
@@ -485,9 +469,7 @@ export function createEngine(load: () => Promise<Ephemeris>): AstroEngine {
 
     async dayPeriods(date: string, place: GeoPlace): Promise<DayPeriodView[]> {
       const e = await ready();
-      const { f, angas, v } = day(e, date, place);
-      const frame: DayFrame = { sunrise: f.sunrise, sunset: f.sunset, nextSunrise: f.nextSunrise, vara: v.id as DayFrame['vara'] };
-      return dayPeriods(frame, angas.nakshatra).map((p) => ({
+      return periodsOf(day(e, date, place)).map((p) => ({
         kind: p.kind, name: p.name, status: p.status, verified: p.verified,
         start: toLocal(p.start, place.tz), end: toLocal(p.end, place.tz),
       }));

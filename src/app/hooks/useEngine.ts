@@ -1,8 +1,13 @@
 import { useEffect, useState } from 'react';
-import type { BirthChart, FutureDetail, FutureOutlook, JobOutlook, MuhurthamQuery, MuhurthamResult, Name, NamaResult, YearOutlook } from '../../engine/api';
+import type { BirthChart, BirthInput, FutureDetail, FutureOutlook, JobOutlook, MuhurthamQuery, MuhurthamResult, Name, NamaResult, YearOutlook } from '../../engine/api';
 import { getEngine, initEngine } from '../../engine/client';
-import { placeById } from '../places';
+import { placeById, type Place } from '../places';
 import type { Profile } from '../profiles';
+
+/** A profile's birth details as the engine takes them: the place resolved to coordinates and time zone. */
+const birthInput = (b: NonNullable<Profile['birth']>, place: Place): BirthInput => ({
+  date: b.date, ...(b.time && { time: b.time }), timeKnown: b.timeKnown, place: { lat: place.lat, lon: place.lon, tz: place.tz },
+});
 
 type Names = { rasis: Name[]; rasisCompound: Name[]; nakshatras: Name[]; tithis: Name[]; futureHorizons: { options: number[]; default: number }; kootas: Record<string, Name>; classes: Record<string, Name> };
 let namesCache: Promise<Names> | null = null;
@@ -42,12 +47,7 @@ export function useChart(profile: Profile | undefined): ChartState {
         const place = await placeById(profile.birth.placeId);
         if (!place) throw new Error('unknown place');
         placeName = { en: place.nameEn, ...(place.nameTe && { te: place.nameTe }) };
-        chart = await engine.birthChart({
-          date: profile.birth.date,
-          ...(profile.birth.time && { time: profile.birth.time }),
-          timeKnown: profile.birth.timeKnown,
-          place: { lat: place.lat, lon: place.lon, tz: place.tz },
-        });
+        chart = await engine.birthChart(birthInput(profile.birth, place));
       }
       if (live) setState({ status: 'ready', chart, nama, ...(placeName && { placeName }) });
     })().catch(() => { if (live) setState({ status: 'error' }); });
@@ -85,10 +85,7 @@ export function useMatchReading(sel: {
       const person = async (p: Profile) => {
         const place = p.birth ? await placeById(p.birth.placeId) : undefined;
         if (!p.birth || !place) throw new Error('no birth details');
-        return {
-          name: p.name,
-          birth: { date: p.birth.date, ...(p.birth.time && { time: p.birth.time }), timeKnown: p.birth.timeKnown, place: { lat: place.lat, lon: place.lon, tz: place.tz } },
-        };
+        return { name: p.name, birth: birthInput(p.birth, place) };
       };
       let reading;
       if (sel.basis === 'chart') {
@@ -141,7 +138,7 @@ export function useJobOutlook(profile: Profile | undefined, from: string, days: 
       if (!bp) throw new Error('no birthplace');
       await initEngine();
       const data = await getEngine().jobOutlook({
-        person: { id: profile.id, birth: { date: profile.birth!.date, ...(profile.birth!.time && { time: profile.birth!.time }), timeKnown: profile.birth!.timeKnown, place: { lat: bp.lat, lon: bp.lon, tz: bp.tz } } },
+        person: { id: profile.id, birth: birthInput(profile.birth!, bp) },
         from, days, place: { lat: place.lat, lon: place.lon, tz: place.tz },
       });
       if (live) setState({ status: 'ready', data });
@@ -182,7 +179,7 @@ export function useFutureOutlook(profile: Profile | undefined, from: string, yea
       if (!bp) throw new Error('no birthplace');
       await initEngine();
       const data = await getEngine().futureOutlook({
-        person: { id: profile.id, birth: { date: profile.birth!.date, ...(profile.birth!.time && { time: profile.birth!.time }), timeKnown: profile.birth!.timeKnown, place: { lat: bp.lat, lon: bp.lon, tz: bp.tz } } },
+        person: { id: profile.id, birth: birthInput(profile.birth!, bp) },
         from, years, place: { lat: place.lat, lon: place.lon, tz: place.tz },
       });
       if (live) setState({ status: 'ready', data });
@@ -206,7 +203,7 @@ export function useFutureDetail(profile: Profile | undefined, start: string, end
       if (!bp) throw new Error('no birthplace');
       await initEngine();
       const data = await getEngine().futureDetail({
-        person: { id: profile.id, birth: { date: profile.birth!.date, ...(profile.birth!.time && { time: profile.birth!.time }), timeKnown: profile.birth!.timeKnown, place: { lat: bp.lat, lon: bp.lon, tz: bp.tz } } },
+        person: { id: profile.id, birth: birthInput(profile.birth!, bp) },
         start, end, place: { lat: place.lat, lon: place.lon, tz: place.tz },
       });
       if (live) setState({ status: 'ready', data });
