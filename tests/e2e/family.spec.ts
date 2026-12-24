@@ -60,7 +60,10 @@ test('Reveal: keyboard focus reaching the sheet during the animation lands it at
   await addPerson(page, { name: 'Sravani', date: '1995-08-14', time: '05:40', city: ['Vijay', 'Vijayawada'], relation: 'Me' });
   const screen = page.locator('[data-phase]').first();
   await expect(screen).toHaveAttribute('data-phase', 'rewind', { timeout: 15_000 });
-  for (let i = 0; i < 8 && (await screen.getAttribute('data-phase')) !== 'reveal'; i++) await page.keyboard.press('Tab');
+  // The calculating screen carries data-phase="rewind" too and has no sheet yet: wait for the sheet, or the Tabs
+  // are spent on the header before there is anything to reach. Then stop at the first Tab that enters the sheet.
+  await expect(page.getByTestId('fact-tile').first()).toBeAttached();
+  for (let i = 0; i < 8 && (await page.locator('main :focus').count()) === 0; i++) await page.keyboard.press('Tab');
   await expect(screen).toHaveAttribute('data-phase', 'reveal');
   await expect(page.locator('main :focus')).toBeInViewport();
 });
