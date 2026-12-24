@@ -102,13 +102,13 @@ test.describe('Wave A · the sky asks', () => {
       else await askInput(page).fill('Meghana');
       await page.getByTestId(next).click();
     }
-    await expect(page.getByTestId('ask-field')).toHaveValue('');
+    await expect(askInput(page)).toHaveValue('');
     await expect(page.getByTestId('ask-skip')).toBeVisible();
   });
   test('the next button is live from the first frame, while the face is still being drawn', async ({ page }) => {
     await page.getByRole('button', { name: 'Mother', exact: true }).click();
     await page.getByTestId('ask-next').click({ timeout: 300 });
-    await expect(page.getByTestId('ask-field')).toBeVisible();
+    await expect(askInput(page)).toBeVisible();
   });
   test('the name star, the moon and the sunrise answer within 700 ms', async ({ page }) => {
     await page.getByRole('button', { name: 'Me', exact: true }).click(); await page.getByTestId('ask-next').click();
