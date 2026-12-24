@@ -78,10 +78,24 @@ export type DayPeriodView = {
   verified: boolean;
 };
 
+/** The next clear good time of a town (rules: tables/good-window.json). It belongs to the town, not to a person. */
+export type GoodWindow = Reading & {
+  /** 'now' while it runs; 'next' later on the asked civil date; 'tomorrow' on any later civil date. */
+  when: 'now' | 'next' | 'tomorrow';
+  kind: PeriodKind;
+  name: Name;
+  start: LocalTime;
+  end: LocalTime;
+  /** Earlier good periods left out because an avoid period overlaps them. */
+  skipped: { kind: PeriodKind; name: Name; start: LocalTime; end: LocalTime; by: { kind: PeriodKind; name: Name }[] }[];
+};
+
 export type BirthInput = {
   date: string; // YYYY-MM-DD
   time?: string; // HH:mm, only when timeKnown
   timeKnown: boolean;
+  /** false when `place` is only a stand-in for an unknown birthplace: its time zone is used, the lagna is not. */
+  placeKnown?: boolean;
   place: GeoPlace;
 };
 
@@ -351,7 +365,12 @@ export interface AstroEngine {
   panchangam(date: string, place: GeoPlace): Promise<DayPanchangam>;
   /** Rahu kalam, Yamagandam, Gulika, Durmuhurtham, Abhijit, Varjyam, Amrita kalam for that day, by start time. */
   dayPeriods(date: string, place: GeoPlace): Promise<DayPeriodView[]>;
-  /** Birth chart with Vimshottari dasha. No lagna when the birth time is unknown. */
+  /**
+   * The next clear good time from `at` (JD UT), or the first one of the panchangam day `date` when `at` is left out.
+   * Looks into the following days when the asked one has none left. null when none is found.
+   */
+  goodWindow(q: { date: string; at?: number; place: GeoPlace }): Promise<GoodWindow | null>;
+  /** Birth chart with Vimshottari dasha. No lagna when the birth time or the birthplace is unknown. */
   birthChart(input: BirthInput): Promise<BirthChart>;
   /** Nama nakshatra from the first sound of a name (Telugu script or Latin); several candidates when ambiguous. */
   namaNakshatra(name: string): Promise<NamaResult | null>;

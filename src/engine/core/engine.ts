@@ -1,6 +1,6 @@
 // Engine logic over the Ephemeris interface. Runs in the worker, and directly in Vitest.
 import { DateTime } from 'luxon';
-import { NoSunriseError, type AstroEngine, type BirthChart, type BirthInput, type DayPanchangam, type DayPeriodView, type DayStrength, type Door, type EngineInfo, type FutureDetailInput, type FutureInput, type GeoPlace, type JobOutlookInput, type MatchPersonInput, type MatchReading, type MatchSideView, type MuhurthamDay, type MuhurthamQuery, type MuhurthamResult, type MuhurthamWindowView, type PlacementView, type PositionsResult, type SunTimes, type YearOutlookInput } from '../api';
+import { NoSunriseError, type AstroEngine, type BirthChart, type BirthInput, type DayPanchangam, type DayPeriodView, type DayStrength, type Door, type EngineInfo, type FutureDetailInput, type FutureInput, type GeoPlace, type GoodWindow, type JobOutlookInput, type MatchPersonInput, type MatchReading, type MatchSideView, type MuhurthamDay, type MuhurthamQuery, type MuhurthamResult, type MuhurthamWindowView, type PlacementView, type PositionsResult, type SunTimes, type YearOutlookInput } from '../api';
 import type { Ephemeris } from '../ephemeris/types';
 import { addDays, resolveLocal, startOfLocalDay, toLocal, type LocalMoment } from './time';
 import { amantaMasa, angles, ayana, findCrossing, fiveAngas, names as angaNames, paksha, ruthu, samvatsara, vara, type AngaSpan, type Masa } from './panchangam';
@@ -8,6 +8,7 @@ import { dayPeriods, type DayFrame } from './dayPeriods';
 import { chartAt, nakshatraName, nakshatraOf, rasiName, rasiOf, vimshottariDashas, type Placement } from './chart';
 import { namaNakshatra } from './nama';
 import { chandrabalam, tarabalam } from '../rules/strength';
+import { LOOKAHEAD_DAYS, nextGoodWindow } from '../rules/goodWindow';
 import { guidanceFor, matchCore, type MatchSide } from '../rules/matching';
 import { verdict } from '../rules/verdict';
 import { dayExclusions, scoreDay, type DayContext, type DayHead, type VaraId, type Window } from '../rules/muhurtham';
@@ -270,10 +271,10 @@ export function createEngine(load: () => Promise<Ephemeris>): AstroEngine {
     async birthChart(input: BirthInput): Promise<BirthChart> {
       const e = await ready();
       const tz = input.place.tz;
-      // Time unknown: Moon at local noon (SPEC §6); lagna is never computed.
+      // Time unknown: Moon at local noon (SPEC §6); lagna is never computed. Birthplace unknown: no lagna either.
       const known = input.timeKnown && !!input.time;
       const moment = resolveLocal({ date: input.date, time: known ? input.time! : '12:00', tz });
-      const core = chartAt(e, moment.jdUt, { lat: input.place.lat, lon: input.place.lon }, known);
+      const core = chartAt(e, moment.jdUt, { lat: input.place.lat, lon: input.place.lon }, known && input.placeKnown !== false);
       const view = (p: Placement): PlacementView => ({
         longitude: p.longitude, rasi: p.rasi, rasiName: rasiName(p.rasi), degree: p.degree,
         nakshatra: p.nakshatra, nakshatraName: nakshatraName(p.nakshatra), pada: p.pada, retrograde: p.retrograde,
@@ -473,6 +474,32 @@ export function createEngine(load: () => Promise<Ephemeris>): AstroEngine {
         kind: p.kind, name: p.name, status: p.status, verified: p.verified,
         start: toLocal(p.start, place.tz), end: toLocal(p.end, place.tz),
       }));
+    },
+
+    async goodWindow(q: { date: string; at?: number; place: GeoPlace }): Promise<GoodWindow | null> {
+      const e = await ready();
+      const L = (jd: number) => toLocal(jd, q.place.tz);
+      const from = q.at ?? day(e, q.date, q.place).f.sunrise;
+      const asked = q.at === undefined ? q.date : L(q.at).date;
+      // One day at a time, each with its neighbours: a period can run past the sunrise at either end of its day.
+      for (let n = 0; n <= LOOKAHEAD_DAYS; n++) {
+        const date = addDays(q.date, n);
+        const near = [-1, 0, 1].flatMap((k) => periodsOf(day(e, addDays(date, k), q.place)));
+        const pick = nextGoodWindow(near, from, day(e, date, q.place).f.nextSunrise);
+        if (!pick) continue;
+        const { period: p, reasons, skipped } = pick;
+        const start = L(p.start);
+        return {
+          status: 'good', reasons, todos: [], remedies: [],
+          when: from >= p.start ? 'now' : start.date === asked ? 'next' : 'tomorrow',
+          kind: p.kind, name: p.name, start, end: L(p.end),
+          skipped: skipped.map((x) => ({
+            kind: x.period.kind, name: x.period.name, start: L(x.period.start), end: L(x.period.end),
+            by: x.by.map((kind) => ({ kind, name: near.find((y) => y.kind === kind)!.name })),
+          })),
+        };
+      }
+      return null;
     },
   };
   return api;
