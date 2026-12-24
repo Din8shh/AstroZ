@@ -7,4 +7,6 @@ export type Settings = {
   homePlaceId: string;
   elderText: boolean;
   theme: Theme;
+  /** Adding the app to the phone has been offered; it is offered once. */
+  installOffered?: true;
 };

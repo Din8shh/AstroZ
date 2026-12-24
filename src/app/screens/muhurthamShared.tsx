@@ -1,6 +1,7 @@
 // Pieces shared by the muhurtham finder, its detail screen and New house.
 import { useEffect, useMemo, useState } from 'react';
 import type { EventId, MuhurthamWindowView, Participant } from '../../engine/api';
+import { useAsk } from '../askStore';
 import { AddProfileChip, ProfileChip } from '../components/ProfileChip';
 import { WhySheet, type Factor } from '../components/WhySheet';
 import { buildIcs, downloadIcs } from '../ics';
@@ -31,13 +32,14 @@ export function participantsOf(profiles: Profile[], ids: string[]): Participant[
   return profiles.filter((p) => ids.includes(p.id)).map((p) => ({ id: p.id, nakshatra: p.derived!.nakshatra!, rasi: p.derived!.rasi! }));
 }
 
-/** Default people: self and spouse when saved, else the first person. */
+/** Default people: self and spouse when saved, else the first person; and whoever was just added from this screen. */
 export function useDefaultPeople(profiles: Profile[], initial: string[] | undefined): [string[], (ids: string[]) => void] {
-  const [ids, setIds] = useState<string[]>(initial ?? []);
+  const [added] = useState(() => { const f = useAsk.getState().finished; return f?.from?.startsWith('wishes/') && profiles.some((p) => p.id === f.id) ? [f.id] : []; });
+  const [ids, setIds] = useState<string[]>(() => (initial ? [...new Set([...initial, ...added])] : []));
   useEffect(() => {
     if (initial || ids.length || !profiles.length) return;
     const pick = profiles.filter((p) => p.relation === 'self' || p.relation === 'spouse').map((p) => p.id);
-    setIds(pick.length ? pick : [profiles[0]!.id]);
+    setIds(pick.length || added.length ? [...new Set([...pick, ...added])] : [profiles[0]!.id]);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [profiles.length]);
   return [ids, setIds];

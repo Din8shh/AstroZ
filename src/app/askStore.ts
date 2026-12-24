@@ -53,9 +53,9 @@ export function askedFrom(): string | null {
 }
 
 /** Ask for the birth details of someone saved with just a name; Reveal leads back to `from`. */
-export function askBirthOf(p: Profile, from: string | null = here()): void {
+export function askBirthOf(p: Profile, from: string | null = here(), go = navigate): void {
   useAsk.getState().begin({ id: p.id, relation: relationChoice(p), gender: p.gender, name: p.name, from });
-  navigate('family', 'new', 'date');
+  go('family', 'new', 'date');
 }
 
 /** The answers as a profile. Unanswered things are left out, never guessed; a skipped birthplace is marked as such. */

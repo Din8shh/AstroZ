@@ -29,11 +29,12 @@ type SettingsState = Settings & {
   setTheme: (theme: Theme) => void;
   setElderText: (on: boolean) => void;
   setHomePlaceId: (id: string) => void;
+  setInstallOffered: () => void;
   load: () => Promise<void>;
 };
 
 function pick(s: SettingsState): Partial<Settings> {
-  return { lang: s.lang, ...(s.townChosen && { homePlaceId: s.homePlaceId }), elderText: s.elderText, theme: s.theme };
+  return { lang: s.lang, ...(s.townChosen && { homePlaceId: s.homePlaceId }), elderText: s.elderText, theme: s.theme, ...(s.installOffered && { installOffered: true }) };
 }
 
 export const useSettings = create<SettingsState>()((setState, getState) => {
@@ -51,6 +52,7 @@ export const useSettings = create<SettingsState>()((setState, getState) => {
     setTheme: (theme) => { setState({ theme }); save(); },
     setElderText: (elderText) => { setState({ elderText }); save(); },
     setHomePlaceId: (homePlaceId) => { setState({ homePlaceId, townChosen: true }); save(); },
+    setInstallOffered: () => { setState({ installOffered: true }); save(); },
     load: async () => {
       try {
         const [stored, saved] = await Promise.all([get<Partial<Settings>>(KEY), keys()]);
