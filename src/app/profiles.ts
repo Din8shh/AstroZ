@@ -116,6 +116,12 @@ export function relationChoice(p: Pick<Profile, 'relation' | 'gender'>): Relatio
   return p.relation;
 }
 
+/** What to say of a chart that rests on something not known; null when nothing is missing. */
+export function approxKey(b: Birth | undefined): 'family.approxTimeUnknown' | 'approx' | null {
+  if (!b) return null;
+  return !b.timeKnown ? 'family.approxTimeUnknown' : b.placeKnown === false ? 'approx' : null;
+}
+
 /** Export file: everything saved on this phone, for the person to keep. */
 export function exportJson(profiles: Profile[]): string {
   return JSON.stringify({ app: 'AstroZ', version: 1, exportedAt: new Date().toISOString(), profiles }, null, 2);

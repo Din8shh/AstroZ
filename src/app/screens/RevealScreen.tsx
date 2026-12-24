@@ -21,7 +21,7 @@ import { useName, useT, type MessageKey } from '../i18n';
 import { useInstall } from '../install';
 import { useMatch } from '../matchStore';
 import { placeName as placeNameOf } from '../places';
-import { relationChoice, useProfiles } from '../profiles';
+import { approxKey, relationChoice, useProfiles } from '../profiles';
 import { hrefFor, navigate, replaceWith } from '../router';
 import { useSettings } from '../store/settings';
 import n from '../styles/night.module.css';
@@ -132,6 +132,7 @@ export function RevealScreen({ id }: { id: string }) {
   const birth = profile.birth;
   const birthCity = !birth || birth.placeKnown === false ? '' : place ? placeNameOf(place, lang) : city;
   const time = birth?.timeKnown ? birth.time : undefined;
+  const approx = approxKey(birth);
   const list = (nums: number[], from: Name[] | undefined) => nums.map((x) => (from?.[x - 1] ? name(from[x - 1]!) : String(x))).join(' / ');
   const uncertainRasi = !!chart?.dayRange && chart.dayRange.rasis.length > 1;
   const uncertainNak = !!chart?.dayRange && chart.dayRange.nakshatras.length > 1;
@@ -194,7 +195,7 @@ export function RevealScreen({ id }: { id: string }) {
           <h1 className={s.title}>{title}</h1>
           <a className={s.edit} href={hrefFor('family', profile.id, 'edit')} aria-label={t('reveal.edit')}><PencilIcon /></a>
         </div>
-        <p className={s.who}>{birth ? <>{born}{time ? null : <> · <span data-testid="reveal-approx">{t('family.approxTimeUnknown')}</span></>}</> : t('match.namesApprox')}</p>
+        <p className={s.who}>{birth ? <>{born}{approx ? <> · <span data-testid="reveal-approx">{t(approx)}</span></> : null}</> : t('match.namesApprox')}</p>
         <section className={s.facts} aria-label={t('reveal.factsLabel')}>
           {chart ? (
             <>

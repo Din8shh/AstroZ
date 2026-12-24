@@ -4,7 +4,7 @@ import { buttonClass } from '../components/Button';
 import { initialOf } from '../components/ProfileChip';
 import { useName, useT } from '../i18n';
 import { useNames } from '../hooks/useEngine';
-import { relationChoice, useProfiles, type Profile } from '../profiles';
+import { approxKey, relationChoice, useProfiles, type Profile } from '../profiles';
 import { hrefFor } from '../router';
 import s from './Family.module.css';
 
@@ -39,6 +39,7 @@ function PersonRow({ p }: { p: Profile }) {
   const name = useName();
   const names = useNames();
   const d = p.derived ?? {};
+  const approx = approxKey(p.birth);
   const nak = d.nakshatra && names?.nakshatras[d.nakshatra - 1];
   const rasi = d.rasi && names?.rasisCompound[d.rasi - 1];
   const lagna = p.birth?.timeKnown && d.lagna ? names?.rasisCompound[d.lagna - 1] : undefined;
@@ -56,7 +57,7 @@ function PersonRow({ p }: { p: Profile }) {
         ) : (
           <span className={s.rowSub}>{t('family.nameOnly', { nakshatra: nama ?? '—' })}</span>
         )}
-        {p.birth && !p.birth.timeKnown ? <span className={s.approx}><Icon name="clock" size={16} />{t('family.approxTimeUnknown')}</span> : null}
+        {approx ? <span className={s.approx}><Icon name="clock" size={16} />{t(approx)}</span> : null}
         {!p.birth ? <span className={s.link}>{t('family.addBirth')}</span> : null}
       </span>
       <span className={s.chev}><Icon name="chevron-right" size={20} /></span>

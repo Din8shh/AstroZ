@@ -51,13 +51,13 @@ export function FutureScreen() {
       ) : null}
       {state.status === 'loading' ? <p className={s.status} role="status">{t('today.calculating')}</p> : null}
       {state.status === 'error' ? <p className={s.status} role="alert">—</p> : null}
-      {state.status === 'ready' && person ? <Timeline f={state.data} personId={person.id} /> : null}
+      {state.status === 'ready' && person ? <Timeline f={state.data} timeKnown={!!person.birth?.timeKnown} personId={person.id} /> : null}
       <p className={s.disclaimer}>{t('disclaimer.body')}</p>
     </Screen>
   );
 }
 
-function Timeline({ f, personId }: { f: FutureOutlook; personId: string }) {
+function Timeline({ f, timeKnown, personId }: { /** false: the time is what is missing; true: the birthplace is. */ timeKnown: boolean; f: FutureOutlook; personId: string }) {
   const t = useT();
   const name = useName();
   const lang = useSettings((st) => st.lang);
@@ -78,7 +78,7 @@ function Timeline({ f, personId }: { f: FutureOutlook; personId: string }) {
         <h2 className={s.heroTitle}>{t('job.antarNext', { maha: lord(f.now.mahadasha), antar: lord(f.now.antardasha) })}</h2>
         <p className={s.text}>{t('future.nowText', { maha: lord(f.now.mahadasha), antar: lord(f.now.antardasha), date: monthYear(f.now.antardasha.end.date, lang) })}</p>
         <p className={s.meaning}><Icon name="lotus" size={18} /><span>{t('dasha.lasts', { lord: lord(f.now.mahadasha), years: String(f.now.mahadasha.years), meaning: t(`dasha.meaning.${f.now.mahadasha.lord}` as MessageKey) })}</span></p>
-        {f.approximate ? <p className={s.note}>{t('job.approx')}</p> : null}
+        {f.approximate ? <p className={s.note}>{t(timeKnown ? 'approx' : 'job.approx')}</p> : null}
         <WhyLink label={t('match.why')} onClick={() => setWhy(true)} />
       </section>
 

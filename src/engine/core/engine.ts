@@ -271,7 +271,8 @@ export function createEngine(load: () => Promise<Ephemeris>): AstroEngine {
     async birthChart(input: BirthInput): Promise<BirthChart> {
       const e = await ready();
       const tz = input.place.tz;
-      // Time unknown: Moon at local noon (SPEC §6); lagna is never computed. Birthplace unknown: no lagna either.
+      // Time unknown: Moon at local noon (SPEC §6); lagna is never computed. Birthplace unknown: no lagna
+      // either, and the clock is a stand-in's, so the chart is approximate too.
       const known = input.timeKnown && !!input.time;
       const moment = resolveLocal({ date: input.date, time: known ? input.time! : '12:00', tz });
       const core = chartAt(e, moment.jdUt, { lat: input.place.lat, lon: input.place.lon }, known && input.placeKnown !== false);
@@ -283,7 +284,7 @@ export function createEngine(load: () => Promise<Ephemeris>): AstroEngine {
       const { dashas, balanceYears } = vimshottariDashas(core.moon.longitude, moment.jdUt);
       const L = (jd: number) => toLocal(jd, tz);
       const chart: BirthChart = {
-        approximate: !known,
+        approximate: !known || input.placeKnown === false,
         timeNote: known ? moment.note : 'noon',
         moon: view(core.moon),
         planets,
@@ -479,23 +480,25 @@ export function createEngine(load: () => Promise<Ephemeris>): AstroEngine {
     async goodWindow(q: { date: string; at?: number; place: GeoPlace }): Promise<GoodWindow | null> {
       const e = await ready();
       const L = (jd: number) => toLocal(jd, q.place.tz);
+      const running = q.at !== undefined; // a moment; without one the question is about the day from its sunrise
       const from = q.at ?? day(e, q.date, q.place).f.sunrise;
-      const asked = q.at === undefined ? q.date : L(q.at).date;
-      // One day at a time, each with its neighbours: a period can run past the sunrise at either end of its day.
+      const asked = running ? L(from).date : q.date;
+      const of = (n: number) => periodsOf(day(e, addDays(q.date, n), q.place));
+      // One day further at a time, always with the day after it: a period can run past the sunrise that ends its day.
+      const periods = [...of(-1), ...of(0)];
       for (let n = 0; n <= LOOKAHEAD_DAYS; n++) {
-        const date = addDays(q.date, n);
-        const near = [-1, 0, 1].flatMap((k) => periodsOf(day(e, addDays(date, k), q.place)));
-        const pick = nextGoodWindow(near, from, day(e, date, q.place).f.nextSunrise);
+        periods.push(...of(n + 1));
+        const pick = nextGoodWindow(periods, from, day(e, addDays(q.date, n), q.place).f.nextSunrise, { running });
         if (!pick) continue;
         const { period: p, reasons, skipped } = pick;
         const start = L(p.start);
         return {
           status: 'good', reasons, todos: [], remedies: [],
-          when: from >= p.start ? 'now' : start.date === asked ? 'next' : 'tomorrow',
+          when: running && from >= p.start ? 'now' : start.date === asked ? 'next' : 'tomorrow',
           kind: p.kind, name: p.name, start, end: L(p.end),
           skipped: skipped.map((x) => ({
             kind: x.period.kind, name: x.period.name, start: L(x.period.start), end: L(x.period.end),
-            by: x.by.map((kind) => ({ kind, name: near.find((y) => y.kind === kind)!.name })),
+            by: x.by.map((kind) => ({ kind, name: periods.find((y) => y.kind === kind)!.name })),
           })),
         };
       }

@@ -14,11 +14,12 @@ export const LOOKAHEAD_DAYS = table.lookaheadDays;
 /**
  * `periods`: every period near the search, in any order, from the day before the first one searched (its last periods
  * can run past sunrise) to the day after the last. `from` / `until`: JD UT. A window counts while it has not ended at
- * `from`, and must start before `until`.
+ * `from`, and must start before `until`. `running: false` asks for a day rather than a moment: a window that started
+ * before `from` belongs to the day before and does not count.
  */
-export function nextGoodWindow(periods: DayPeriod[], from: number, until: number): GoodWindowPick | null {
+export function nextGoodWindow(periods: DayPeriod[], from: number, until: number, { running = true } = {}): GoodWindowPick | null {
   const avoid = periods.filter((p) => avoided.has(p.kind));
-  const good = periods.filter((p) => offered.has(p.kind) && p.end > from && p.start < until).sort((a, b) => a.start - b.start);
+  const good = periods.filter((p) => offered.has(p.kind) && (running ? p.end > from : p.start >= from) && p.start < until).sort((a, b) => a.start - b.start);
   const skipped: GoodWindowPick['skipped'] = [];
   for (const period of good) {
     const hits = avoid.filter((a) => a.start < period.end && a.end > period.start);

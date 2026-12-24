@@ -80,13 +80,13 @@ export type DayPeriodView = {
 
 /** The next clear good time of a town (rules: tables/good-window.json). It belongs to the town, not to a person. */
 export type GoodWindow = Reading & {
-  /** 'now' while it runs; 'next' later on the asked civil date; 'tomorrow' on any later civil date. */
+  /** 'now' while it runs (only when a moment was asked); 'next' later on the asked civil date; 'tomorrow' on any later one. */
   when: 'now' | 'next' | 'tomorrow';
   kind: PeriodKind;
   name: Name;
   start: LocalTime;
   end: LocalTime;
-  /** Earlier good periods left out because an avoid period overlaps them. */
+  /** Every earlier good period since the asked moment or sunrise, left out because an avoid period overlaps it. */
   skipped: { kind: PeriodKind; name: Name; start: LocalTime; end: LocalTime; by: { kind: PeriodKind; name: Name }[] }[];
 };
 
@@ -114,7 +114,10 @@ export type DashaView = { lord: Lord; start: LocalTime; end: LocalTime };
 export type MahadashaView = DashaView & { antardashas: DashaView[] };
 
 export type BirthChart = {
-  /** true when the birth time is unknown: Moon taken at local noon, no lagna, label "approximate". */
+  /**
+   * true when the birth time is unknown (Moon taken at local noon) or the birthplace is (the time read on a stand-in
+   * town's clock): no lagna, label "approximate".
+   */
   approximate: boolean;
   /** How the birth time was read: DST gap/ambiguity, or 'noon' when the time is unknown. */
   timeNote: TimeNote | 'noon';
@@ -260,7 +263,7 @@ export type DashaSpan = { lord: Lord; name: Name; short: Name; start: LocalTime;
 export type JobOutlookInput = { person: { id: string; birth: BirthInput }; from: string; days: number; place: GeoPlace };
 export type JobOutlook = {
   person: { id: string; nakshatra: number; rasi: number };
-  /** Birth time unknown: dasha dates are approximate. */
+  /** Birth time or birthplace unknown: dasha dates are approximate. */
   approximate: boolean;
   status: Status;
   dasha: {

@@ -2,7 +2,7 @@
 // card shows it, says when it falls on another date, and explains itself.
 import { useState } from 'react';
 import type { GoodWindow, LocalTime } from '../../engine/api';
-import { longDate, weekdayName } from '../dates';
+import { chipDate, longDate, weekdayName } from '../dates';
 import { formatDuration, useName, useT } from '../i18n';
 import { useSettings } from '../store/settings';
 import { VerdictStamp } from './VerdictStamp';
@@ -38,7 +38,7 @@ export function BestWindow({ window: w, loading, date, city, nowJd }: Props) {
       {why ? (
         <WhySheet title={`${name(w.name)} · ${range}`} kicker={t('why.kicker')} closeLabel={t('form.close')} method={t('today.best.why')} onClose={() => setWhy(false)}>
           {w.skipped.length ? w.skipped.map((x, i) => (
-            <p key={i}>{t('today.best.skipped', { name: name(x.name), time: `${hm(x.start)} – ${hm(x.end)}`, by: x.by.map((b) => name(b.name)).join(', ') })}</p>
+            <p key={i}>{t('today.best.skipped', { name: name(x.name), time: `${x.start.date === date ? '' : `${chipDate(x.start.date, lang)} · `}${hm(x.start)} – ${hm(x.end)}`, by: x.by.map((b) => name(b.name)).join(', ') })}</p>
           )) : null}
         </WhySheet>
       ) : null}

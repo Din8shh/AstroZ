@@ -99,7 +99,8 @@ export function QuickAdd({ slot, home, onPreview, onSaved, onClose }: Props) {
   const reopen = (field: 'time' | 'place') => { setDone(null); setMore((m) => ({ ...m, [field]: true })); focusIn(field); };
 
   if (done) {
-    const timeKnown = !done.approximate;
+    const timeKnown = timeCheck.state === 'ok';
+    const approx = !timeKnown ? 'family.approxTimeUnknown' as const : place ? null : 'approx' as const;
     return (
       <Sheet labelledBy="quick-h" testId="quick-sheet" closeLabel={t('form.close')} onClose={onClose} initialFocus="[data-testid=quick-back]">
         <div className={s.done} role="status">
@@ -107,7 +108,7 @@ export function QuickAdd({ slot, home, onPreview, onSaved, onClose }: Props) {
           <div>
             <p className={`${n.t13} ${n.mut}`}>{t('reveal.nakSub')} · {typed}</p>
             <h2 className={n.h2} id="quick-h">{birthStar}</h2>
-            {timeKnown ? null : <p className={`${n.t13} ${n.mut}`}>{t('family.approxTimeUnknown')}</p>}
+            {approx ? <p className={`${n.t13} ${n.mut}`}>{t(approx)}</p> : null}
           </div>
         </div>
         <div className={n.grid2}>

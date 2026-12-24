@@ -41,7 +41,7 @@ export function JobScreen() {
         )}
         {state.status === 'loading' ? <p className={s.status} role="status">{t('today.calculating')}</p> : null}
         {state.status === 'error' ? <p className={s.status} role="alert">—</p> : null}
-        {state.status === 'ready' && person ? <Outlook o={state.data} name={person.name} from={from} place={place} /> : null}
+        {state.status === 'ready' && person ? <Outlook o={state.data} timeKnown={!!person.birth?.timeKnown} name={person.name} from={from} place={place} /> : null}
         <p className={s.disclaimer}>{t('disclaimer.body')}</p>
       </main>
     </div>
@@ -50,7 +50,7 @@ export function JobScreen() {
 
 type Sheet = null | 'dasha' | 'transit' | 'windows' | 'days';
 
-function Outlook({ o, name: personName, from, place }: { o: JobOutlook; name: string; from: string; place: import('../places').Place }) {
+function Outlook({ o, timeKnown, name: personName, from, place }: { /** false: the time is what is missing; true: the birthplace is. */ timeKnown: boolean; o: JobOutlook; name: string; from: string; place: import('../places').Place }) {
   const t = useT();
   const name = useName();
   const lang = useSettings((st) => st.lang);
@@ -127,7 +127,7 @@ function Outlook({ o, name: personName, from, place }: { o: JobOutlook; name: st
         <StatusChip status={o.status} />
         <h2 className={s.heroTitle} id="job-head">{head}</h2>
         <p className={s.text}>{body}</p>
-        {o.approximate ? <p className={s.note}>{t('job.approx')}</p> : null}
+        {o.approximate ? <p className={s.note}>{t(timeKnown ? 'approx' : 'job.approx')}</p> : null}
         <WhyLink label={t('match.why')} onClick={() => setSheet('dasha')} />
       </section>
 

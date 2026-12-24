@@ -39,14 +39,14 @@ export function FutureDetailScreen({ personId, start, end }: { personId: string;
         {!person?.birth ? <p className={s.status}>{t('future.d.missing')}</p> : null}
         {state.status === 'loading' ? <p className={s.status} role="status">{t('today.calculating')}</p> : null}
         {state.status === 'error' ? <p className={s.status} role="alert">—</p> : null}
-        {state.status === 'ready' && person ? <Detail d={state.data} name={person.name} /> : null}
+        {state.status === 'ready' && person ? <Detail d={state.data} timeKnown={!!person.birth?.timeKnown} name={person.name} /> : null}
         <p className={s.disclaimer}>{t('disclaimer.body')}</p>
       </main>
     </div>
   );
 }
 
-function Detail({ d, name: personName }: { d: FutureDetail; name: string }) {
+function Detail({ d, timeKnown, name: personName }: { /** false: the time is what is missing; true: the birthplace is. */ timeKnown: boolean; d: FutureDetail; name: string }) {
   const t = useT();
   const name = useName();
   const lang = useSettings((st) => st.lang);
@@ -62,7 +62,7 @@ function Detail({ d, name: personName }: { d: FutureDetail; name: string }) {
       <section className={s.hero} data-testid="future-detail">
         <span className={s.cat}>{personName} · {nak} · {rasi(d.person.rasi)}</span>
         <div><StatusChip status={d.status} /></div>
-        {d.approximate ? <p className={s.note}>{t('job.approx')}</p> : null}
+        {d.approximate ? <p className={s.note}>{t(timeKnown ? 'approx' : 'job.approx')}</p> : null}
         <WhyLink label={t('match.why')} onClick={() => setWhy(true)} />
       </section>
 

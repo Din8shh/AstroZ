@@ -236,7 +236,7 @@ test.describe('Everywhere', () => {
 });
 
 test.describe('Wave B · Home', () => {
-  test.fixme('the first view: title, family dots and good time sit above the nav; one status before why', async ({ page }) => {
+  test('the first view: title, family dots and good time sit above the nav; one status before why', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.clock.setFixedTime(at('13:13'));
     await household(page);
@@ -258,8 +258,9 @@ test.describe('Wave B · Home', () => {
     expect(tops).toEqual([...tops].sort((a, b) => a - b));
   });
 
-  for (const [time, date, when, text] of [['17:20', '2026-12-24', 'now', '17:04'], ['22:15', '2026-12-24', 'tomorrow', 'Friday, 25 December'], ['04:20', '2026-12-25', 'tomorrow', 'Friday, 25 December']] as const) {
-    test.fixme(`good time at ${time} is ${when}, and the page is still Thursday 24`, async ({ page }) => {
+  // Before sunrise the page still shows Thursday, but by the clock Friday has begun, so it is "next" with its date.
+  for (const [time, date, when, text] of [['17:20', '2026-12-24', 'now', '17:04'], ['22:15', '2026-12-24', 'tomorrow', 'Friday, 25 December'], ['04:20', '2026-12-25', 'next', 'Friday, 25 December']] as const) {
+    test(`good time at ${time} is ${when}, and the page is still Thursday 24`, async ({ page }) => {
       await page.clock.setFixedTime(at(time, date));
       await household(page);
       await expect(page.getByTestId('best-window')).toHaveAttribute('data-when', when);
@@ -302,7 +303,7 @@ test.describe('Wave B · Home', () => {
     await expect(page.getByTestId('kept')).toHaveCount(0);
   });
 
-  test.fixme('Elinati Shani is nowhere on Today for a person who is in it', async ({ page }) => {
+  test('Elinati Shani is nowhere on Today for a person who is in it', async ({ page }) => {
     await household(page, 'Amma');
     await expect(page.locator('main')).not.toContainText(/Elinati|Sade ?sati|Shani/i);
   });

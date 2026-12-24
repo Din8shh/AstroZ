@@ -13,7 +13,7 @@ import { usePlace } from '../hooks/useDay';
 import { useNames } from '../hooks/useEngine';
 import { useName, useT } from '../i18n';
 import { useMatch, type Slot } from '../matchStore';
-import { useProfiles, type Profile } from '../profiles';
+import { approxKey, useProfiles, type Profile } from '../profiles';
 import { hrefFor, navigate } from '../router';
 import { useSettings } from '../store/settings';
 import n from '../styles/night.module.css';
@@ -114,7 +114,7 @@ export function MatchPickScreen() {
                 return (
                   <button key={p.id} type="button" className={`${n.chip} ${s.person}`} aria-pressed={on} onClick={() => tap(p)}>
                     <span className={s.av} aria-hidden="true">{on ? <Icon name="check" size={18} /> : initialOf(p.name)}</span>
-                    <span className={s.who}>{p.name}{p.birth!.timeKnown ? null : <small>{t('approx')}</small>}</span>
+                    <span className={s.who}>{p.name}{approxKey(p.birth) ? <small>{t('approx')}</small> : null}</span>
                   </button>
                 );
               })}

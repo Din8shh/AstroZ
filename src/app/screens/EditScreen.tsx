@@ -19,7 +19,7 @@ import { usePlace } from '../hooks/useDay';
 import { derivedFrom, readPerson, useNames } from '../hooks/useEngine';
 import { useName, useT } from '../i18n';
 import { placeName, type Place } from '../places';
-import { RELATION_CHOICES, relationChoice, useProfiles, type Birth, type Gender, type Profile } from '../profiles';
+import { approxKey, RELATION_CHOICES, relationChoice, useProfiles, type Birth, type Gender, type Profile } from '../profiles';
 import { cameFrom, navigate } from '../router';
 import { useSettings } from '../store/settings';
 import n from '../styles/night.module.css';
@@ -47,6 +47,7 @@ export function EditScreen({ id, place = false }: { id: string; place?: boolean 
   if (!profile) return <div className={`${n.sky} ${n.night}`}>{header}</div>;
 
   const { birth, derived } = profile;
+  const approx = approxKey(birth);
   const nameStar = nama?.candidates[0];
   const star = derived?.nakshatra ?? nameStar?.nakshatra;
   const line = derived?.nakshatra && names
@@ -94,7 +95,7 @@ export function EditScreen({ id, place = false }: { id: string; place?: boolean 
         <div className={s.pattern}>{star ? <StarPattern key={star} nakshatra={star} width={216} height={130} /> : null}</div>
         <p className={s.name}>{profile.name}</p>
         <p className={`${n.t14} ${s.line}`} data-testid="edit-line">{line}</p>
-        {birth && !birth.timeKnown ? <p className={`${n.t13} ${s.line}`}>{t('family.approxTimeUnknown')}</p> : null}
+        {approx ? <p className={`${n.t13} ${s.line}`}>{t(approx)}</p> : null}
       </div>
       <main className={`${n.sheet} ${s.sheet}`} id="main">
         <h1 className={n.h2}>{t('form.editTitle')}</h1>
