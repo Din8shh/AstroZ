@@ -64,6 +64,11 @@ export function shortDayMonth(date: string, lang: Lang): string {
   return `${p.day} ${p.month}`;
 }
 
+/** "ఫిబ్రవరి" / "February". */
+export function monthName(date: string, lang: Lang): string {
+  return parts(date, lang, { day: 'numeric', month: 'long' }).month!;
+}
+
 /** "జూన్ 2024" / "Jun 2024". */
 export function monthYear(date: string, lang: Lang): string {
   const p = parts(date, lang, { month: lang === 'te' ? 'long' : 'short', year: 'numeric' });

@@ -26,7 +26,7 @@ export function useNames(): Names | null {
 
 export type ChartState =
   | { status: 'loading' }
-  | { status: 'ready'; chart: BirthChart | null; nama: NamaResult | null; placeName?: { en: string; te?: string } }
+  | { status: 'ready'; chart: BirthChart | null; nama: NamaResult | null; place?: Place }
   | { status: 'error' };
 
 /** Birth chart (when birth details exist) and nama nakshatra for a profile, computed in the worker. */
@@ -37,20 +37,7 @@ export function useChart(profile: Profile | undefined): ChartState {
     if (!profile) return;
     let live = true;
     setState({ status: 'loading' });
-    (async () => {
-      await initEngine();
-      const engine = getEngine();
-      const nama = await engine.namaNakshatra(profile.name);
-      let chart: BirthChart | null = null;
-      let placeName: { en: string; te?: string } | undefined;
-      if (profile.birth) {
-        const place = await placeById(profile.birth.placeId);
-        if (!place) throw new Error('unknown place');
-        placeName = { en: place.nameEn, ...(place.nameTe && { te: place.nameTe }) };
-        chart = await engine.birthChart(birthInput(profile.birth, place));
-      }
-      if (live) setState({ status: 'ready', chart, nama, ...(placeName && { placeName }) });
-    })().catch(() => { if (live) setState({ status: 'error' }); });
+    readPerson(profile).then((read) => { if (live) setState({ status: 'ready', ...read }); }).catch(() => { if (live) setState({ status: 'error' }); });
     return () => { live = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
@@ -65,6 +52,17 @@ export function derivedFrom(chart: BirthChart | null, nama: NamaResult | null): 
     ...(chart?.lagna && { lagna: chart.lagna.rasi }),
     ...(namaNakshatra?.length && { namaNakshatra }),
   };
+}
+
+/** One person's birth chart (null without a birth date) and nama nakshatra, worked out now. */
+export async function readPerson(p: Pick<Profile, 'name' | 'birth'>): Promise<{ chart: BirthChart | null; nama: NamaResult | null; place?: Place }> {
+  await initEngine();
+  const engine = getEngine();
+  const nama = await engine.namaNakshatra(p.name);
+  if (!p.birth) return { chart: null, nama };
+  const place = await placeById(p.birth.placeId);
+  if (!place) throw new Error('unknown place');
+  return { chart: await engine.birthChart(birthInput(p.birth, place)), nama, place };
 }
 
 export type MatchState = { status: 'loading' } | { status: 'ready'; reading: import('../../engine/api').MatchReading } | { status: 'error' } | { status: 'incomplete' };

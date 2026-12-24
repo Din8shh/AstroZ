@@ -128,9 +128,9 @@ export function RevealScreen({ id }: { id: string }) {
     );
   }
 
-  const { chart, nama, placeName } = state;
+  const { chart, nama, place } = state;
   const birth = profile.birth;
-  const birthCity = !birth || birth.placeKnown === false ? '' : placeName ? (lang === 'te' && placeName.te ? placeName.te : placeName.en) : city;
+  const birthCity = !birth || birth.placeKnown === false ? '' : place ? placeNameOf(place, lang) : city;
   const time = birth?.timeKnown ? birth.time : undefined;
   const list = (nums: number[], from: Name[] | undefined) => nums.map((x) => (from?.[x - 1] ? name(from[x - 1]!) : String(x))).join(' / ');
   const uncertainRasi = !!chart?.dayRange && chart.dayRange.rasis.length > 1;

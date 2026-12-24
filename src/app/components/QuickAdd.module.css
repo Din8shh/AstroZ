@@ -1,0 +1,11 @@
+.top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.form { display: flex; flex-direction: column; gap: 11px; }
+.name { font-size: calc(27px * var(--az-scale-q)); }
+.hint { min-height: 30px; padding-top: 6px; line-height: 1.4; }
+.form input { scroll-margin: 96px 0; }
+.done { display: flex; align-items: center; gap: 12px; }
+.star { flex: none; display: flex; align-items: center; justify-content: center; width: 64px; height: 64px; border-radius: 50%; background: #1d1750; }
+/* Time and place share a line where they fit, as on the board. */
+.pair { display: flex; flex-wrap: wrap; gap: 11px 14px; }
+.pair > :last-child:not(:first-child) { flex: 1 1 calc(160px * var(--az-scale)); min-width: 0; }
+.pair > :only-child { flex: 1; min-width: 0; }

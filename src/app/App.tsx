@@ -14,7 +14,7 @@ import type { Lang } from './types';
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const lazyNamed = <K extends string>(load: () => Promise<Record<K, ComponentType<any>>>, name: K) =>
   lazy(async () => ({ default: (await load())[name]! }));
-const PersonFormScreen = lazyNamed(() => import('./screens/PersonFormScreen'), 'PersonFormScreen') as ComponentType<{ id?: string }>;
+const EditScreen = lazyNamed(() => import('./screens/EditScreen'), 'EditScreen') as ComponentType<{ id: string; place?: boolean }>;
 const AskScreen = lazyNamed(() => import('./screens/AskScreen'), 'AskScreen') as ComponentType<{ step?: string | undefined }>;
 const RevealScreen = lazyNamed(() => import('./screens/RevealScreen'), 'RevealScreen') as ComponentType<{ id: string }>;
 const MatchPickScreen = lazyNamed(() => import('./screens/MatchPickScreen'), 'MatchPickScreen') as ComponentType;
@@ -61,7 +61,7 @@ function subScreen(r: Route) {
   if (r.tab !== 'family') return null;
   const [a, b] = r.rest;
   if (a === 'new') return <AskScreen step={b} />;
-  if (a && b === 'edit') return <PersonFormScreen id={a} />;
+  if (a && b === 'edit') return <EditScreen key={a} id={a} place={r.rest[2] === 'place'} />;
   if (a && b === 'reveal') return <RevealScreen id={a} />;
   return null;
 }

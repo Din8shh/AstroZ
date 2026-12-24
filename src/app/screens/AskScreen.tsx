@@ -4,12 +4,12 @@
 // routes hold only the name of the step. One screen stays mounted through all five, so the sky does not blink.
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import type { BirthChart } from '../../engine/api';
-import { getEngine, initEngine } from '../../engine/client';
 import { askedFrom, profileFrom, STEPS, useAsk, type Draft, type Step } from '../askStore';
 import { checkDate, checkTime, partsOf, type DateParts } from '../birthDate';
 import { clockPart, PART_KEY } from '../components/AngaTimeline';
 import { AskProgress } from '../components/AskProgress';
 import { BirthSettle } from '../components/BirthSettle';
+import { DateProblem, Fix, wrongBoxes } from '../components/DateProblem';
 import { ElderSheet } from '../components/ElderSheet';
 import { Icon } from '../components/Icon';
 import { MoonDisc } from '../components/MoonDisc';
@@ -18,7 +18,7 @@ import { NightSky } from '../components/NightSky';
 import { DateBoxes, TimeBoxes, type TimeParts } from '../components/NumberBoxes';
 import { PlaceField } from '../components/PlaceField';
 import { Horizon } from '../components/SkyBackdrop';
-import { ArrowIcon, BackIcon, CautionIcon, IosShareIcon, Spark } from '../components/SkyGlyphs';
+import { ArrowIcon, BackIcon, IosShareIcon, Spark } from '../components/SkyGlyphs';
 import { StarPattern } from '../components/StarPattern';
 import { SunArc } from '../components/SunArc';
 import { hm, sunMinutes, type SunMinutes } from '../dayWheel';
@@ -26,7 +26,7 @@ import { longDate, shortDayMonth, todayIn } from '../dates';
 import { useBirthDay, useNameStar } from '../hooks/useBirthSky';
 import { usePlace } from '../hooks/useDay';
 import { prefersReducedMotion } from '../hooks/useDayTime';
-import { birthInput, derivedFrom } from '../hooks/useEngine';
+import { derivedFrom, readPerson } from '../hooks/useEngine';
 import { useName, useT } from '../i18n';
 import { placeName, placesById, type Place } from '../places';
 import { newId, RELATION_CHOICES, useProfiles, type Gender, type Profile, type RelationChoice } from '../profiles';
@@ -105,11 +105,9 @@ export function AskScreen({ step: segment }: { step?: string | undefined }) {
     const born = d.place ?? home;
     if (profile.birth) {
       try {
-        await initEngine();
-        const engine = getEngine();
-        const [c, nama] = await Promise.all([engine.birthChart(birthInput(profile.birth, born)), engine.namaNakshatra(profile.name)]);
-        chart = c;
-        profile.derived = derivedFrom(c, nama);
+        const read = await readPerson(profile);
+        chart = read.chart;
+        profile.derived = derivedFrom(chart, read.nama);
       } catch { /* Reveal says so and works it out again */ }
     }
     await save(profile);
@@ -226,8 +224,6 @@ function Question({ title, gives, children, next, ready, onNext, nextId = 'ask-n
   );
 }
 
-const Fix = ({ id, children }: { id: string; children: ReactNode }) => <div className={`${n.fix} ${s.fix}`} id={id} role="status"><CautionIcon />{children}</div>;
-
 /* 1 · who */
 function Who({ d, goTo }: StepProps) {
   const t = useT();
@@ -304,7 +300,6 @@ function NameStep({ d, self, goTo }: StepProps) {
 function DateStep({ d, day, self, goTo, today }: StepProps & { today: string }) {
   const t = useT();
   const name = useName();
-  const lang = useSettings((st) => st.lang);
   const set = useAsk((st) => st.set);
   const field = useId();
   const [parts, setParts] = useState<DateParts>(() => partsOf(d.date));
@@ -314,24 +309,18 @@ function DateStep({ d, day, self, goTo, today }: StepProps & { today: string }) 
     const c = checkDate(v, today);
     set({ date: c.state === 'ok' ? c.date : null });
   };
-  const wrong = check.state === 'fix' || check.state === 'bad';
+  const wrong = wrongBoxes(check) > 0;
   const next = () => {
     if (check.state === 'ok') { goTo('time'); return; }
     const at = parts.d ? (parts.m ? 2 : 1) : 0;
     document.getElementById(field)?.querySelectorAll('input')[at]?.focus();
   };
-  const monthName = (date: string) => new Intl.DateTimeFormat(lang === 'te' ? 'te-IN' : 'en-GB', { month: 'long', timeZone: 'UTC' }).format(new Date(`${date}T00:00:00Z`));
   return (
     <>
       <Question title={t(self ? 'ask.q.date' : 'ask.q.dateTheir')} gives={[t('reveal.nakSub'), t('reveal.rasi'), t('today.tarabalam')]} ready={check.state === 'ok'}
         next={wrong ? undefined : t('ask.next.time')} onNext={next}>
-        <div className={s.boxes} id={field}><DateBoxes value={parts} onChange={change} onFull={(v) => { if (checkDate(v, today).state === 'ok') toButton(); }} labelledBy="ask-q" testId="ask-field" invalid={check.state === 'fix' ? 2 : wrong ? 3 : 0} describedBy="ask-err" autoFocus /></div>
-        {check.state === 'fix' ? (
-          <Fix id="ask-err">
-            <span>{check.why === 'day' ? t('ask.date.fixMonth', { month: monthName(check.date), year: parts.y, n: String(check.lastDay) }) : t('ask.date.fixSwap', { n: String(check.month) })}</span>
-            <button type="button" className={n.chip} data-testid="ask-fix" onClick={() => { change(partsOf(check.date)); toButton(); }}>{t('ask.date.use', { date: shortDayMonth(check.date, lang) })}</button>
-          </Fix>
-        ) : check.state === 'bad' ? <Fix id="ask-err"><span>{t('form.dateError')}</span></Fix> : null}
+        <div className={s.boxes} id={field}><DateBoxes value={parts} onChange={change} onFull={(v) => { if (checkDate(v, today).state === 'ok') toButton(); }} labelledBy="ask-q" testId="ask-field" invalid={wrongBoxes(check)} describedBy="ask-err" autoFocus /></div>
+        <DateProblem id="ask-err" check={check} parts={parts} onFix={(date) => { change(partsOf(date)); toButton(); }} />
       </Question>
       <section className={`${s.reply} ${s.centre}`} data-testid="sky-reply" aria-live="polite">
         {day ? (

@@ -10,17 +10,15 @@ type Props = {
   fact: FactId;
   label: string;
   value: string;
-  sub: string;
+  sub?: string;
   /** Ring segments and the lit ones (1-based); an empty list draws an empty ring. */
   segments: 4 | 12 | 27;
   lit: number[];
   delay: number;
-  /** Test ids kept from the first Reveal on the value and the source line. */
   valueTestId?: string;
-  subTestId?: string;
 };
 
-export function FactTile({ fact, label, value, sub, segments, lit, delay, valueTestId, subTestId }: Props) {
+export function FactTile({ fact, label, value, sub, segments, lit, delay, valueTestId }: Props) {
   return (
     <div className={s.tile} data-testid="fact-tile" data-fact={fact} style={{ '--d': `${delay}ms` } as CSSProperties}>
       <div className={s.top}>
@@ -28,7 +26,7 @@ export function FactTile({ fact, label, value, sub, segments, lit, delay, valueT
         <SegmentRing n={segments} lit={lit} />
       </div>
       <span className={s.value} data-several={value.includes(' / ') || undefined} data-testid={valueTestId}>{value}</span>
-      <span className={s.sub} data-testid={subTestId}>{sub}</span>
+      {sub ? <span className={s.sub}>{sub}</span> : null}
     </div>
   );
 }

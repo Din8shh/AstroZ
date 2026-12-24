@@ -43,10 +43,9 @@ function PersonRow({ p }: { p: Profile }) {
   const rasi = d.rasi && names?.rasisCompound[d.rasi - 1];
   const lagna = p.birth?.timeKnown && d.lagna ? names?.rasisCompound[d.lagna - 1] : undefined;
   const nama = d.namaNakshatra?.map((n) => names?.nakshatras[n - 1]).filter(Boolean).map((x) => name(x!)).join(' / ');
-  const href = p.birth ? hrefFor('family', p.id, 'reveal') : hrefFor('family', p.id, 'edit');
 
   return (
-    <a className={s.row} href={href} data-testid="person-row">
+    <a className={s.row} href={hrefFor('family', p.id, 'reveal')} data-testid="person-row">
       <span className={s.avatar} aria-hidden="true">{initialOf(p.name)}</span>
       <span className={s.rowText}>
         <span className={s.rowName}>{p.name} <span className={s.rowRel}>· {t(`rel.${relationChoice(p)}`)}</span></span>

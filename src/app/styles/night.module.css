@@ -57,6 +57,7 @@
 .chip svg { flex: none; }
 .chip[aria-pressed='true'] { background: var(--az-sun); border-color: var(--az-sun); color: var(--az-on-turmeric); }
 .sheet .chip { background: var(--az-surface); border-color: var(--az-line-strong); }
+.sheet .chip[aria-pressed='true'] { background: var(--az-sun); border-color: var(--az-sun); color: var(--az-on-turmeric); }
 .sheet .chip.dashed, .chip.dashed { border-style: dashed; }
 
 /* Fields. */
