@@ -1019,7 +1019,7 @@
   "today.best": "మంచి సమయం · {city}",
   "today.best.now": "మంచి సమయం · {city} · ఇప్పుడు",
   "today.best.why": "The good times of a day are Abhijit muhurtham and Amrita kalam. This is the next one that no avoid period runs into. It is for the town, the same for everyone there.",
-  "today.best.skipped": "{name}, {time}: left out, {by} runs into it.",
+  "today.best.skipped": "{name}, {time}: left out. It overlaps {by}.",
   "reveal.titleOf": "{name}",
   "reveal.saved": "{name}",
   "reveal.askTime": "పెద్దలకు పంపండి",

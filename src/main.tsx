@@ -21,7 +21,7 @@ void useProfiles.getState().load();
 // run opens on Welcome without Today flashing first; and for the wheel clock's 2 KB font (inlined in the
 // CSS, clock-font.css), so Today's largest text paints in its first frame.
 const shellPainted = new Promise<void>((done) => requestAnimationFrame(() => requestAnimationFrame(() => done())));
-const clockFont = document.fonts?.load("54px 'AstroZ Clock'").then(() => undefined, () => undefined);
+const clockFont = document.fonts?.load("43px 'AstroZ Clock'").then(() => undefined, () => undefined);
 const readyOrTimeout = Promise.race([Promise.all([settingsReady, clockFont]), new Promise<void>((done) => setTimeout(done, 300))]);
 void Promise.all([shellPainted, readyOrTimeout]).then(() => {
   createRoot(root).render(

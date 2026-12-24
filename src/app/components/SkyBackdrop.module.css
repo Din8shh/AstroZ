@@ -3,7 +3,4 @@
 .stars { position: absolute; left: 0; top: 0; width: 100%; height: 560px; transition: opacity 600ms ease; will-change: transform; }
 .star { fill: #fff3d6; transform-box: fill-box; transform-origin: center; animation: global(az2-twinkle) var(--az-sky-twinkle) ease-in-out infinite; }
 .shoot { position: absolute; left: calc(100% - 100px); top: 150px; width: 110px; height: 2px; border-radius: 2px; opacity: 0; background: linear-gradient(90deg, #ffffff, rgba(255, 255, 255, 0)); animation: global(az2-shoot) var(--az-sky-shoot) linear 2s infinite; }
-.skyline { display: block; width: 100%; height: auto; max-height: 64px; margin: -8px 0 -26px; }
-.skyline > * { fill: rgba(140, 84, 24, 0.16); transition: fill 400ms ease; }
-.skyline[data-tone='dark'] > * { fill: rgba(6, 4, 24, 0.5); }
 .land { position: absolute; left: 0; width: 100%; pointer-events: none; }

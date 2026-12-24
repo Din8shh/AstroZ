@@ -1,5 +1,6 @@
 // People saved on this phone. IndexedDB only (CLAUDE.md "Data and privacy"); never in URLs, logs or share cards.
 import { create } from 'zustand';
+import { useAsk } from './askStore';
 import { useMatch } from './matchStore';
 import { useMuhurtham } from './muhurthamStore';
 import { del, get, set } from 'idb-keyval';
@@ -83,6 +84,7 @@ export const useProfiles = create<State>()((setState, getState) => ({
     // Typed names and searches held in memory go too.
     useMatch.getState().reset();
     useMuhurtham.getState().clear();
+    useAsk.getState().reset();
     try {
       await Promise.all([del(KEY), del(ACTIVE)]);
     } catch {

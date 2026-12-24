@@ -9,10 +9,12 @@
   --hatch: rgba(255, 248, 238, 0.55);
   --plate: rgba(255, 250, 240, 0.55);
   --plate-line: rgba(184, 134, 11, 0.22);
+  /* Drawn in a 340 px box and shown at --wheel, so Design 3.0's date and next good time fit in the first view. */
+  --wheel: 256px;
   position: relative;
-  width: 340px;
-  height: 340px;
-  margin: 26px auto 0;
+  width: var(--wheel);
+  height: var(--wheel);
+  margin: 0 auto;
   border-radius: 50%;
   color: var(--fg);
   touch-action: none;
@@ -35,7 +37,7 @@
 }
 .wheel[data-dragging] { cursor: grabbing; }
 .wheel:focus-visible { outline: 3px solid var(--az-sun); outline-offset: 6px; }
-.svg { display: block; width: 340px; height: 340px; overflow: visible; }
+.svg { display: block; width: 100%; height: 100%; overflow: visible; }
 
 .horizon { stroke: var(--fg-faint); stroke-width: 1; stroke-dasharray: 2 6; }
 .track { fill: none; stroke-width: 18; stroke-dasharray: var(--len) var(--len); animation: global(az2-ring-in) 1.4s var(--az-ease-out) backwards; }
@@ -54,23 +56,22 @@
 .glow { fill: none; opacity: 0.7; }
 .hatch { fill: none; stroke: var(--hatch); stroke-dasharray: 2 4; }
 
-.label { fill: var(--fg-soft); font-family: var(--az-font-numerals); font-size: 11px; }
-.small { font-size: 10px; }
+.label { fill: var(--fg-soft); font-family: var(--az-font-numerals); font-size: 13.5px; }
 
 .halo { fill: none; stroke: rgba(224, 122, 31, 0.6); stroke-width: 2; transform-box: fill-box; transform-origin: center; animation: global(az2-halo) 2.2s var(--az-ease-out) infinite; }
 .wheel[data-tone='dark'] .halo { stroke: rgba(255, 246, 230, 0.55); }
 .beadGlow { transform-box: fill-box; transform-origin: center; animation: global(az2-glow) var(--az-sky-glow) ease-in-out infinite; }
 .rays { transform-box: fill-box; transform-origin: center; animation: global(az2-spin) 18s linear infinite; }
 
-/* Centre plate: a 212 px frosted disc tinted by the sky. */
+/* Centre plate: a frosted disc tinted by the sky, 212 of the drawing's 340. */
 .plate {
   position: absolute;
-  left: 64px;
-  top: 64px;
-  width: 212px;
-  height: 212px;
+  left: 18.8%;
+  top: 18.8%;
+  width: 62.4%;
+  height: 62.4%;
   border-radius: 50%;
-  padding: 0 22px;
+  padding: 0 10px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -82,21 +83,21 @@
   backdrop-filter: blur(var(--az-blur-plate));
   pointer-events: none;
 }
-.now { font-size: 13px; font-weight: 600; line-height: 1.3; text-transform: uppercase; letter-spacing: 0.08em; opacity: 0.78; }
+.now { font-size: 12.5px; font-weight: 600; line-height: 1.3; text-transform: uppercase; letter-spacing: 0.08em; opacity: 0.78; }
 :global(.az-te) .now { letter-spacing: 0; }
-.clock { margin-top: 4px; font-family: 'AstroZ Clock', var(--az-font-numerals); font-size: 54px; font-weight: 400; line-height: 1; letter-spacing: -1px; font-variant-numeric: tabular-nums; font-variation-settings: 'opsz' 144; }
+.clock { font-family: 'AstroZ Clock', var(--az-font-numerals); font-size: 43px; font-weight: 400; line-height: 1.05; letter-spacing: -1px; font-variant-numeric: tabular-nums; font-variation-settings: 'opsz' 144; }
 .pill {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  max-width: 176px;
-  min-height: 30px;
-  margin-top: 12px;
-  padding: 2px 13px;
+  max-width: 148px;
+  min-height: 25px;
+  margin-top: 7px;
+  padding: 3px 12px;
   border-radius: var(--az-radius-pill);
-  font-size: 14px;
+  font-size: 13.5px;
   font-weight: 600;
-  line-height: 1.25;
+  line-height: 1.3;
   animation: global(az2-flip-a) var(--az-dur-flip) var(--az-ease-out) backwards;
 }
 /* While the day calculates: the pill keeps its place, empty, so nothing below moves when the verdict arrives. */
@@ -114,4 +115,4 @@
 .clear.pill .dot { background: #b8860b; }
 [data-tone='dark'] .clear.pill, [data-tone='dark'].clear.pill { background: rgba(255, 255, 255, 0.14); color: var(--az-starlight); }
 [data-tone='dark'] .clear.pill .dot, [data-tone='dark'].clear.pill .dot { background: var(--az-sun); }
-.sub { min-height: 18px; margin-top: 8px; font-size: 12.5px; line-height: 1.4; opacity: 0.85; }
+.sub { min-height: 18px; margin-top: 5px; font-size: 12.5px; line-height: 1.35; text-wrap: balance; }

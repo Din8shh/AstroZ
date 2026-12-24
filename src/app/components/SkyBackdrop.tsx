@@ -44,12 +44,7 @@ const LAND = (
   </>
 );
 
-/** Palms, a gopuram and village roofs along the bottom of the sky, tinted for the sky's tone. */
-export function Skyline({ tone }: { tone: Sky['tone'] }) {
-  return <svg className={s.skyline} data-tone={tone} viewBox="0 0 390 64" preserveAspectRatio="xMidYMax meet" aria-hidden="true">{LAND}</svg>;
-}
-
-/** The same land as a silhouette standing on the bottom edge of an asking screen (Design 3.0). */
+/** Palms, a gopuram and village roofs as a silhouette on the bottom edge of a sky. */
 export function Horizon({ fill, height, bottom = 0 }: { fill: string; height: number; bottom?: number }) {
   return <svg className={s.land} style={{ bottom, height, fill }} viewBox="0 0 390 64" preserveAspectRatio="xMidYMax slice" aria-hidden="true">{LAND}</svg>;
 }

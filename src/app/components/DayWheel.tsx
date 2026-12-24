@@ -45,7 +45,7 @@ type Props = {
 };
 
 const R = 140;
-const CLOCK_FONT = "54px 'AstroZ Clock'";
+const CLOCK_FONT = "43px 'AstroZ Clock'";
 
 /**
  * True once the clock's font can paint (or after 1.5 s, or where the font API is missing). Until then the clock is
@@ -75,7 +75,6 @@ export function DayWheel(p: Props) {
   const b = p.bead ?? t;
   const elapsed = b > sun.sr + 1 ? arcPath(sun.sr, b, 108, sun).d : '';
   const [bx, by] = pt(ang(b, sun), R);
-  const [midX] = pt(ang(1440, sun), R);
   const isDay = b >= sun.sr && b <= sun.ss;
 
   const ticks: { x1: number; y1: number; x2: number; y2: number; big: boolean }[] = [];
@@ -152,10 +151,9 @@ export function DayWheel(p: Props) {
         })}
         {pending ? null : (
           <g className={s.late}>
-            <text className={s.label} x={-6} y={190} textAnchor="start">{hm(sun.sr)}</text>
-            <text className={s.label} x={WHEEL + 6} y={190} textAnchor="end">{hm(sun.ss)}</text>
-            <text className={`${s.label} ${s.small}`} x={CENTRE} y={-2} textAnchor="middle">12:00</text>
-            <text className={`${s.label} ${s.small}`} x={midX.toFixed(1)} y={337} textAnchor="middle">00:00</text>
+            <text className={s.label} x={12} y={190} textAnchor="end">{hm(sun.sr)}</text>
+            <text className={s.label} x={WHEEL - 12} y={190}>{hm(sun.ss)}</text>
+            <text className={s.label} x={CENTRE} y={-2} textAnchor="middle">12:00</text>
           </g>
         )}
         {pending ? null : <g className={s.late}><g transform={`translate(${bx.toFixed(1)} ${by.toFixed(1)})`}>
