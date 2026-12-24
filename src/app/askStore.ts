@@ -4,7 +4,7 @@ import { create } from 'zustand';
 import type { Birth, Gender, Profile, RelationChoice } from './profiles';
 import { RELATION_CHOICES, relationChoice } from './profiles';
 import type { Place } from './places';
-import { cameFrom, navigate } from './router';
+import { cameFrom, here, navigate } from './router';
 
 export const STEPS = ['who', 'name', 'date', 'time', 'place'] as const;
 export type Step = (typeof STEPS)[number];
@@ -52,9 +52,9 @@ export function askedFrom(): string | null {
   return from && !from.startsWith('family/new') ? from : null;
 }
 
-/** Ask for the birth details of someone saved with just a name. */
-export function askBirthOf(p: Profile): void {
-  useAsk.getState().begin({ id: p.id, relation: relationChoice(p), gender: p.gender, name: p.name, from: askedFrom() });
+/** Ask for the birth details of someone saved with just a name; Reveal leads back to `from`. */
+export function askBirthOf(p: Profile, from: string | null = here()): void {
+  useAsk.getState().begin({ id: p.id, relation: relationChoice(p), gender: p.gender, name: p.name, from });
   navigate('family', 'new', 'date');
 }
 

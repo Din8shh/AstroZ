@@ -1,0 +1,5 @@
+.svg { position: absolute; top: 0; left: 50%; margin-left: -195px; overflow: visible; pointer-events: none; }
+.trail { fill: none; stroke: var(--az-sun); stroke-opacity: 0.34; stroke-width: 1.2; stroke-dasharray: 1 6; stroke-linecap: round; }
+.line { fill: none; stroke: var(--az-sun); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; animation: global(az3-draw) 700ms var(--az-ease-inout) backwards; }
+.fly { transform-box: fill-box; transform-origin: center; animation: global(az3-fly) 900ms var(--az-ease-inout) backwards; }
+.late { animation: global(az-fade) 500ms var(--az-ease-out) 900ms backwards; }

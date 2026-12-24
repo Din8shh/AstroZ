@@ -1,6 +1,6 @@
 // Town search for Design 3.0: type two letters, the towns open under the field, tap one. Works offline (cities.json)
 // and never asks for the phone's location. A combobox: arrow keys move, Enter picks, Escape closes.
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { useT } from '../i18n';
 import { placeName, searchPlaces, type Place } from '../places';
 import { useSettings } from '../store/settings';
@@ -29,6 +29,7 @@ export function PlaceField({ picked, onPick, onOpen, testId, placeholder, label,
   const [query, setQuery] = useState<string | null>(null); // null: not typing, show the picked town
   const [found, setFound] = useState<{ q: string; places: Place[] } | null>(null);
   const [at, setAt] = useState(0);
+  const input = useRef<HTMLInputElement>(null);
   const typed = query?.trim() ?? '';
   const open = typed.length >= 2 && found !== null;
 
@@ -40,13 +41,14 @@ export function PlaceField({ picked, onPick, onOpen, testId, placeholder, label,
   }, [typed, limit]);
   useEffect(() => { onOpen?.(open); }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const choose = (p: Place) => { setQuery(null); setFound(null); onPick(p); };
+  // Picked: put the phone's keyboard away, the answer is behind it.
+  const choose = (p: Place) => { setQuery(null); setFound(null); onPick(p); input.current?.blur(); };
   const rows = found?.places ?? [];
   return (
     <>
       <div className={small ? `${n.srch} ${n.small}` : n.srch}>
         <Icon name="search" size={small ? 20 : 22} />
-        <input data-testid={testId} role="combobox" autoComplete="off" autoCorrect="off" spellCheck={false} enterKeyHint="search"
+        <input ref={input} data-testid={testId} role="combobox" autoComplete="off" autoCorrect="off" spellCheck={false} enterKeyHint="search"
           aria-expanded={open && rows.length > 0} aria-controls={`${id}-list`} aria-autocomplete="list"
           aria-activedescendant={open && rows[at] ? `${id}-${at}` : undefined}
           {...(labelledBy ? { 'aria-labelledby': labelledBy } : { 'aria-label': label ?? placeholder })}

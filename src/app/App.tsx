@@ -15,6 +15,7 @@ import type { Lang } from './types';
 const lazyNamed = <K extends string>(load: () => Promise<Record<K, ComponentType<any>>>, name: K) =>
   lazy(async () => ({ default: (await load())[name]! }));
 const PersonFormScreen = lazyNamed(() => import('./screens/PersonFormScreen'), 'PersonFormScreen') as ComponentType<{ id?: string }>;
+const AskScreen = lazyNamed(() => import('./screens/AskScreen'), 'AskScreen') as ComponentType<{ step?: string | undefined }>;
 const RevealScreen = lazyNamed(() => import('./screens/RevealScreen'), 'RevealScreen') as ComponentType<{ id: string }>;
 const MatchPickScreen = lazyNamed(() => import('./screens/MatchPickScreen'), 'MatchPickScreen') as ComponentType;
 const MatchResultScreen = lazyNamed(() => import('./screens/MatchResultScreen'), 'MatchResultScreen') as ComponentType;
@@ -59,7 +60,7 @@ function subScreen(r: Route) {
   if (r.tab === 'today' && r.rest[0] === 'town') return <TownScreen again />;
   if (r.tab !== 'family') return null;
   const [a, b] = r.rest;
-  if (a === 'new') return <PersonFormScreen />;
+  if (a === 'new') return <AskScreen step={b} />;
   if (a && b === 'edit') return <PersonFormScreen id={a} />;
   if (a && b === 'reveal') return <RevealScreen id={a} />;
   return null;
@@ -109,7 +110,9 @@ export function App() {
   const sub = subScreen(route);
   const Current = TAB_SCREENS[route.tab];
   const depth = sub ? route.rest.length : 0;
-  const viewKey = sub ? `${route.tab}/${route.rest.join('/')}` : route.tab;
+  // The five questions are one screen: its sky and answers stay while the step changes.
+  const asking = route.tab === 'family' && route.rest[0] === 'new';
+  const viewKey = asking ? 'family/new' : sub ? `${route.tab}/${route.rest.join('/')}` : route.tab;
   const prev = useRef<{ route: Route; depth: number } | null>(null);
   const dir = useMemo(
     () => viewDirection(prev.current?.route ?? null, route, prev.current?.depth ?? 0, depth),
@@ -139,7 +142,7 @@ export function App() {
     <div className={app}>
       <PullToRefresh />
       <UpdateToast />
-      {sub ? <div key={viewKey} className={viewClass}><Boundary><Suspense fallback={<Loading />}>{sub}</Suspense></Boundary></div> : (
+      {sub ? <div key={viewKey} className={viewClass}><Boundary><Suspense fallback={asking ? <div className={s.night} /> : <Loading />}>{sub}</Suspense></Boundary></div> : (
         <>
           {/* Today and Wishes draw their own header and offline banner over the sky (Design 2.0). */}
           {route.tab === 'today' || route.tab === 'wishes' ? null : <><AppHeader /><OfflineBanner /></>}

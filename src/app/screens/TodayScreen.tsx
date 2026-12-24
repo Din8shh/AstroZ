@@ -7,7 +7,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Anga, DayPanchangam, LocalTime } from '../../engine/api';
 import { AppHeader } from '../components/AppHeader';
 import { AngaTile, type AngaKind } from '../components/AngaTile';
-import { AngaTimeline, dayPart, type DayPart } from '../components/AngaTimeline';
+import { AngaTimeline, dayPart, PART_KEY } from '../components/AngaTimeline';
 import { BestWindow } from '../components/BestWindow';
 import { DateBlock } from '../components/DateBlock';
 import { DayTimeline, type TimelineRow } from '../components/DayTimeline';
@@ -39,10 +39,6 @@ const WISHES: { icon: IconName; label: MessageKey; href: string; tint: string }[
   { icon: 'briefcase', label: 'wish.job', href: '#/wishes/job', tint: 'person2' },
   { icon: 'coins', label: 'wish.income', href: '#/wishes/income', tint: 'caution' },
 ];
-
-const PART_KEY: Record<DayPart, MessageKey> = {
-  morning: 'today.part.morning', afternoon: 'today.part.afternoon', evening: 'today.part.evening', night: 'today.part.night', predawn: 'today.part.predawn',
-};
 
 /** A neutral sky while the day is calculating (no layout or colour jump once the real sun times arrive). */
 const PLACEHOLDER_SUN: SunMinutes = { sr: 6 * 60 + 30, ss: 18 * 60, nsr: 30 * 60 + 30 };

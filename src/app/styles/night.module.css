@@ -62,9 +62,10 @@
 /* Fields. */
 .big { display: block; width: 100%; min-width: 0; padding: 2px 0 6px; border: 0; border-bottom: 2px solid var(--az-sun); border-radius: 0; background: transparent; color: inherit; font-family: var(--az-font-numerals); font-weight: 600; font-size: calc(var(--az-ask-field) * var(--az-scale-q)); line-height: 1.25; }
 :global(.az-te) .big { font-family: var(--az-font); font-size: calc(31px * var(--az-scale-q)); line-height: 1.5; }
-.big:focus-visible { outline-offset: 6px; }
 .big::placeholder, .box::placeholder, .srch input::placeholder { color: rgba(var(--fg), 0.78); opacity: 1; font-weight: 400; }
 .big:placeholder-shown { border-bottom-color: rgba(var(--fg), 0.5); }
+.big:focus { outline: none; border-bottom-color: var(--az-sun); box-shadow: 0 1px 0 var(--az-sun); }
+.sheet .big:focus { border-bottom-color: var(--az-caution); box-shadow: 0 1px 0 var(--az-caution); }
 .big[aria-invalid='true'] { border-bottom-color: var(--az-ask-caution-line); }
 .boxes { display: grid; grid-template-columns: 1fr 1fr 1.45fr; gap: 10px; }
 .boxl { display: flex; flex-direction: column; gap: 3px; min-width: 0; }

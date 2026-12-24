@@ -44,6 +44,12 @@ export function cameFrom(): string | null {
   return [r.tab, ...r.rest].join('/');
 }
 
+/** The route on screen now, as "tab/rest". */
+export function here(): string {
+  const r = parseRoute(window.location.hash);
+  return [r.tab, ...r.rest].join('/');
+}
+
 /** Step back `n` history entries, then call `then` (at once when there is nothing to step over). */
 export function unwind(n: number, then: () => void): void {
   if (n <= 0) { then(); return; }
