@@ -1,7 +1,7 @@
 // The still star field behind Design 3.0's asking screens, from a fixed seed so every visit shows the same sky.
 // Stars that would sit under text are left out (`quiet`, boxes in the board's 390 px width).
 import { useMemo } from 'react';
-import { seeded } from '../lotus';
+import { seeded } from '../skyShapes';
 import s from './NightSky.module.css';
 
 type Box = readonly [number, number, number, number];

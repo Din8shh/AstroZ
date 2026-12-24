@@ -2,7 +2,8 @@
 // window and festival time on Today belongs to a town. Each town answers with its own sunrise. Nothing is saved until
 // the reader goes on, the phone's location is never asked for, and Today's town chip opens the same screen again.
 import { useEffect, useState } from 'react';
-import { ArrowIcon, BackIcon, Spark } from '../components/SkyGlyphs';
+import { ArrowIcon } from '../components/ArrowIcon';
+import { BackIcon, Spark } from '../components/SkyGlyphs';
 import { Horizon } from '../components/SkyBackdrop';
 import { Icon } from '../components/Icon';
 import { LangToggle } from '../components/LangToggle';

@@ -97,6 +97,7 @@
 /* Two identical flips: switching between them restarts the animation when a value changes. */
 @keyframes az2-flip-a { 0% { opacity: 0; transform: perspective(400px) rotateX(-80deg); } 100% { opacity: 1; transform: none; } }
 @keyframes az2-flip-b { 0% { opacity: 0; transform: perspective(400px) rotateX(-80deg); } 100% { opacity: 1; transform: none; } }
+@keyframes az3-sheet { from { transform: translateY(40px); } }
 @keyframes az2-sheet { from { opacity: 0; transform: translateY(120px); } }
 @keyframes az2-draw { from { stroke-dashoffset: var(--len, 1000); } }
 @keyframes az2-twinkle { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.25; transform: scale(0.6); } }

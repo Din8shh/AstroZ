@@ -4,7 +4,7 @@ import type { CSSProperties } from 'react';
 import { StarPattern } from './StarPattern';
 import { Icon } from './Icon';
 import { initialOf } from './ProfileChip';
-import { star4 } from './SkyGlyphs';
+import { star4 } from '../skyShapes';
 import n from '../styles/night.module.css';
 import s from './MatchOrbs.module.css';
 

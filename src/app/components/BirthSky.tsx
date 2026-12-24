@@ -4,7 +4,7 @@
 // data/asterisms.json; the neighbouring (previous) nakshatra sits small in the corner, as Krittika does on the board.
 import type { CSSProperties } from 'react';
 import { asterismOf, birthShape, moonSpot, project, SKY_SHIFT } from '../asterism';
-import { seeded } from '../lotus';
+import { seeded } from '../skyShapes';
 import { MoonDisc } from './MoonDisc';
 import s from './BirthSky.module.css';
 

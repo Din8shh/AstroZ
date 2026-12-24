@@ -1,13 +1,13 @@
 // Nobody is saved yet: Today asks one small question in place of an empty section (Design 3.0). The name typed here
 // is carried into the asking flow in memory.
 import { useState, type FormEvent } from 'react';
+import { star4 } from '../skyShapes';
 import { useAsk } from '../askStore';
 import { useT } from '../i18n';
 import { navigate } from '../router';
 import { Icon } from './Icon';
 import { NightSky } from './NightSky';
-import { ArrowIcon, star4 } from './SkyGlyphs';
-import n from '../styles/night.module.css';
+import { ArrowIcon } from './ArrowIcon';
 import s from './TodayInvite.module.css';
 
 const OPEN: readonly (readonly [number, number])[] = [[50, 28], [84, 52], [112, 18], [138, 40]];
@@ -39,7 +39,7 @@ export function TodayInvite() {
           </div>
         </form>
       </section>
-      <p className={`${n.priv} ${s.private}`}><Icon name="lock" size={16} /><span>{t('form.privacy')}</span></p>
+      <p className={s.private}><Icon name="lock" size={16} /><span>{t('form.privacy')}</span></p>
     </>
   );
 }

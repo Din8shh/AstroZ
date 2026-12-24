@@ -1,5 +1,5 @@
 /// <reference types="vitest/config" />
-import { defineConfig } from 'vite';
+import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 
@@ -7,9 +7,23 @@ import { VitePWA } from 'vite-plugin-pwa';
 // locally it defaults to the repository name (Pages paths follow the repo's case).
 const base = process.env.VITE_BASE ?? '/AstroZ/';
 
+/** The content files carry notes for the people who write them (`$pending`, `$draft`, `$borrowed`). The app never
+    reads those, so a build leaves them out of the download. Tests read the files as they are. */
+const contentNotes: Plugin = {
+  name: 'astroz-content-notes',
+  apply: 'build',
+  enforce: 'pre',
+  transform(code, id) {
+    if (!/\/src\/content\/(te|en)\.json$/.test(id)) return null;
+    const entries = Object.entries(JSON.parse(code) as Record<string, unknown>);
+    return { code: JSON.stringify(Object.fromEntries(entries.filter(([key]) => !key.startsWith('$')))), map: null };
+  },
+};
+
 export default defineConfig({
   base,
   plugins: [
+    contentNotes,
     react(),
     VitePWA({
       // 'prompt' + update toast (src/app/pwa.ts): a new version waits until the person taps Update, so a reload

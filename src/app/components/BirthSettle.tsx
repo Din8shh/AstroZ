@@ -5,7 +5,7 @@ import { birthShape, moonSpot, phaseNumber, SKY_SHIFT } from '../asterism';
 import type { BirthChart } from '../../engine/api';
 import { PROGRESS_STARS } from './AskProgress';
 import { MoonDisc } from './MoonDisc';
-import { star4 } from './SkyGlyphs';
+import { star4 } from '../skyShapes';
 import s from './BirthSettle.module.css';
 
 export function BirthSettle({ chart }: { chart: BirthChart }) {

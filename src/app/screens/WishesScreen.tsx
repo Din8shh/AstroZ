@@ -2,13 +2,14 @@
 // intro over a soft wave, the family as person chips, and a bento of living wish cards. Each card is one link to
 // its existing route; the marriage card shows the last match only while it is in memory.
 import type { CSSProperties } from 'react';
+import { seeded } from '../skyShapes';
 import { AppHeader } from '../components/AppHeader';
 import { Icon } from '../components/Icon';
 import { OfflineBanner } from '../components/OfflineBanner';
 import { WishCard, type WishId } from '../components/WishCard';
 import { useNames } from '../hooks/useEngine';
 import { useName, useT } from '../i18n';
-import { firstLetter, formatScore, seeded } from '../lotus';
+import { firstLetter, formatScore } from '../lotus';
 import { useMatch } from '../matchStore';
 import { useProfiles, type Profile } from '../profiles';
 import { hrefFor } from '../router';

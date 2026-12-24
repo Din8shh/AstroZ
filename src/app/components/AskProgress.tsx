@@ -1,7 +1,7 @@
 // Five stars joined by a line: the only progress mark of the asking flow. Answered stars are lit, the one being
 // asked for is ringed. The same five stars become the birth star's pattern at the end (AskScreen, settle).
 import { useT } from '../i18n';
-import { star4 } from './SkyGlyphs';
+import { star4 } from '../skyShapes';
 import s from './AskProgress.module.css';
 
 export const PROGRESS_STARS: readonly (readonly [number, number])[] = [[10, 24], [42, 11], [75, 25], [108, 9], [140, 20]];

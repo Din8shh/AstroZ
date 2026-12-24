@@ -5,6 +5,8 @@
 // Petal length L = 30 + 9.5·max, half-width W = 12 + 1.9·max, from an inner radius of 48. A petal is filled by a
 // circle of radius 48 + L·points/max clipped to the petal, so a full koota fills its petal to the tip.
 
+import { seeded } from './skyShapes';
+
 /** Lotus viewBox size and centre (the 340 px flower). */
 export const LOTUS = 340;
 export const LC = LOTUS / 2;
@@ -49,12 +51,6 @@ export const SPARKS = Array.from({ length: 12 }, (_, i) => {
   const a = (i * Math.PI) / 6;
   return { x: Math.round(Math.cos(a) * 70), y: Math.round(Math.sin(a) * 70), gold: i % 2 === 1 };
 });
-
-/** A fixed-seed generator, so every render (and every screenshot) shows the same shower and stars. */
-export function seeded(seed: number): () => number {
-  let s = seed;
-  return () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; };
-}
 
 export type FallingPetal = { x: number; size: number; delay: number; dur: number; dx: number; rot: number; colour: number };
 

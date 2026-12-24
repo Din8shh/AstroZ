@@ -8,4 +8,6 @@
 .input:focus { border-color: var(--az-sun); box-shadow: 0 0 0 1px var(--az-sun); outline: none; }
 .go { display: flex; flex: none; align-items: center; justify-content: center; width: 52px; height: 52px; padding: 0; border: 0; border-radius: 50%; background: var(--az-sun); color: var(--az-on-turmeric); cursor: pointer; }
 .go:focus-visible { outline: 3px solid var(--az-starlight); outline-offset: 2px; }
-.private { justify-content: flex-start; margin: 0; color: var(--az-ink-muted); opacity: 1; }
+/* As .priv in night.module.css, on paper. Kept here so Today's first download does not carry the asking screens. */
+.private { display: flex; align-items: center; gap: 7px; margin: 0; color: var(--az-ink-muted); font-size: calc(13.5px * var(--az-scale)); line-height: 1.4; }
+.private svg { flex: none; }

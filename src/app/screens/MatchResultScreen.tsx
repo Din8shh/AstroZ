@@ -3,6 +3,7 @@
 // calm dosha rows, name strength, to-dos, the muhurtham link, sharing and the disclaimer.
 // Every sentence is a content template filled from the reading's reasons; the engine returns no prose.
 import { useEffect, useMemo, useState, type CSSProperties } from 'react';
+import { seeded } from '../skyShapes';
 import type { KootaResult, MatchReading } from '../../engine/api';
 import { Button, buttonClass } from '../components/Button';
 import { CoupleHero } from '../components/CoupleHero';
@@ -18,7 +19,7 @@ import { WhyLink, WhySheet, type Factor } from '../components/WhySheet';
 import { prefersReducedMotion } from '../hooks/useDayTime';
 import { useMatchReading, useNames } from '../hooks/useEngine';
 import { useName, useT, type MessageKey } from '../i18n';
-import { formatScore, PETAL_COLOURS, seeded, showerPetals, summaryPicks } from '../lotus';
+import { formatScore, PETAL_COLOURS, showerPetals, summaryPicks } from '../lotus';
 import { useMatch } from '../matchStore';
 import { useProfiles } from '../profiles';
 import { hrefFor } from '../router';

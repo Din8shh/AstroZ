@@ -29,7 +29,7 @@
 .chip { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 13px 0 10px; border-radius: var(--az-radius-pill); background: var(--az-chip-bg); border: 1px solid var(--az-chip-line); color: inherit; font-size: calc(14px * var(--az-scale)); font-weight: 600; text-decoration: none; white-space: nowrap; }
 .chip:focus-visible { outline: 3px solid var(--az-sun); outline-offset: 2px; }
 .land { display: contents; }
-.dial { position: relative; margin-top: -2px; padding-bottom: 26px; transform-origin: 50% 0; will-change: transform, opacity; }
+.dial { position: relative; padding-bottom: 24px; transform-origin: 50% 0; will-change: transform, opacity; }
 
 .back {
   display: inline-flex;
@@ -63,8 +63,11 @@
   background: var(--az-bg);
   color: var(--az-ink);
   box-shadow: 0 -8px 30px rgba(120, 80, 20, 0.2);
-  animation: global(az2-sheet) 900ms var(--az-ease-out) 500ms backwards;
 }
+/* The sheet holds the date and the next good time, so it is there from the first frame and only moves: no wait and
+   no fade (a first paint at opacity 0 would also keep the date from the largest contentful paint, as above). Named
+   twice to win over the generic section rise and its staggered delays in motion.css. */
+.main > .sheet.sheet { animation: global(az3-sheet) 600ms var(--az-ease-out); }
 /* The first view: the date, the next good time, whose day. */
 .first { display: flex; flex-direction: column; gap: 11px; }
 .waiting { min-height: 118px; border-radius: 22px; border: 1px solid var(--az-line); background: var(--az-surface); }

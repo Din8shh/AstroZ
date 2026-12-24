@@ -3,6 +3,7 @@
 // calendar, the dark detail card and the ranked list (MuhurthamDates); the form folds away behind the header's
 // chips. Nothing found keeps the calm "nearest good date" state (design/handoff MhNothing).
 import { useEffect, useRef, useState } from 'react';
+import { seeded } from '../skyShapes';
 import type { EventId, MuhurthamResult, MuhurthamWindowView } from '../../engine/api';
 import { buttonClass } from '../components/Button';
 import { CityPicker } from '../components/CityPicker';
@@ -14,7 +15,7 @@ import { usePlace } from '../hooks/useDay';
 import { prefersReducedMotion } from '../hooks/useDayTime';
 import { useMuhurthamSearch } from '../hooks/useEngine';
 import { useT, type MessageKey } from '../i18n';
-import { firstLetter, seeded } from '../lotus';
+import { firstLetter } from '../lotus';
 import { useMuhurtham, type RangePreset, type Search } from '../muhurthamStore';
 import { useMhText } from '../muhurthamText';
 import { placeName, type Place } from '../places';

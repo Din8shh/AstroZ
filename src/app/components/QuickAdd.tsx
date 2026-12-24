@@ -17,7 +17,7 @@ import { Icon } from './Icon';
 import { DateBoxes, TimeBoxes, type TimeParts } from './NumberBoxes';
 import { PlaceField } from './PlaceField';
 import { Sheet } from './Sheet';
-import { ArrowIcon } from './SkyGlyphs';
+import { ArrowIcon } from './ArrowIcon';
 import { StarPattern } from './StarPattern';
 import n from '../styles/night.module.css';
 import s from './QuickAdd.module.css';

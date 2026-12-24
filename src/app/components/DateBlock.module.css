@@ -1,6 +1,6 @@
 .block { position: relative; display: flex; align-items: center; gap: 14px; padding-bottom: 9px; border-bottom: 3px double var(--az-ink); }
 .block:focus-within { outline: 3px solid var(--az-sun); outline-offset: 4px; border-radius: 6px; }
-.day { flex: none; font-family: Fraunces, serif; font-weight: 700; font-size: var(--az-date-numeral); line-height: 0.92; color: var(--az-kumkum-ink); font-variant-numeric: tabular-nums; }
+.day { flex: none; font-family: 'AstroZ Clock', Fraunces, serif; font-weight: 700; font-size: var(--az-date-numeral); line-height: 0.92; color: var(--az-kumkum-ink); font-variant-numeric: tabular-nums; }
 .words { display: flex; flex: 1; flex-direction: column; min-width: 0; }
 .vara { font-family: var(--font-display-te); font-size: calc(21px * var(--az-scale-q)); line-height: 1.3; }
 .month { font-size: calc(14px * var(--az-scale)); font-weight: 600; line-height: 1.35; }
