@@ -47,11 +47,10 @@ test('Reveal: keyboard focus reaching the sheet during the animation lands it at
   // Opened again from Family the sky rewinds first (straight from the questions the stars are already in place).
   await page.goto('./#/family');
   await page.getByTestId('person-row').click();
+  // The calculating screen carries data-phase="rewind" too and has no sheet yet: wait for the rewind with its sheet, or
+  // the Tabs are spent on the header before there is anything to reach. Then stop at the first Tab that enters the sheet.
+  await expect(page.locator('[data-phase="rewind"]').filter({ has: page.getByTestId('fact-tile') })).toBeAttached({ timeout: 15_000 });
   const screen = page.locator('[data-phase]').first();
-  await expect(screen).toHaveAttribute('data-phase', 'rewind', { timeout: 15_000 });
-  // The calculating screen carries data-phase="rewind" too and has no sheet yet: wait for the sheet, or the Tabs
-  // are spent on the header before there is anything to reach. Then stop at the first Tab that enters the sheet.
-  await expect(page.getByTestId('fact-tile').first()).toBeAttached();
   for (let i = 0; i < 8 && (await page.locator('main :focus').count()) === 0; i++) await page.keyboard.press('Tab');
   await expect(screen).toHaveAttribute('data-phase', 'reveal');
   await expect(page.locator('main :focus')).toBeInViewport();

@@ -29,11 +29,15 @@ const EMPTY: Draft = { relation: null, name: '', date: null, time: null, timeUnk
 
 type State = {
   draft: Draft | null;
-  /** Where the last finished person was asked for, so Reveal's main button returns there. In memory only. */
-  finished: { id: string; from: string | null } | null;
+  /**
+   * Where the last finished person was asked for, so Reveal's main button returns there. `seen`: their Reveal has been
+   * left once, so opening it again plays the sky like anyone's. In memory only.
+   */
+  finished: { id: string; from: string | null; seen?: true } | null;
   set: (patch: Partial<Draft>) => void;
   begin: (patch?: Partial<Draft>) => void;
   finish: (id: string) => void;
+  see: (id: string) => void;
   reset: () => void;
 };
 
@@ -43,6 +47,7 @@ export const useAsk = create<State>()((set) => ({
   set: (patch) => set((s) => ({ draft: { ...(s.draft ?? EMPTY), ...patch } })),
   begin: (patch = {}) => set({ draft: { ...EMPTY, ...patch }, finished: null }),
   finish: (id) => set((s) => ({ draft: null, finished: { id, from: s.draft?.from ?? null } })),
+  see: (id) => set((s) => (s.finished?.id === id ? { finished: { ...s.finished, seen: true } } : s)),
   reset: () => set({ draft: null, finished: null }),
 }));
 

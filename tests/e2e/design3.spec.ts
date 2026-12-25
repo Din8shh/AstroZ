@@ -102,14 +102,18 @@ test.describe('Wave A · the sky asks', () => {
   test.beforeEach(async ({ page }) => { await page.clock.install({ time: at('13:13') }); await firstRun(page); await page.getByTestId('invite-go').click(); });
 
   test('one question a step; skip on every step; no birthplace filled in', async ({ page }) => {
-    for (const next of ['ask-next', 'ask-next', 'ask-next', 'ask-next']) {
+    // In their order, each waiting for its own field: a step change is asynchronous.
+    const typed = async (label: string, keys: string) => { await expect(page.getByLabel(label, { exact: true })).toBeFocused(); await page.keyboard.type(keys); };
+    for (const answer of [
+      () => page.getByRole('button', { name: 'Me', exact: true }).click(),
+      () => askInput(page).fill('Meghana'),
+      () => typed('Day', MEGHANA.date),
+      () => typed('Hour', MEGHANA.time),
+    ]) {
       await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
       await expect(page.getByTestId('ask-skip')).toBeVisible();
-      if (await page.getByRole('button', { name: 'Me', exact: true }).count()) await page.getByRole('button', { name: 'Me', exact: true }).click();
-      else if (await page.getByLabel('Day').count()) { await expect(page.getByLabel('Day')).toBeFocused(); await page.keyboard.type(MEGHANA.date); }
-      else if (await page.getByLabel('Hour').count()) { await expect(page.getByLabel('Hour')).toBeFocused(); await page.keyboard.type(MEGHANA.time); }
-      else await askInput(page).fill('Meghana');
-      await page.getByTestId(next).click();
+      await answer();
+      await page.getByTestId('ask-next').click();
     }
     await expect(askInput(page)).toHaveValue('');
     await expect(page.getByTestId('ask-skip')).toBeVisible();

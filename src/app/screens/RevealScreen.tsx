@@ -59,6 +59,7 @@ export function RevealScreen({ id }: { id: string }) {
   const birthPlace = usePlace(profile?.birth?.placeId ?? '');
   // The person has just been asked about: where from, and the stars are already in place.
   const [asked] = useState(() => { const f = useAsk.getState().finished; return f?.id === id ? f : null; });
+  useEffect(() => () => useAsk.getState().see(id), [id]);
   const [elder, setElder] = useState(false);
   // Offered once, at the end of the first chart, where the phone can do it.
   const canInstall = useInstall((st) => st.how !== null);
@@ -78,7 +79,7 @@ export function RevealScreen({ id }: { id: string }) {
   const ready = state.status === 'ready';
   const animated = ready && !!state.chart && !!profile?.birth;
   const [run, setRun] = useState(0);
-  const landed = !!asked && run === 0;
+  const landed = !!asked && !asked.seen && run === 0;
   const [phase, setPhase] = useState<SkyPhase>(landed ? 'reveal' : 'rewind');
   const [k, setK] = useState(landed ? 1 : 0);
   const timers = useRef<{ raf: number; ids: number[] }>({ raf: 0, ids: [] });
