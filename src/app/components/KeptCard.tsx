@@ -1,11 +1,12 @@
 // One thing kept on Today (Design 3.0, boards Page-One, Page-Three, Kept-All): the days to go, what it is, who it is for
-// and when. Days are counted only to something to look forward to: Elinati Shani shows the date it ends and no count.
+// and when. Days are counted only to something to look forward to: Elinati Shani, and a Guru balam that is here now, show
+// the date they end and no count.
 import type { ReactNode } from 'react';
 import { chipDate, daysBetween, shortDate, shortDateYear } from '../dates';
 import { useT, type MessageKey } from '../i18n';
-import { keptDate, useKept, type Kept } from '../keptStore';
+import { keptHref, openKept } from '../keptLink';
+import { keptDate, type Kept } from '../keptStore';
 import { useProfiles } from '../profiles';
-import { hrefFor } from '../router';
 import { useSettings } from '../store/settings';
 import { Icon } from './Icon';
 import s from './Kept.module.css';
@@ -22,6 +23,14 @@ const Ringed = () => (
   </svg>
 );
 
+/** Guru balam while it is here: the small diya of its road. */
+const Diya = () => (
+  <svg width="40" height="40" viewBox="-20 -22 40 40" aria-hidden="true">
+    <path d="M0-16c4.5 6.5 6 10 0 15.5-6-5.5-4.5-9 0-15.5Z" fill="var(--az-sun)" stroke="var(--az-ink)" strokeWidth="1.5" strokeLinejoin="round" />
+    <path d="M-13 3h26c-1 7-6.5 9.5-13 9.5S-12 10-13 3Z" fill="none" stroke="var(--az-ink)" strokeWidth="1.7" strokeLinejoin="round" />
+  </svg>
+);
+
 function KeptWords({ x, today }: { x: Kept; today: string }) {
   const t = useT();
   const lang = useSettings((st) => st.lang);
@@ -30,11 +39,11 @@ function KeptWords({ x, today }: { x: Kept; today: string }) {
   const who = ids.flatMap((id) => people.find((p) => p.id === id)?.name ?? []).join(' + ');
   const days = daysBetween(today, keptDate(x));
   const line = x.kind === 'muhurtham' ? `${chipDate(x.start.date, lang)} · ${x.start.time.slice(0, 5)} – ${x.end.time.slice(0, 5)}${x.end.date !== x.start.date ? `, ${shortDate(x.end.date, lang)}` : ''}`
-    : x.kind === 'guru-balam' ? t('kept.returns', { date: shortDateYear(x.date, lang) }) : t('today.until', { time: shortDateYear(x.date, lang) });
+    : x.kind === 'guru-balam' && !x.ends ? t('kept.returns', { date: shortDateYear(x.date, lang) }) : t('today.until', { time: shortDateYear(x.date, lang) });
   return (
     <>
       <span className={s.count}>
-        {x.kind === 'shani' ? <Ringed />
+        {x.kind === 'shani' ? <Ringed /> : x.kind === 'guru-balam' && x.ends ? <Diya />
           : days === 0 ? <b className={s.now}>{t('nav.today')}</b>
           : <><b className={s.number} data-long={days > 999 || undefined}>{days}</b><span className={s.unit}>{t(days === 1 ? 'kept.day' : 'kept.days')}</span></>}
       </span>
@@ -49,13 +58,8 @@ function KeptWords({ x, today }: { x: Kept; today: string }) {
 
 /** The card on Today: a way back to where it was kept from. */
 export function KeptCard({ x, today, rise }: { x: Kept; today: string; rise: boolean }) {
-  const href = x.kind === 'muhurtham' ? hrefFor('wishes', x.base, x.date) : hrefFor('wishes', x.kind);
-  const open = () => {
-    if (x.kind === 'muhurtham') useKept.getState().open(x.id);
-    else void useProfiles.getState().setActive(x.personId);
-  };
   return (
-    <a className={rise ? `${s.card} ${s.rise}` : s.card} href={href} data-testid="kept-card" data-kind={x.kind} onClick={open}>
+    <a className={rise ? `${s.card} ${s.rise}` : s.card} href={keptHref(x)} data-testid="kept-card" data-kind={x.kind} onClick={() => openKept(x)}>
       <KeptWords x={x} today={today} />
       <span className={s.go}><Icon name="chevron-right" size={20} /></span>
     </a>

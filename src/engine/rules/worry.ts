@@ -40,10 +40,13 @@ export type Answer = {
   next?: number;
   ashtama?: { until: number; breaks: Piece[] };
   stays: Stay[];
+  /** What the long view lists: every stretch with Guru balam, or every named stretch of Shani, in order. */
+  stretches: Stretch[];
   todos: { id: string }[];
   remedies: string[];
   reasons: Reason[];
 };
+export type Stretch = Piece & { kind: StretchKind };
 
 export const worryRule = (kind: WorryKind) => table.kinds[kind];
 /** The houses the question is about, from gochara.json. */
@@ -107,10 +110,17 @@ export function worryAnswer(kind: WorryKind, janmaRasi: number, rasiStays: RasiS
     const ledger: LedgerRow[] = on
       ? [{ kind: 'with', pieces: [piece(here)], state: 'here' }, between(here.end, first.start, 'ahead'), { kind: 'with', pieces: [piece(first)], state: 'ahead' }]
       : [between(last?.end ?? here.start, first.start, 'here'), { kind: 'with', pieces: [piece(first)], state: 'ahead' }, { kind: 'with', pieces: [piece(second)], state: 'ahead' }];
-    return { ...shown(on ? 'with' : 'away'), now: here, date: on ? here.end : first.start, soon: on && here.end - now <= table.soonDays, ...(on && { returns: first.start }), ledger, stays, reasons };
+    const stretches = stays.flatMap((s): Stretch[] => (s.kind === 'with' ? [{ start: s.start, end: s.end, kind: s.kind }] : []));
+    return { ...shown(on ? 'with' : 'away'), stretches, now: here, date: on ? here.end : first.start, soon: on && here.end - now <= table.soonDays, ...(on && { returns: first.start }), ledger, stays, reasons };
   }
 
   const runs = runsOf(stays, 'elinati');
+  // Guru's gaps are each a line of their own, because a wedding date can fall in one. Shani's short breaks are not.
+  const named = (list: Stay[], k: StretchKind) => runsOf(list, k).map(({ start, end }): Stretch => ({ start, end, kind: k }));
+  const slow = (['elinati', 'ashtama', 'ardhashtama'] as const).flatMap((k) => named(stays, k));
+  // A supportive house that Shani only steps back into belongs to the slow stretch around it, so no two stretches overlap.
+  const support = named(stays.filter((x) => !slow.some((r) => r.start <= x.start && x.end <= r.end)), 'support');
+  const stretches = [...slow, ...support].sort((a, b) => a.start - b.start);
   const run = at(runs, now);
   if (run) {
     const pause = here.kind === 'elinati' ? undefined : breaksOf(run.pieces, now).find((b) => b.start <= now);
@@ -120,12 +130,12 @@ export function worryAnswer(kind: WorryKind, janmaRasi: number, rasiStays: RasiS
       const pieces = run.pieces.filter((p) => p.part === n).map(({ start, end }) => ({ start, end }));
       return { kind: 'elinati', part: n, pieces, state: n === part ? 'here' : pieces.some((p) => p.start > now) ? 'ahead' : 'passed' };
     });
-    return { ...shown(pause ? 'pause' : 'in'), now: here, date: run.end, soon: false, part, run: { start: run.start, end: run.end }, ...(pause && { pause }), ledger, stays, reasons };
+    return { ...shown(pause ? 'pause' : 'in'), now: here, date: run.end, soon: false, part, run: { start: run.start, end: run.end }, ...(pause && { pause }), ledger, stays, stretches, reasons };
   }
   const ashtama = table.nameAshtama ? at(runsOf(stays, 'ashtama'), now) : undefined;
   const next = runs.find((r) => r.start > now);
   return {
-    ...shown('out'), now: here, soon: false, ledger: [], stays, reasons,
+    ...shown('out'), now: here, soon: false, ledger: [], stays, stretches, reasons,
     ...(next && { next: next.start }),
     ...(ashtama && { ashtama: { until: ashtama.end, breaks: breaksOf(ashtama.pieces, now) } }),
   };

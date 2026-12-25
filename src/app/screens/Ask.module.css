@@ -1,54 +1,42 @@
-/* The five questions (Design 3.0, boards Ask-*). The question and its field keep to the top; the sky's answer takes
-   what is left. Shared pieces are in styles/night.module.css. */
-.screen { --az-ask-dawn: linear-gradient(180deg, #141038 0%, #2b2370 34%, #3b3c82 50%, #8a4a72 74%, #f29c5e 100%); transition: color var(--az-dur-slow) linear; }
-.layers, .layers > div { position: absolute; inset: 0; pointer-events: none; }
-.fade { animation: global(az-fade) var(--az-motion-sky-turn) linear; }
+/* The Ask tab (design/handoff-3, boards Ask-*). The sky is fixed behind, down to the bottom of the phone; the two moods
+   cross over by opacity alone. Everything fits a 360 × 740 screen: the cards take the height that is left. */
+.main { --fg: 255, 246, 230; --az-focus: var(--az-sun); --az-chip-bg: rgba(var(--fg), 0.1); --az-chip-line: rgba(var(--fg), 0.26); --az-on-chip: var(--az-starlight); position: relative; display: flex; flex: 1; flex-direction: column; gap: 12px; padding: 0 18px 12px; color: var(--az-starlight); }
+.main > *:not(.sky) { position: relative; z-index: 1; animation: none; }
+.main > .sky { animation: none; }
+.sky { position: fixed; top: 0; left: 50%; z-index: 0; width: min(100%, 480px); height: 100lvh; overflow: hidden; transform: translateX(-50%); pointer-events: none; }
+.night, .light { position: absolute; inset: 0; }
+.night { background: radial-gradient(130% 60% at 50% 25%, #2b2370 0%, #141038 60%, #0b0a26 100%); }
+.light { background: var(--az-sky-firstlight); opacity: 0; transition: opacity var(--az-motion-mood) var(--az-ease-out); }
+.light[data-on] { opacity: 1; }
 
-.field { margin-top: 14px; }
-.next { margin-top: 14px; }
-.boxes { margin-top: 8px; }
-.search { margin-top: 12px; }
-.pair { margin-top: 10px; }
-.used { margin-top: 14px; }
-.timeRow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 12px; }
-.part { flex: 1; min-width: 0; line-height: 1.25; }
+.head { margin: 0 -18px; }
+.title { margin: -2px 0 0; font-family: var(--az-font-display); font-weight: var(--fw-display); font-size: min(calc(27px * var(--az-scale-q)), 7.7vw); line-height: 1.25; }
 
-.reply { position: relative; flex: 1 1 auto; }
-.reply svg { pointer-events: none; }
-.centre { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 12px 0; }
-/* Drawings only: their glow reaches over the button above and must not catch its taps. */
-.centre > svg { flex: none; max-width: 100%; pointer-events: none; }
-.gender { margin-bottom: 7px; text-align: center; opacity: 0.9; }
-.mid { justify-content: center; }
-.hint { max-width: 270px; text-align: center; line-height: 1.45; opacity: 0.88; text-wrap: balance; }
-.moon { overflow: visible; margin-bottom: -6px; }
+.switch { display: grid; grid-template-columns: 1fr 1fr; padding: 3px; border-radius: var(--az-radius-pill); border: 1px solid rgba(var(--fg), 0.26); background: rgba(var(--fg), 0.1); }
+.switch a { position: relative; display: flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 10px; border-radius: var(--az-radius-pill); color: inherit; font-size: calc(15px * var(--az-scale)); font-weight: 600; line-height: 1.2; text-align: center; text-decoration: none; transition: background-color 200ms ease; }
+.switch a[aria-current] { background: var(--az-sun); color: var(--az-sky-ink); }
+.main[data-mood='mind'] .switch a[aria-current] { background: var(--az-starlight); }
+.dot { position: absolute; right: 14px; top: 9px; width: 10px; height: 10px; border-radius: 50%; background: #ff5a6a; border: 2px solid #241d5e; }
 
-/* Step 4: the arc hangs in the sky below the buttons, a little lower where there is room. */
-.arc { min-height: 372px; margin-top: clamp(16px, calc(100dvh - 794px), 50px); }
-.arc > :not(:first-child) { position: absolute; left: 0; right: 0; text-align: center; pointer-events: none; }
-.clock { top: 104px; font-size: 44px; line-height: 1.1; }
-.turns { top: 112px; padding: 0 96px; }
-.drag { top: 244px; padding: 0 60px; opacity: 1 !important; }
-.drag span { display: inline-block; padding: 5px 14px; border-radius: 16px; background: rgba(20, 14, 44, 0.42); }
-.light .drag span { background: none; }
-.approx { top: 116px; padding: 0 96px; font-size: calc(24px * var(--az-scale-q)); }
-.unknownNote { top: 218px; left: 30px !important; right: 30px !important; padding: 10px 12px; border-radius: 16px; background: rgba(20, 16, 56, 0.86); opacity: 1 !important; }
+.people { display: flex; align-items: center; gap: 8px; }
+.chips { display: flex; flex: 1; gap: 8px; min-width: 0; margin: -4px 0 -4px -18px; padding: 4px 14px 4px 18px; overflow-x: auto; scrollbar-width: none; -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 14px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 14px), transparent); }
+.chips::-webkit-scrollbar { display: none; }
+.chips button { flex: none; min-height: 44px; padding: 0 16px; border-radius: var(--az-radius-pill); border: 1px solid rgba(var(--fg), 0.26); background: rgba(var(--fg), 0.1); color: inherit; font: inherit; font-size: calc(15px * var(--az-scale)); font-weight: 600; line-height: 1.2; cursor: pointer; }
+.chips button[aria-pressed='true'] { border-color: var(--az-starlight); background: var(--az-starlight); color: var(--az-sky-ink); }
+.add.add { border-style: dashed; border-color: rgba(var(--fg), 0.55); }
+.addFirst, .last { display: flex; align-items: center; gap: 12px; border: 1px solid rgba(var(--fg), 0.26); background: rgba(var(--fg), 0.1); color: inherit; text-decoration: none; }
+.addFirst { min-height: 56px; padding: 6px 14px 6px 8px; border-radius: 28px; }
+.words { flex: 1; min-width: 0; }
+.words b { display: block; font-size: calc(15px * var(--az-scale)); font-weight: 600; line-height: 1.35; }
+.words small { display: block; font-size: calc(13px * var(--az-scale)); line-height: 1.35; }
 
-/* Step 5. */
-.dawn { min-height: 260px; padding-top: 60px; }
-.sunrise { font-size: 52px; line-height: 1.15; }
-.offline { display: flex; align-items: center; justify-content: center; min-height: 150px; }
-.off { display: inline-flex; align-items: center; gap: 8px; }
-.off svg { flex: none; }
-.sunUp { position: absolute; left: 0; bottom: 36px; width: 100%; height: 120px; overflow: visible; pointer-events: none; animation: global(az3-sunup) var(--az-motion-sky-turn) var(--az-ease-out) backwards; }
+.plans { display: flex; flex: 1; flex-direction: column; gap: 10px; min-height: 0; }
+.pair { display: grid; flex: 1 1 140px; grid-template-columns: 1fr 1fr; gap: 10px; min-height: 140px; max-height: 204px; }
+:global(.az-elder) .pair { max-height: none; }
+.last { flex: none; min-height: 60px; padding: 6px 12px 6px 16px; border-radius: 20px; }
+.last small { font-size: calc(14px * var(--az-scale)); }
+.last svg { flex: none; }
 
-/* The stars settle. */
-.settling h1 { font-weight: 400; }
-.settling { flex: 1; display: flex; flex-direction: column; justify-content: center; padding-top: 300px; }
-.settleDate { margin-top: 6px !important; font-size: calc(38px * var(--az-scale-q)); line-height: 1.3; }
-.settleTime { font-size: calc(19px * var(--az-scale-q)); opacity: 0.88; }
-
-@media (max-height: 799px) {
-  .centre { gap: 8px; padding: 0; }
-  .dawn { padding-top: 34px; }
-}
+.minds { display: grid; flex: 1; grid-template-columns: 1fr 1fr; grid-auto-rows: minmax(158px, 1fr); gap: 10px; min-height: 0; max-height: 404px; margin: 0; padding: 0; list-style: none; }
+:global(.az-elder) .minds { max-height: none; }
+.minds li { display: flex; min-width: 0; animation: global(az-fade) var(--az-motion-mood) var(--az-ease-out) backwards; }

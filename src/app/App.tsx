@@ -9,6 +9,7 @@ import { UpdateToast } from './components/UpdateToast';
 import { PullToRefresh } from './components/PullToRefresh';
 import { ScreenBoundary } from './components/ScreenBoundary';
 import { TodayScreen } from './screens/TodayScreen';
+import type { WorryKind } from '../engine/api';
 import type { Lang } from './types';
 // Full-screen flows load on demand (smaller first download; every chunk is precached for offline use).
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -24,6 +25,8 @@ const MuhurthamDetailScreen = lazyNamed(() => import('./screens/MuhurthamDetailS
 const NewHouseScreen = lazyNamed(() => import('./screens/NewHouseScreen'), 'NewHouseScreen') as ComponentType;
 const JobScreen = lazyNamed(() => import('./screens/JobScreen'), 'JobScreen') as ComponentType;
 const IncomeScreen = lazyNamed(() => import('./screens/IncomeScreen'), 'IncomeScreen') as ComponentType;
+const WorryScreen = lazyNamed(() => import('./screens/WorryScreen'), 'WorryScreen') as ComponentType<{ kind: WorryKind }>;
+const WorryRoadScreen = lazyNamed(() => import('./screens/WorryRoadScreen'), 'WorryRoadScreen') as ComponentType<{ kind: WorryKind }>;
 const FutureDetailScreen = lazyNamed(() => import('./screens/FutureDetailScreen'), 'FutureDetailScreen') as ComponentType<{ personId: string; start: string; end: string }>;
 const InfoScreen = lazyNamed(() => import('./screens/InfoScreen'), 'InfoScreen') as ComponentType<{ page: 'method' | 'privacy' | 'disclaimer' }>;
 // Kept out of the first download too, so Today, the start screen, paints sooner: Welcome shows once, on a first
@@ -45,6 +48,7 @@ export function prefetchTabs(): void {
 }
 import s from './App.module.css';
 
+const WORRIES: WorryKind[] = ['guru-balam', 'shani'];
 /** Screens opened from a tab, with their own header. */
 function subScreen(r: Route) {
   if (r.tab === 'wishes' && r.rest[0] === 'marriage') return r.rest[1] === 'result' ? <MatchResultScreen /> : <MatchPickScreen />;
@@ -53,6 +57,9 @@ function subScreen(r: Route) {
   if (r.tab === 'wishes' && r.rest[0] === 'job') return <JobScreen />;
   if (r.tab === 'wishes' && r.rest[0] === 'income') return <IncomeScreen />;
   if (r.tab === 'wishes' && r.rest[0] === 'house') return isDate(r.rest[1]) ? <MuhurthamDetailScreen key={r.rest[1]} date={r.rest[1]} base="house" /> : <NewHouseScreen />;
+  // A worry is asked for whoever is chosen on its screen: the route names the question, never the person.
+  const worry = r.tab === 'wishes' && WORRIES.find((k) => k === r.rest[0]);
+  if (worry) return r.rest[1] === 'road' ? <WorryRoadScreen key={worry} kind={worry} /> : <WorryScreen key={worry} kind={worry} />;
   // Future detail: a random profile id and the period's dates only.
   if (r.tab === 'future' && r.rest.length === 3 && isDate(r.rest[1]) && isDate(r.rest[2])) return <FutureDetailScreen key={r.rest.join('/')} personId={r.rest[0]!} start={r.rest[1]} end={r.rest[2]} />;
   if (r.tab === 'more' && (r.rest[0] === 'method' || r.rest[0] === 'privacy' || r.rest[0] === 'disclaimer')) return <InfoScreen key={r.rest[0]} page={r.rest[0]} />;

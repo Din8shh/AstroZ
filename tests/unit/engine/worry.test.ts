@@ -9,7 +9,7 @@ import type { BirthInput, WorryAnswer, WorryKind, WorryReading } from '../../../
 import { createEngine } from '../../../src/engine/core/engine';
 import { resolveLocal, toLocal } from '../../../src/engine/core/time';
 import { rasiStays } from '../../../src/engine/core/worry';
-import { runsOf, staysFrom, worryAnswer, type RasiStay } from '../../../src/engine/rules/worry';
+import { runsOf, staysFrom, worryAnswer, worryHouses, type RasiStay } from '../../../src/engine/rules/worry';
 import { loadEphemeris, type Ephemeris } from '../../../src/engine/ephemeris';
 
 const IST = 'Asia/Kolkata';
@@ -203,7 +203,33 @@ describe('for every rasi, over thirty years', () => {
   });
 });
 
+describe('the long view', () => {
+  it('lists every stretch with Guru balam, and the named ones of Shani with their short breaks counted in', async () => {
+    const g = only(await ask('guru-balam', 'kiran')), s = only(await ask('shani', 'amma'));
+    expect(g.stretches.map((x) => x.start.date)).toEqual(g.stays.filter((x) => x.kind === 'with').map((x) => x.start.date));
+    const run = s.stretches.find((x) => x.kind === 'elinati')!;
+    expect([run.start.date, run.end.date]).toEqual([s.run!.start.date, s.run!.end.date]);
+    expect(new Set(s.stretches.map((x) => x.kind))).toEqual(new Set(['elinati', 'ashtama', 'ardhashtama', 'support']));
+    for (const list of [g.stretches, s.stretches]) expect(list.map((x) => x.start.jdUt)).toEqual(list.map((x) => x.start.jdUt).sort((a, b) => a - b));
+  });
+
+  it('puts a date in one stretch only, from every rasi', async () => {
+    const jd = (date: string) => resolveLocal({ date, tz: IST }).jdUt;
+    const stays = rasiStays(await loadEphemeris(), 'saturn', jd('2014-01-01'), jd('2060-01-01'));
+    for (let rasi = 1; rasi <= 12; rasi += 1) {
+      const all = worryAnswer('shani', rasi, stays, jd('2026-12-24')).stretches;
+      for (let i = 1; i < all.length; i += 1) expect(all[i]!.start, `rasi ${rasi}`).toBeGreaterThanOrEqual(all[i - 1]!.end - 1e-6);
+    }
+  });
+});
+
 describe('tables/worries.json', () => {
+  it('the words name the same houses as gochara.json', () => {
+    const inWords = (key: 'worry.guru.why1' | 'worry.shani.why1') => en[key].match(/\d+/g)!.map(Number);
+    expect(inWords('worry.guru.why1')).toEqual(worryHouses('guru-balam'));
+    expect([...inWords('worry.shani.why1')].sort()).toEqual([...worryHouses('shani')].sort());
+  });
+
   it('shows good, mixed or no stamp, with free remedies and to-dos that have words', () => {
     const ids = new Set(remedies.items.filter((r) => r.free).map((r) => r.id));
     for (const kind of Object.values(table.kinds)) {

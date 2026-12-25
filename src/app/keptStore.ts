@@ -21,7 +21,7 @@ export type KeptMuhurtham = {
   peopleIds: string[];
   door?: Door;
 };
-/** The day Guru balam comes back, or the day Elinati Shani ends, for one person. */
+/** The day Guru balam comes back or moves on, or the day Elinati Shani ends, for one person. */
 export type KeptWorry = {
   kind: 'guru-balam' | 'shani';
   id: string;
@@ -29,6 +29,8 @@ export type KeptWorry = {
   /** The rasi the date was worked out for: once the birth details change, the date no longer holds. */
   rasi: number;
   date: string;
+  /** Guru balam is with the person and the date is its last day: shown, and never counted down to. */
+  ends?: true;
 };
 export type Kept = (KeptMuhurtham | KeptWorry) & { /** Its card has risen into Today once. */ seen?: true };
 
@@ -83,14 +85,14 @@ export const keptDate = (x: Kept) => (x.kind === 'muhurtham' ? x.start.date : x.
 
 /**
  * What still belongs on Today. A muhurtham and Elinati Shani leave the day after their date, Guru balam when its date
- * arrives. A person who was removed, or whose birth details changed, takes a kept worry along.
+ * arrives, or the day after it moved on. A person who was removed, or whose birth details changed, takes a kept worry along.
  * Soonest first; Elinati Shani comes last whatever its date, because it is not something to look forward to.
  */
 export function keptNow(items: Kept[], people: Profile[], today: string): Kept[] {
   return items
     .filter((x) => {
       if (x.kind === 'muhurtham') return today <= x.start.date;
-      return people.find((p) => p.id === x.personId)?.derived?.rasi === x.rasi && (x.kind === 'guru-balam' ? today < x.date : today <= x.date);
+      return people.find((p) => p.id === x.personId)?.derived?.rasi === x.rasi && (x.kind === 'guru-balam' && !x.ends ? today < x.date : today <= x.date);
     })
     .sort((a, b) => Number(a.kind === 'shani') - Number(b.kind === 'shani') || (keptDate(a) < keptDate(b) ? -1 : keptDate(a) > keptDate(b) ? 1 : 0));
 }

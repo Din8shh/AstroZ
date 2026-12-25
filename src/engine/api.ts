@@ -306,6 +306,8 @@ export type WorryAnswer = {
   ashtama?: { until: LocalTime; breaks: WorryPiece[] };
   /** Every stay that touches the long view. */
   stays: WorryStay[];
+  /** The same as whole stretches: each one with Guru balam, or each named one of Shani with its short breaks counted in. */
+  stretches: (WorryPiece & { kind: StretchKind })[];
   view: { start: string; end: string; years: number };
   todos: { id: string }[];
   remedies: string[];

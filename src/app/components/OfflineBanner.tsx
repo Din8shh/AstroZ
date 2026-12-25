@@ -9,7 +9,7 @@ function subscribe(cb: () => void) {
   return () => { window.removeEventListener('online', cb); window.removeEventListener('offline', cb); };
 }
 
-const useOnline = () => useSyncExternalStore(subscribe, () => navigator.onLine, () => true);
+export const useOnline = () => useSyncExternalStore(subscribe, () => navigator.onLine, () => true);
 
 export function OfflineBanner() {
   const online = useOnline();

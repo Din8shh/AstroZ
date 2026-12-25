@@ -92,6 +92,7 @@ export function worry(e: Ephemeris, staysOf: (planet: 'jupiter' | 'saturn', from
       ...(a.next !== undefined && { next: L(a.next) }),
       ...(a.ashtama && { ashtama: { until: L(a.ashtama.until), breaks: a.ashtama.breaks.map(piece) } }),
       stays: a.stays.filter((s) => s.end > start && s.start < end).map(stay),
+      stretches: a.stretches.filter((x) => x.end > start && x.start < end).map((x) => ({ ...piece(x), kind: x.kind })),
       view: { start: L(start).date, end: L(end).date, years: view.years },
       todos: a.todos, remedies: a.remedies, reasons: a.reasons,
     };
