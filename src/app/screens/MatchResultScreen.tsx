@@ -3,9 +3,11 @@
 // calm dosha rows, name strength, to-dos, the muhurtham link, sharing and the disclaimer.
 // Every sentence is a content template filled from the reading's reasons; the engine returns no prose.
 import { useEffect, useMemo, useState, type CSSProperties } from 'react';
+import { seeded } from '../skyShapes';
 import type { KootaResult, MatchReading } from '../../engine/api';
 import { Button, buttonClass } from '../components/Button';
 import { CoupleHero } from '../components/CoupleHero';
+import { GuruRow } from '../components/Door';
 import { DoshaCallout } from '../components/DoshaCallout';
 import { Icon } from '../components/Icon';
 import { KootaLotus } from '../components/KootaLotus';
@@ -18,9 +20,9 @@ import { WhyLink, WhySheet, type Factor } from '../components/WhySheet';
 import { prefersReducedMotion } from '../hooks/useDayTime';
 import { useMatchReading, useNames } from '../hooks/useEngine';
 import { useName, useT, type MessageKey } from '../i18n';
-import { formatScore, PETAL_COLOURS, seeded, showerPetals, summaryPicks } from '../lotus';
-import { useMatch } from '../matchStore';
-import { useProfiles } from '../profiles';
+import { formatScore, PETAL_COLOURS, showerPetals, summaryPicks } from '../lotus';
+import { useMatch, usualPair } from '../matchStore';
+import { useProfiles, type Profile } from '../profiles';
 import { hrefFor } from '../router';
 import { drawShareCard, shareOrSave, type ShareCardData } from '../share';
 import { useSettings } from '../store/settings';
@@ -45,9 +47,15 @@ export function MatchResultScreen() {
   const profiles = useProfiles((st) => st.profiles);
   const bride = profiles.find((p) => p.id === m.brideId);
   const groom = profiles.find((p) => p.id === m.groomId);
+  // Opened without choosing (a reload, or a way in from elsewhere): the pair this phone would have offered.
+  const { basis, brideId, groomId, pair, assign } = m;
+  useEffect(() => {
+    const usual = basis === 'chart' && !brideId && !groomId && pair !== undefined ? usualPair(profiles, pair) : null;
+    if (usual) { assign('bride', usual.brideId); assign('groom', usual.groomId); }
+  }, [basis, brideId, groomId, pair, assign, profiles]);
   const state = useMatchReading({ basis: m.basis, bride, groom, brideName: m.brideName, groomName: m.groomName, brideChoice: m.brideChoice, groomChoice: m.groomChoice });
 
-  if (state.status === 'ready') return <Result r={state.reading} />;
+  if (state.status === 'ready') return <Result r={state.reading} people={basis === 'chart' && bride && groom ? [bride, groom] : []} />;
   return (
     <div className={s.screen}>
       <section className={s.hero}>
@@ -106,7 +114,7 @@ function PetalShower() {
   );
 }
 
-function Result({ r }: { r: MatchReading }) {
+function Result({ r, people }: { r: MatchReading; people: Profile[] }) {
   const t = useT();
   const name = useName();
   const lang = useSettings((st) => st.lang);
@@ -291,6 +299,16 @@ function Result({ r }: { r: MatchReading }) {
               whyLabel={why} onWhy={() => setSheet({ kind: 'dosha', id: 'vedha' })} />
           </div>
         </section>
+
+        {people.length ? (
+          <section className={s.section} aria-labelledby="door-h" data-testid="door-section">
+            <div>
+              <h2 className={s.h2} id="door-h">{t('door.title')}</h2>
+              <p className={s.sub}>{t('door.sub')}</p>
+            </div>
+            <div>{people.map((p) => <GuruRow key={p.id} person={p} />)}</div>
+          </section>
+        ) : null}
 
         {!namesBasis && r.peruBalam ? (
           <section className={s.peru} data-testid="peru">

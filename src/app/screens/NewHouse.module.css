@@ -1,0 +1,29 @@
+/* New house on the answer form (Design 3.0, boards House-*). */
+.ask { margin: 0; font-size: calc(15px * var(--az-scale)); font-weight: 600; line-height: 1.35; text-align: center; }
+.failed { margin: 8px 0 0; font-size: calc(16px * var(--az-scale)); line-height: 1.45; }
+.answer { margin-top: 2px; animation: global(az-fade) 160ms ease-out; }
+.answer, .rest { transition: opacity 160ms ease; }
+.answer[data-old], .rest[data-old] { opacity: 0.4; }
+.reason { display: flex; align-items: center; gap: 8px; margin: 3px 0 0; font-size: calc(15px * var(--az-scale)); font-weight: 600; line-height: 1.45; }
+.reason svg { flex: none; color: var(--az-mixed-night); }
+.num { font-family: var(--az-font-numerals); }
+
+.summary { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 52px; padding: 6px 14px; border: 1.5px solid var(--az-line-strong); border-radius: 16px; background: var(--az-surface); color: inherit; font: inherit; font-size: calc(15px * var(--az-scale)); line-height: 1.4; text-align: left; cursor: pointer; }
+.summary > span:not(:global(.az-sr)) { flex: 1; min-width: 0; }
+.summary svg { flex: none; }
+.form { display: flex; flex-direction: column; gap: 18px; padding: 16px 0 4px; animation: global(az-fade) 200ms ease-out; }
+
+.rest { display: flex; flex-direction: column; gap: 20px; }
+.sub { margin: 0 0 8px !important; font-size: calc(14px * var(--az-scale)); line-height: 1.45; color: var(--az-ink-muted); }
+.why { margin: 4px 0 12px !important; }
+.ranked { margin-top: 10px !important; padding: 0; border-top: 1px solid var(--az-line); list-style: none; }
+.ranked li { border-bottom: 1px solid var(--az-line); }
+.ranked a { display: flex; align-items: center; gap: 12px; min-height: 58px; padding: 5px 0; color: inherit; text-decoration: none; }
+.rank { width: 20px; font-family: var(--az-font-numerals); font-size: calc(18px * var(--az-scale)); font-weight: 600; text-align: center; }
+.date { flex: 1; min-width: 0; }
+.date b { display: block; font-size: calc(15px * var(--az-scale)); font-weight: 600; line-height: 1.35; }
+.date > span { display: block; font-size: calc(14px * var(--az-scale)); line-height: 1.4; color: var(--az-ink-muted); }
+.score { min-width: 34px; font-family: var(--az-font-numerals); font-size: calc(14px * var(--az-scale)); font-weight: 600; text-align: right; }
+.foot { margin-top: 8px !important; }
+.last { display: flex; flex-direction: column; gap: 12px; }
+.ways { display: flex; justify-content: space-between; gap: 16px; }

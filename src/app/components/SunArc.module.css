@@ -1,0 +1,18 @@
+/* The birth-time arc sits on the screen's horizon; --fg (night.module.css) turns its lines to ink on a day sky. */
+.arc { position: absolute; inset: 0; pointer-events: none; }
+.svg { position: absolute; top: 0; left: 50%; margin-left: -195px; overflow: visible; }
+.day { fill: none; stroke: rgba(var(--fg), 0.55); stroke-width: 2; }
+.dark { fill: none; stroke: rgba(var(--fg), 0.45); stroke-width: 1.6; stroke-dasharray: 1 7; stroke-linecap: round; }
+.ground { stroke: rgba(var(--fg), 0.55); stroke-width: 1.2; }
+.hour { stroke: rgba(var(--fg), 0.45); stroke-width: 1; }
+.quarter { stroke: rgba(var(--fg), 0.8); stroke-width: 2; }
+.sun { fill: #ffb020; stroke: #fff1c2; stroke-width: 2; }
+.glow { transform-box: fill-box; transform-origin: center; animation: global(az3-glow) 2.8s ease-in-out infinite; }
+.ghost { opacity: 0.42; }
+.ring { fill: none; stroke: rgba(var(--fg), 0.7); stroke-width: 1.4; }
+.rider { pointer-events: auto; cursor: grab; touch-action: none; transform-origin: 195px 196px; transition: transform var(--az-motion-sky-turn) var(--az-ease-out); outline: none; }
+.rider[data-drag] { cursor: grabbing; transition: none; }
+.rider:focus-visible .ring { stroke: var(--az-sun); stroke-width: 3.5; }
+.rise, .set { position: absolute; top: 169px; font-family: var(--az-font-numerals); font-weight: 600; font-size: calc(14.5px * var(--az-scale-q)); line-height: 18px; }
+.rise { left: 8px; }
+.set { right: 8px; }

@@ -193,6 +193,30 @@ Find a pandit or experienced astrologer (AP/TS tradition, amanta) to answer thes
 
 19. Please check that every remedy is traditional, **free**, and calm. These are stotram names, temple visits, fasting "if your health allows", daanam, and colours and days.
 
+**Rules that came with Design 3.0** (Dec 2026). No published source was found for these, so they went in as drawn, each in its own small table that is easy to change:
+
+20. **The next good time of a day** (`good-window.json`). The earliest of Amrita kalam and Abhijit that no avoided period touches, even for a minute. By that strict rule Abhijit is offered on Thursday and Saturday only. Does Abhijit stand above Yamagandam, Gulika and Rahu kalam?
+21. **One mark for a person's day** (`day-glance.json`). Tarabalam and chandrabalam both good: a good day. One of them: mixed. Neither: "go gently". Is that right, and should Janma tara count as good?
+22. **The stamp on Guru balam and Elinati Shani** (`worries.json`). Guru balam with the person is "good", away is "mixed". Elinati Shani running is "mixed", and no stamp when it is not. Should Elinati Shani carry a stamp at all?
+23. **Ashtama Shani** (`worries.json`, `nameAshtama`). It is named, with its dates, only to a person who opened Elinati Shani and is in it. Should it be?
+24. **Shani and Guru dates, Drik Panchang or AstroZ.** See the next section: which one do families around you follow?
+
+### Guru and Shani changing rasi: how AstroZ compares
+
+Guru and Shani move slowly, so a tiny difference in the ayanamsa moves a date by hours. 92 published changes are in `tests/fixtures/ingress-published.json`, and a test compares every one:
+
+| Published by | Rows | Within 2 minutes | The rest |
+|---|---|---|---|
+| panchangbodh | 41 | 40 | one, Shani on 5 Oct 2029, is 2.8 minutes apart |
+| astromitra | 40 | 2 | 2 minutes to 2 hours 28 minutes apart; one, Guru on 10 Sep 2036, falls on another date |
+| Drik Panchang | 11 | **0** | 45 minutes to about 33 hours apart; two, Shani in January and February 2041, fall on another date |
+
+- The three sites do not agree with each other either. Apart from those three rows the date itself is the same everywhere, and the date is what the app shows.
+- The gap to Drik Panchang always goes the same way and is 0.0016° to 0.0117° in Shani's place, which looks like another ayanamsa convention and not an error in the planet. AstroZ has Shani entering Tula on 28 January 2041, 03:10 IST, and back in Kanya on 6 February 2041, 14:53 IST.
+- Drik Panchang is this project's reference for the panchangam, so a person has to choose. Nothing was tuned to make the rows agree: each difference is recorded in the fixture.
+- No published date was found for Guru on 14 June 2031, 28 March 2034, 16 September 2037, 17 January 2038, 11 May 2038 and 7 October 2038, for Shani on 5 April 2039, or for anything after 2043.
+- No row has been confirmed by a person (`verified: false`).
+
 ---
 
 ## 5. Telugu text (A): written by a person, never machine-translated
@@ -202,7 +226,8 @@ Three CSVs are ready. Fill the last column with Telugu.
 | File | Rows | What |
 |---|---|---|
 | `docs/inputs/telugu-design2-drafts.csv` | **39** | Design 2.0 (Dec 2026): Telugu that Claude drafted from the boards, already in the app and marked `$draft` in `te.json`. Rewrite or approve each line: Today's wheel, the Marriage lotus, the Muhurtham calendar, Reveal and Welcome |
-| `docs/inputs/telugu-content.csv` | **217** | App sentences: `verdict` and `match.ask` (marriage overall picture, 49), `todo.safetyNote`, `future` (25), `mhx` muhurtham extras (14), `gochara` (11), `inc` income (11), `job` (10), `mh` (8), `dasha` (8), `method` (8), `settings` (7), `mhr` (6), and smaller groups |
+| `docs/inputs/telugu-design3-borrowed.csv` | **112** | Design 3.0 (Dec 2026): lines that reuse Telugu the app already has, marked `$borrowed` in `te.json`. Nothing was translated. Check that each one reads right in its new place, and write better words only where it does not |
+| `docs/inputs/telugu-content.csv` | **399** | App sentences still shown in English to Telugu readers. Most of them came with Design 3.0: `worry` 63 (Guru balam and Elinati Shani), `future` 30, `ask` 27, `road` 16, `today` 14, `inc` 14, `job` 13, `glance` 10, `kept` 10. Older ones: `verdict` 34, `match` 18, `mhx` 13, `gochara` 11, and smaller groups. **Start with `worry`, `glance` and `verdict`**: they are the answers people read |
 | `docs/inputs/telugu-names.csv` | **141** | Names in tables: samvatsaras (59), koota labels (27), yogas (25), karanas (8), calendar terms (7), tarabalam (6), rasis (5), grahas (2), tithi (1), vara (1) |
 
 Notes for the translator:
@@ -222,7 +247,7 @@ Launch-checklist line: "Installs on Android Chrome + iOS Safari". Run this on **
 | 1 | Open the URL | App opens in Telugu |
 | 2 | Android: ⋮ → *Install app* / iPhone: Share → *Add to Home Screen* | Icon appears on the home screen |
 | 3 | Open from the icon | Full-screen, no browser bar |
-| 4 | Look at Today, Wishes, Future and Family | Each loads |
+| 4 | Look at Today, Ask, Future and Family | Each loads |
 | 5 | Turn on **airplane mode**, close the app fully, reopen it | App still opens; Today still shows panchangam |
 | 6 | Airplane mode off. **Pull down** from the top of Today | Spinner, then the page refreshes |
 | 7 | Toggle English and back | Text switches |

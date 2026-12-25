@@ -1,0 +1,4 @@
+.svg { display: block; overflow: visible; }
+.line { stroke-dasharray: 1; animation: global(az3-draw) 700ms var(--az-ease-inout) backwards; }
+.star { transform-box: fill-box; transform-origin: center; animation: global(az3-pop) 450ms var(--az-ease-spring) backwards; }
+.glow { transform-box: fill-box; transform-origin: center; animation: global(az3-glow) 2.6s ease-in-out infinite; }

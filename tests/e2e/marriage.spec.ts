@@ -1,21 +1,7 @@
-import { expect, test, type Page } from '@playwright/test';
-import { openApp } from './support/start';
+import { expect, test } from '@playwright/test';
+import { addPerson, openApp } from './support/start';
 
 const DESIGN_NOW = new Date('2026-11-21T11:02:00+05:30');
-
-async function addPerson(page: Page, name: string, date: string, time: string | null, city: [string, string], relation: string, gender?: 'Female' | 'Male') {
-  await page.goto('./#/family/new');
-  await page.getByLabel('Name').fill(name);
-  await page.getByLabel('Birth date').fill(date);
-  if (time) await page.getByLabel('Birth time').fill(time);
-  else await page.getByRole('switch', { name: 'Time not known' }).check({ force: true });
-  await page.getByRole('combobox', { name: 'Birthplace' }).fill(city[0]);
-  await page.getByRole('option', { name: new RegExp(city[1]) }).first().click();
-  await page.getByRole('radio', { name: relation, exact: true }).click();
-  if (gender) await page.getByRole('radio', { name: gender, exact: true }).click();
-  await page.getByRole('button', { name: 'Show my chart' }).click();
-  await expect(page.getByRole('heading', { name: 'Your chart is ready' })).toBeVisible({ timeout: 15_000 });
-}
 
 test.beforeEach(async ({ page }) => {
   await page.clock.install({ time: DESIGN_NOW });
@@ -23,12 +9,12 @@ test.beforeEach(async ({ page }) => {
 });
 
 test('match two saved people: dial, eight kootas, doshas, to-dos, disclaimer', async ({ page }) => {
-  await addPerson(page, 'Sravani', '1995-08-14', '05:40', ['Vijay', 'Vijayawada'], 'Me', 'Female');
-  await addPerson(page, 'Kiran', '1993-02-10', '10:15', ['Hyder', 'Hyderabad'], 'Spouse', 'Male');
+  await addPerson(page, { name: 'Sravani', date: '1995-08-14', time: '05:40', city: ['Vijay', 'Vijayawada'], relation: 'Me', gender: 'Female' });
+  await addPerson(page, { name: 'Kiran', date: '1993-02-10', time: '10:15', city: ['Hyder', 'Hyderabad'], relation: 'Spouse', gender: 'Male' });
   await page.goto('./#/wishes');
   await page.getByRole('link', { name: /Marriage matching/ }).click();
-  await expect(page.getByTestId('slot-Bride')).toContainText('Sravani');
-  await expect(page.getByTestId('slot-Groom')).toContainText('Kiran');
+  await expect(page.getByTestId('orb-bride')).toContainText('Sravani');
+  await expect(page.getByTestId('orb-groom')).toContainText('Kiran');
   await page.getByRole('button', { name: 'See the match' }).click();
   await expect(page.getByTestId('guna-score')).toBeVisible({ timeout: 15_000 });
   await expect(page.getByTestId('koota-row')).toHaveCount(8);
@@ -46,8 +32,8 @@ test('match two saved people: dial, eight kootas, doshas, to-dos, disclaimer', a
 });
 
 test('lotus: petals and rows share one selection; Enter on a focused petal selects it', async ({ page }) => {
-  await addPerson(page, 'Sravani', '1995-08-14', '05:40', ['Vijay', 'Vijayawada'], 'Me', 'Female');
-  await addPerson(page, 'Kiran', '1993-02-10', '10:15', ['Hyder', 'Hyderabad'], 'Spouse', 'Male');
+  await addPerson(page, { name: 'Sravani', date: '1995-08-14', time: '05:40', city: ['Vijay', 'Vijayawada'], relation: 'Me', gender: 'Female' });
+  await addPerson(page, { name: 'Kiran', date: '1993-02-10', time: '10:15', city: ['Hyder', 'Hyderabad'], relation: 'Spouse', gender: 'Male' });
   await page.goto('./#/wishes/marriage');
   await page.getByRole('button', { name: 'See the match' }).click();
   await expect(page.getByTestId('koota-petal')).toHaveCount(8, { timeout: 15_000 });
@@ -72,8 +58,8 @@ test('lotus: petals and rows share one selection; Enter on a focused petal selec
 });
 
 test('Why sheet opens for a koota and closes with Escape', async ({ page }) => {
-  await addPerson(page, 'Sravani', '1995-08-14', '05:40', ['Vijay', 'Vijayawada'], 'Me', 'Female');
-  await addPerson(page, 'Kiran', '1993-02-10', '10:15', ['Hyder', 'Hyderabad'], 'Spouse', 'Male');
+  await addPerson(page, { name: 'Sravani', date: '1995-08-14', time: '05:40', city: ['Vijay', 'Vijayawada'], relation: 'Me', gender: 'Female' });
+  await addPerson(page, { name: 'Kiran', date: '1993-02-10', time: '10:15', city: ['Hyder', 'Hyderabad'], relation: 'Spouse', gender: 'Male' });
   // The chosen pair is kept in memory only (never in the URL), so go through the picker.
   await page.goto('./#/wishes/marriage');
   await page.getByRole('button', { name: 'See the match' }).click();

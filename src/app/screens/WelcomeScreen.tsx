@@ -4,7 +4,7 @@
 import { useState } from 'react';
 import { MugguBloom } from '../components/Muggulu';
 import { translate } from '../i18n';
-import { seeded } from '../lotus';
+import { seeded } from '../skyShapes';
 import { useSettings } from '../store/settings';
 import type { Lang } from '../types';
 import s from './Welcome.module.css';

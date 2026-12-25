@@ -1,20 +1,30 @@
 // People saved on this phone. IndexedDB only (CLAUDE.md "Data and privacy"); never in URLs, logs or share cards.
 import { create } from 'zustand';
+import { useAsk } from './askStore';
+import { useKept, type Kept } from './keptStore';
 import { useMatch } from './matchStore';
+import { useMind } from './mindStore';
 import { useMuhurtham } from './muhurthamStore';
+import { forgetWork } from './work';
 import { del, get, set } from 'idb-keyval';
 
 /** Stored relation (SPEC §5). The form's finer labels (son, mother…) come from relation + gender. */
 export type Relation = 'self' | 'spouse' | 'child' | 'parent' | 'other';
 export type Gender = 'f' | 'm' | 'x';
 
+/** `placeKnown: false`: the birthplace was skipped and placeId is the home town, standing in for its clock only. */
+export type Birth = { date: string; time?: string; timeKnown: boolean; placeId: string; placeKnown?: false };
+
 export type Profile = {
   id: string;
   name: string;
   relation: Relation;
-  gender: Gender;
+  /** Absent when it was not answered: the question never blocks (Design 3.0). */
+  gender?: Gender;
   /** Optional: "a name is enough to start" (design). Without it only the nama nakshatra is known. */
-  birth?: { date: string; time?: string; timeKnown: boolean; placeId: string };
+  birth?: Birth;
+  /** With a name only: which of the stars its first sound fits is this person's, when the reader said so. */
+  nameStar?: { nakshatra: number; pada: number };
   derived?: { rasi?: number; nakshatra?: number; pada?: number; lagna?: number; namaNakshatra?: number[] };
   createdAt: number;
 };
@@ -76,9 +86,13 @@ export const useProfiles = create<State>()((setState, getState) => ({
   },
   deleteAll: async () => {
     setState({ profiles: [], activeId: null });
-    // Typed names and searches held in memory go too.
+    // Typed names, searches and answers held in memory go too.
+    forgetWork();
     useMatch.getState().reset();
     useMuhurtham.getState().clear();
+    useAsk.getState().reset();
+    useMind.getState().forget();
+    await useKept.getState().clear();
     try {
       await Promise.all([del(KEY), del(ACTIVE)]);
     } catch {
@@ -110,7 +124,13 @@ export function relationChoice(p: Pick<Profile, 'relation' | 'gender'>): Relatio
   return p.relation;
 }
 
+/** What to say of a chart that rests on something not known; null when nothing is missing. */
+export function approxKey(b: Birth | undefined): 'family.approxTimeUnknown' | 'approx' | null {
+  if (!b) return null;
+  return !b.timeKnown ? 'family.approxTimeUnknown' : b.placeKnown === false ? 'approx' : null;
+}
+
 /** Export file: everything saved on this phone, for the person to keep. */
-export function exportJson(profiles: Profile[]): string {
-  return JSON.stringify({ app: 'AstroZ', version: 1, exportedAt: new Date().toISOString(), profiles }, null, 2);
+export function exportJson(profiles: Profile[], kept: Kept[] = []): string {
+  return JSON.stringify({ app: 'AstroZ', version: 1, exportedAt: new Date().toISOString(), profiles, ...(kept.length && { kept }) }, null, 2);
 }

@@ -1,0 +1,28 @@
+{
+  "source": "Which houses count comes from gochara.json (Guru balam: Guru in 2, 5, 7, 9 or 11 from the janma rasi; Elinati Shani: Shani in 12, 1 and 2). What is shown for each state follows the AstroZ Design 3.0 boards (wave C, README decisions 4, 5 and 12), which the product owner approved to build on 2026-12-25. No published source gives a verdict word for these states.",
+  "version": "0.1.1",
+  "notes": "OPEN, for a person to confirm: (1) which state gives which stamp, and whether Elinati Shani should carry one at all; a null status means no stamp, because the absence of a slow stretch is not a verdict. (2) Whether Ashtama Shani is named to a person who asked about Elinati Shani ('nameAshtama'). Which houses count is not repeated here; 'parts' only numbers the three of an Elinati Shani in the order Shani passes them. Planets turn back, so a stretch can come in pieces: pieces less than 'mergeGapDays' apart are one Elinati Shani (or one Ashtama Shani), and its end is always the last exit. For Guru balam the first exit is named, because a wedding date can fall in the gap. 'pause': the days inside an Elinati Shani when Shani stands outside the three houses. 'soonDays': from that many days before Guru balam moves on, the answer speaks of the coming change. 'view': the long view starts 'backMonths' before today, or before the running Elinati Shani, and runs 'years' ahead. To-dos name src/content keys (todo.<id>.text), remedies name src/content/remedies.json ids (all free).",
+  "mergeGapDays": 400,
+  "soonDays": 30,
+  "nameAshtama": true,
+  "kinds": {
+    "guru-balam": {
+      "planet": "jupiter",
+      "view": { "backMonths": 6, "years": 12 },
+      "states": {
+        "with": { "status": "good", "todos": [], "remedies": ["job.thursdayDiya", "income.thursdayElders"] },
+        "away": { "status": "mixed", "todos": ["askElders"], "remedies": ["job.thursdayDiya", "income.thursdayElders"] }
+      }
+    },
+    "shani": {
+      "planet": "saturn",
+      "view": { "backMonths": 12, "years": 30 },
+      "parts": { "12": 1, "1": 2, "2": 3 },
+      "states": {
+        "in": { "status": "mixed", "todos": ["steadyRoutine"], "remedies": ["job.saturdayBirds"] },
+        "pause": { "status": "mixed", "todos": ["steadyRoutine"], "remedies": ["job.saturdayBirds"] },
+        "out": { "status": null, "todos": [], "remedies": [] }
+      }
+    }
+  }
+}

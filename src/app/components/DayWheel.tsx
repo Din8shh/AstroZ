@@ -45,7 +45,7 @@ type Props = {
 };
 
 const R = 140;
-const CLOCK_FONT = "54px 'AstroZ Clock'";
+const CLOCK_FONT = "43px 'AstroZ Clock'";
 
 /**
  * True once the clock's font can paint (or after 1.5 s, or where the font API is missing). Until then the clock is
@@ -75,7 +75,6 @@ export function DayWheel(p: Props) {
   const b = p.bead ?? t;
   const elapsed = b > sun.sr + 1 ? arcPath(sun.sr, b, 108, sun).d : '';
   const [bx, by] = pt(ang(b, sun), R);
-  const [midX] = pt(ang(1440, sun), R);
   const isDay = b >= sun.sr && b <= sun.ss;
 
   const ticks: { x1: number; y1: number; x2: number; y2: number; big: boolean }[] = [];
@@ -127,10 +126,10 @@ export function DayWheel(p: Props) {
           <filter id="az-soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4" /></filter>
         </defs>
         <line className={s.horizon} x1={-16} y1={CENTRE} x2={WHEEL + 16} y2={CENTRE} />
-        <path className={`${s.track} ${s.trackDay}`} d={day.d} style={{ '--len': 440 } as CSSProperties} />
-        <path className={`${s.track} ${s.trackNight}`} d={night.d} style={{ '--len': 440, animationDelay: '200ms' } as CSSProperties} />
+        <path className={`${s.track} ${s.trackDay}`} data-land d={day.d} style={{ '--len': 440 } as CSSProperties} />
+        <path className={`${s.track} ${s.trackNight}`} data-land d={night.d} style={{ '--len': 440, animationDelay: '200ms' } as CSSProperties} />
         {pending ? null : (
-          <g className={s.late}>
+          <g className={s.late} data-land>
             {ticks.map((k, i) => (
               <line key={i} className={s.tick} x1={k.x1.toFixed(1)} y1={k.y1.toFixed(1)} x2={k.x2.toFixed(1)} y2={k.y2.toFixed(1)} strokeWidth={k.big ? 2 : 1} />
             ))}
@@ -145,20 +144,19 @@ export function DayWheel(p: Props) {
           return (
             <g key={j} className={cls} data-on={on || undefined}>
               {a.status === 'good' ? <path className={s.glow} d={g.d} strokeWidth={w} filter="url(#az-soft)" /> : null}
-              <path className={s.arc} d={g.d} strokeWidth={w} style={{ '--len': g.len, animationDelay: `${600 + j * 90}ms` } as CSSProperties} />
+              <path className={s.arc} data-land d={g.d} strokeWidth={w} style={{ '--len': g.len, animationDelay: `${600 + j * 90}ms` } as CSSProperties} />
               {a.status === 'avoid' ? <path className={s.hatch} d={g.d} strokeWidth={w} /> : null}
             </g>
           );
         })}
         {pending ? null : (
-          <g className={s.late}>
-            <text className={s.label} x={-6} y={190} textAnchor="start">{hm(sun.sr)}</text>
-            <text className={s.label} x={WHEEL + 6} y={190} textAnchor="end">{hm(sun.ss)}</text>
-            <text className={`${s.label} ${s.small}`} x={CENTRE} y={-2} textAnchor="middle">12:00</text>
-            <text className={`${s.label} ${s.small}`} x={midX.toFixed(1)} y={337} textAnchor="middle">00:00</text>
+          <g className={s.late} data-land>
+            <text className={s.label} x={12} y={190} textAnchor="end">{hm(sun.sr)}</text>
+            <text className={s.label} x={WHEEL - 12} y={190}>{hm(sun.ss)}</text>
+            <text className={s.label} x={CENTRE} y={-2} textAnchor="middle">12:00</text>
           </g>
         )}
-        {pending ? null : <g className={s.late}><g transform={`translate(${bx.toFixed(1)} ${by.toFixed(1)})`}>
+        {pending ? null : <g className={s.late} data-land><g transform={`translate(${bx.toFixed(1)} ${by.toFixed(1)})`}>
           <circle className={s.halo} r={16} />
           {isDay ? (
             <g>

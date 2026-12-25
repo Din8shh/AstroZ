@@ -71,7 +71,7 @@ export function PullToRefresh() {
       <span className={`${s.icon} ${phase === 'refreshing' ? s.spin : ''}`} style={phase === 'refreshing' ? undefined : { transform: `rotate(${(dist / THRESHOLD) * 180}deg)` }}>
         <Icon name="chevron-down" size={20} />
       </span>
-      <span className={s.label} role="status" aria-live="polite">{label}</span>
+      <span role="status" aria-live="polite">{label}</span>
     </div>
   );
 }

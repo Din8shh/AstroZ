@@ -57,6 +57,10 @@ export function moonSpot(d: Drawn, minX = 46): { x: number; y: number } {
   return { x: Math.max(minX, Math.round(d.box.x0 - 46)), y: Math.round(d.box.y0 + 4) };
 }
 
+/** Reveal's birth sky, where the asking flow's five stars land: this shape, moved into a 390 px wide sky. */
+export const SKY_SHIFT = { x: 20, y: -26 };
+export const birthShape = (nakshatra: number) => project(asterismOf(nakshatra), { cx: 175, cy: 211, w: 140, h: 100 });
+
 /** The Moon's phase for the drawing, as the fractional day number moonPath() takes (1–30), from the Sun–Moon
  *  elongation the chart already has. A display mapping only; tithi itself comes from the engine elsewhere. */
 export function phaseNumber(sunLongitude: number, moonLongitude: number): number {

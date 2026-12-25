@@ -1,10 +1,12 @@
 // Muhurtham detail (design/handoff MhDetail): the window, panchanga shuddhi row by row, each person's strength,
 // the whole day on the Design 2.0 mini wheel with its periods as a list, .ics export and a text share with date
 // and time only.
-import { useState } from 'react';
-import type { EventId, MuhurthamWindowView, Status } from '../../engine/api';
+import { useEffect, useState } from 'react';
+import type { Door, EventId, MuhurthamWindowView, Status } from '../../engine/api';
 import { buttonClass } from '../components/Button';
+import { GuruLink } from '../components/Door';
 import { Icon } from '../components/Icon';
+import { KeepSwitch } from '../components/KeepSwitch';
 import { MiniDayWheel } from '../components/MiniDayWheel';
 import { initialOf } from '../components/ProfileChip';
 import { STATUS_ICON, StatusChip } from '../components/StatusChip';
@@ -13,40 +15,74 @@ import { WhyLink } from '../components/WhySheet';
 import { dayMonth, weekdayName } from '../dates';
 import { toMinutes } from '../dayWheel';
 import { useDay } from '../hooks/useDay';
-import { useNames } from '../hooks/useEngine';
+import { useMuhurthamSearch, useNames } from '../hooks/useEngine';
 import { useName, useT, type MessageKey } from '../i18n';
+import { useKept, type KeptMuhurtham } from '../keptStore';
 import { useMuhurtham } from '../muhurthamStore';
 import { useMhText } from '../muhurthamText';
-import { placeName } from '../places';
+import { DEFAULT_PLACE, placeById, placeName, type Place } from '../places';
 import { useProfiles } from '../profiles';
-import { hrefFor } from '../router';
+import { cameFrom, hrefFor } from '../router';
 import { useSettings } from '../store/settings';
-import { afterMidnight, hm, useCalendarExport, WindowWhy, windowLabel } from './muhurthamShared';
+import { afterMidnight, hm, keptOf, participantsOf, useCalendarExport, useParticipantProfiles, WindowWhy, windowLabel } from './muhurthamShared';
 import s from './Muhurtham.module.css';
+
+type Shown = { w: MuhurthamWindowView; event: EventId; place: Place; peopleIds: string[]; door?: Door | undefined };
 
 export function MuhurthamDetailScreen({ date, base }: { date: string; base: 'muhurtham' | 'house' }) {
   const t = useT();
   const store = useMuhurtham();
   const owner = base === 'house' ? 'house' : 'finder';
-  const w = store.flow === owner && store.result
+  // Opened from a card on Today, or again after a reload: the kept date says what was asked, and is worked out again.
+  const [opened] = useState(() => useKept.getState().opening);
+  useEffect(() => { useKept.getState().open(null); }, []);
+  const kept = useKept((st) => st.items.find((x): x is KeptMuhurtham => x.kind === 'muhurtham' && x.base === base && x.date === date && (!opened || x.id === opened)));
+  const w = !opened && store.flow === owner && store.result
     ? (store.result.results.find((x) => x.date === date) ?? (store.result.nearest?.date === date ? store.result.nearest : undefined))
     : undefined;
-  const back = hrefFor('wishes', base);
-  if (!w || !store.search) {
+  const [asked] = useState(kept); // taking it off Today must not take the screen away
+  const again = useKeptWindow(w ? undefined : asked ?? kept);
+  const [fromToday] = useState(() => cameFrom() === 'today');
+  const back = fromToday ? hrefFor('today') : hrefFor('wishes', base);
+  const shown: Shown | null = w && store.search ? { w, ...store.search } : again.status === 'ready' && again.shown ? again.shown : null;
+  if (!shown) {
+    const waiting = again.status === 'loading';
     return (
       <div className={s.screen}>
         <SubHeader title={t('mh.title')} backHref={back} />
         <main className={s.main} id="main">
-          <p className={s.status}>{t('mhd.missing')}</p>
-          <a className={buttonClass('secondary', true)} href={back}>{t('mhd.change')}</a>
+          <p className={s.status} role={waiting ? 'status' : undefined}>{t(waiting ? 'today.calculating' : 'mhd.missing')}</p>
+          {waiting ? null : <a className={buttonClass('secondary', true)} href={hrefFor('wishes', base)}>{t('mhd.change')}</a>}
+          {!waiting && kept ? <KeepSwitch item={kept} paper /> : null}
         </main>
       </div>
     );
   }
-  return <Detail w={w} event={store.search.event} place={store.search.place} peopleIds={store.search.peopleIds} back={back} />;
+  return <Detail {...shown} base={base} back={back} />;
 }
 
-function Detail({ w, event, place, peopleIds, back }: { w: MuhurthamWindowView; event: EventId; place: import('../places').Place; peopleIds: string[]; back: string }) {
+/** A kept date worked out again by the finder's own search, for that one day. */
+function useKeptWindow(kept: KeptMuhurtham | undefined): { status: 'idle' | 'loading' } | { status: 'ready'; shown: Shown | null } {
+  const loaded = useProfiles((st) => st.loaded);
+  const profiles = useParticipantProfiles();
+  const [, run] = useMuhurthamSearch();
+  const [state, setState] = useState<{ status: 'loading' } | { status: 'ready'; shown: Shown | null }>({ status: 'loading' });
+  useEffect(() => {
+    if (!kept || !loaded) return;
+    let live = true;
+    (async () => {
+      const place = (await placeById(kept.placeId)) ?? DEFAULT_PLACE;
+      const result = await run({ event: kept.event, from: kept.date, days: 1, place: { lat: place.lat, lon: place.lon, tz: place.tz }, people: participantsOf(profiles, kept.peopleIds), ...(kept.door && { door: kept.door }) });
+      const w = result?.results.find((x) => x.date === kept.date);
+      if (live) setState({ status: 'ready', shown: w ? { w, event: kept.event, place, peopleIds: kept.peopleIds, door: kept.door } : null });
+    })().catch(() => { if (live) setState({ status: 'ready', shown: null }); });
+    return () => { live = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [kept?.id, loaded]);
+  return kept ? state : { status: 'idle' };
+}
+
+function Detail({ w, event, place, peopleIds, door, base, back }: Shown & { base: 'muhurtham' | 'house'; back: string }) {
   const t = useT();
   const name = useName();
   const lang = useSettings((st) => st.lang);
@@ -108,6 +144,7 @@ function Detail({ w, event, place, peopleIds, back }: { w: MuhurthamWindowView; 
           <span className={s.heroSub}>{t('mhd.lagnaOf', { lagna: lagnaName })} · {t('mhd.nakOf', { nakshatra: name(pc.nakshatra.name) })} · {name(pc.paksha.name)} {name(pc.tithi.name)}</span>
           <WhyLink label={t('mhd.whyTime')} onClick={() => setWhy(true)} />
         </section>
+        <div className={`${s.card} ${s.keep}`}><KeepSwitch item={keptOf(w, { base, event, place, peopleIds, door })} paper /></div>
 
         <section className={s.section} aria-labelledby="sh-h">
           <div>
@@ -134,22 +171,23 @@ function Detail({ w, event, place, peopleIds, back }: { w: MuhurthamWindowView; 
             <div className={`${s.card} ${s.rows}`}>
               {w.people.map((p) => {
                 const who = people.find((x) => x.id === p.id);
-                const star = who?.derived?.nakshatra;
                 return (
                   <div key={p.id} className={s.person} data-testid="person-strength">
                     <div className={s.personHead}>
                       <span className={s.avatar} aria-hidden="true">{initialOf(who?.name ?? '')}</span>
-                      <span className={s.personName}>{who?.name}<span className={s.personSub}>{star ? nak(star) : ''}{who?.derived?.rasi ? ` · ${rasi(who.derived.rasi)}` : ''}</span></span>
+                      <span className={s.personName}>{who?.name}<span className={s.personSub}>{nak(p.nakshatra)}{names ? ` · ${rasi(p.rasi)}` : ''}{p.approximate ? ` · ${t('approx')}` : ''}</span></span>
                     </div>
                     <div className={s.rowHead}><span>{t('today.tarabalam')}</span><StatusChip status={p.taraStatus} /></div>
-                    <span className={s.rowNote}>{t('mhd.taraText', { n: String(p.tara.number), star: star ? nak(star) : '', tara: name(p.tara.name) })}</span>
+                    <span className={s.rowNote}>{t('mhd.taraText', { n: String(p.tara.number), star: nak(p.nakshatra), tara: name(p.tara.name) })}</span>
                     <div className={s.rowHead}><span>{t('today.chandrabalam')}</span><StatusChip status={p.chandraStatus === 'good' ? 'good' : 'mixed'} /></div>
                     <span className={s.rowNote}>{t(p.chandraStatus === 'good' ? 'mhd.chandraGood' : 'mhd.chandraWeak', { house: String(p.house) })}</span>
+                    {event === 'vivaham' && who ? <GuruLink person={who} /> : null}
                   </div>
                 );
               })}
               <div className={s.rowsFoot}><WhyLink label={t('match.why')} onClick={() => setWhy(true)} /></div>
             </div>
+            {event === 'vivaham' ? <p className={s.rowNote} data-testid="door-note">{t('door.note')}</p> : null}
           </section>
         ) : null}
 

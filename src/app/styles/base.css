@@ -16,8 +16,8 @@ body {
 .az-te { --az-font: var(--font-body-te); --az-font-display: var(--font-display-te); --fs-body: 17px; --fs-label: 15px; --fs-caption: 14px; --fs-title: 20px; --fs-display: 28px; --fs-display-lg: 32px; --lh-body: 1.6; --fw-display: 400; }
 .az-en { --az-font: var(--font-body-en); --az-font-display: var(--font-display-en); --fs-body: 16px; --fs-label: 14px; --fs-caption: 13px; --fs-title: 19px; --fs-display: 28px; --fs-display-lg: 32px; --lh-body: 1.6; --fw-display: 600; }
 
-.az { --az-scale: 1; color: var(--az-ink); font-family: var(--az-font); font-size: calc(var(--fs-body) * var(--az-scale)); line-height: var(--lh-body); }
-.az-elder, .az-elder .az { --az-scale: var(--az-elder-scale, 1.2); }
+.az { --az-scale: 1; --az-scale-q: 1; color: var(--az-ink); font-family: var(--az-font); font-size: calc(var(--fs-body) * var(--az-scale)); line-height: var(--lh-body); }
+.az-elder, .az-elder .az { --az-scale: var(--az-elder-scale, 1.2); --az-scale-q: 1.08; /* text that is large already */ }
 
 :where(.az) button { font: inherit; color: inherit; }
 :where(.az) :focus-visible { outline: 2px solid var(--az-focus); outline-offset: 2px; }

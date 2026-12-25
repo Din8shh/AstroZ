@@ -4,3 +4,9 @@
 .text { display: flex; flex-direction: column; gap: 2px; }
 .title { font-size: calc(var(--fs-label) * var(--az-scale)); font-weight: 600; line-height: 1.5; }
 .body { font-size: calc(var(--fs-caption) * var(--az-scale)); line-height: 1.5; color: var(--az-ink-muted); }
+/* Today's note (OfflineNote): the whole sentence where it fits on two lines, its first word on a narrow screen or with
+   larger text. The sentence stays readable to a screen reader either way. */
+.first { display: none; }
+@media (max-width: 379px) { .full { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .first { display: inline; } }
+:global(.az-elder) .full { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+:global(.az-elder) .first { display: inline; }

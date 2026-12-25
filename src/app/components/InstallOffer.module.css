@@ -1,0 +1,13 @@
+.offer { display: flex; align-items: center; gap: 12px; margin-top: 12px; padding: 7px 6px 7px 12px; border-radius: 20px; background: var(--az-turmeric-soft); animation: global(az3-rise) var(--az-dur-flip) var(--az-ease-out) backwards; }
+.offer > svg { flex: none; }
+.words { flex: 1; min-width: 0; }
+.words h2 { margin: 0; font-size: calc(14px * var(--az-scale)); font-weight: 600; line-height: 1.35; }
+.words p { font-size: calc(13px * var(--az-scale)); line-height: 1.35; color: var(--az-ink-muted); }
+.add { flex: none; min-height: 44px !important; padding: 2px 13px !important; }
+.no { flex: none; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin-left: -8px; border: 0; background: none; color: inherit; cursor: pointer; }
+.top { display: flex; align-items: center; gap: 12px; }
+.top > svg { flex: none; }
+.steps { list-style: none; padding: 0; }
+.steps li { display: flex; align-items: center; gap: 14px; min-height: 64px; border-top: 1px solid var(--az-line); font-size: calc(16px * var(--az-scale)); font-weight: 600; line-height: 1.4; }
+.no1 { width: 22px; font-family: var(--az-font-numerals); font-size: 28px; color: var(--az-kumkum-ink); }
+.icon { flex: none; display: flex; align-items: center; justify-content: center; width: 46px; height: 46px; border-radius: 14px; background: var(--az-turmeric-soft); }

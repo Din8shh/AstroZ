@@ -1,27 +1,15 @@
 // Screenshots of the Phase 4 screens at 360/390 px in te and en, for comparison with design/handoff.
 // Output: test-results/people/*.png
 import { expect, test, type Page } from '@playwright/test';
-import { openApp } from './support/start';
+import { addPerson, openApp } from './support/start';
 
 const DESIGN_NOW = new Date('2026-11-21T11:02:00+05:30');
 
 async function seed(page: Page) {
-  const add = async (name: string, date: string, time: string | null, city: [string, string], relation: string) => {
-    await page.goto('./#/family/new');
-    await page.getByLabel('Name').fill(name);
-    await page.getByLabel('Birth date').fill(date);
-    if (time) await page.getByLabel('Birth time').fill(time);
-    else await page.getByRole('switch', { name: 'Time not known' }).check({ force: true });
-    await page.getByRole('combobox', { name: 'Birthplace' }).fill(city[0]);
-    await page.getByRole('option', { name: new RegExp(city[1]) }).first().click();
-    await page.getByRole('radio', { name: relation, exact: true }).click();
-    await page.getByRole('button', { name: 'Show my chart' }).click();
-    await expect(page.getByRole('heading', { name: 'Your chart is ready' })).toBeVisible({ timeout: 15_000 });
-  };
   await openApp(page);
-  await add('శ్రావణి', '1995-08-14', '05:40', ['Vijay', 'Vijayawada'], 'Me');
-  await add('Kiran', '1993-02-10', '10:15', ['Hyder', 'Hyderabad'], 'Spouse');
-  await add('Amma', '1970-03-21', null, ['Visakha', 'Visakhapatnam'], 'Mother');
+  await addPerson(page, { name: 'శ్రావణి', date: '1995-08-14', time: '05:40', city: ['Vijay', 'Vijayawada'], relation: 'Me' });
+  await addPerson(page, { name: 'Kiran', date: '1993-02-10', time: '10:15', city: ['Hyder', 'Hyderabad'], relation: 'Spouse' });
+  await addPerson(page, { name: 'Amma', date: '1970-03-21', city: ['Visakha', 'Visakhapatnam'], relation: 'Mother' });
 }
 
 async function shot(page: Page, file: string, width: number) {
@@ -45,13 +33,11 @@ for (const width of [360, 390]) {
       await page.goto('./#/family');
       await page.getByRole('radio', { name: lang === 'te' ? 'తెలుగు' : 'English' }).click();
       await shot(page, `family-${lang}-${width}.png`, width);
-      await page.goto('./#/family/new');
-      await shot(page, `add-${lang}-${width}.png`, width);
       await page.goto(`./#/family/${firstId}/reveal`);
       await expect(page.getByTestId('reveal-nama')).toBeVisible({ timeout: 15_000 });
       await shot(page, `reveal-${lang}-${width}.png`, width);
       await page.goto('./#/today');
-      await expect(page.getByTestId('your-day')).toBeVisible({ timeout: 15_000 });
+      await expect(page.getByTestId('person-title')).toBeVisible({ timeout: 15_000 });
       await shot(page, `today-${lang}-${width}.png`, width);
     }
     await ctx.close();

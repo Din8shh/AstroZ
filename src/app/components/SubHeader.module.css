@@ -1,0 +1,6 @@
+/* Sub-screen header: close + title + language toggle */
+.subHeader { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 16px 8px 8px; border-bottom: 1px solid var(--az-line); background: var(--az-surface); }
+.subLeft { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.back { display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 999px; color: var(--az-ink); }
+.back span { display: inline-flex; transform: rotate(180deg); }
+.subTitle { margin: 0; font-family: var(--az-font-display); font-weight: var(--fw-display); font-size: calc(24px * var(--az-scale)); line-height: 1.35; }

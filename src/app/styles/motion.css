@@ -49,6 +49,10 @@
 .az-view main > :nth-child(5) { animation-delay: calc(4 * var(--az-stagger)); }
 .az-view main > :nth-child(n + 6) { animation-delay: calc(5 * var(--az-stagger)); }
 
+/* Today's entrance plays once a day for each person (Design 3.0): a second look, or coming back to the tab, finds
+   everything in place. Marked parts only; what moves for a reason of its own still does. */
+.az-landed [data-land] { animation: none !important; }
+
 /* Lists whose rows should cascade (wish cards, family, results). */
 .az-stagger > * { animation: az-rise var(--az-dur-slow) var(--az-ease-out) backwards; }
 .az-stagger > :nth-child(2) { animation-delay: 40ms; }
@@ -97,6 +101,7 @@
 /* Two identical flips: switching between them restarts the animation when a value changes. */
 @keyframes az2-flip-a { 0% { opacity: 0; transform: perspective(400px) rotateX(-80deg); } 100% { opacity: 1; transform: none; } }
 @keyframes az2-flip-b { 0% { opacity: 0; transform: perspective(400px) rotateX(-80deg); } 100% { opacity: 1; transform: none; } }
+@keyframes az3-sheet { from { transform: translateY(40px); } }
 @keyframes az2-sheet { from { opacity: 0; transform: translateY(120px); } }
 @keyframes az2-draw { from { stroke-dashoffset: var(--len, 1000); } }
 @keyframes az2-twinkle { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.25; transform: scale(0.6); } }
@@ -139,3 +144,17 @@
 }
 @keyframes az2-bar { 0%, 10% { transform: scaleY(0.15); } 45%, 100% { transform: scaleY(1); } }
 @keyframes az2-dash { to { stroke-dashoffset: -40; } }
+
+/* ===================== Design 3.0 · the sky asks (design/handoff-3/az3.css) =====================
+   Same three speeds and the same rule: transform, opacity and stroke-dashoffset only, always from a start state to
+   the element's own style, so Reduce Motion (base.css) shows the finished picture. Drawn lines carry pathLength="1". */
+@keyframes az3-twinkle { 0%, 100% { opacity: 0.9; } 50% { opacity: 0.25; } }
+@keyframes az3-draw { from { stroke-dashoffset: 1; } }
+@keyframes az3-rise { from { opacity: 0; transform: translateY(14px); } }
+@keyframes az3-pop { from { opacity: 0; transform: scale(0.4); } }
+@keyframes az3-glow { 0%, 100% { transform: scale(1); opacity: 0.9; } 50% { transform: scale(1.22); opacity: 0.55; } }
+@keyframes az3-ring { 0% { transform: scale(0.7); opacity: 0.9; } 100% { transform: scale(1.7); opacity: 0; } }
+@keyframes az3-stamp { from { opacity: 0; transform: rotate(-10deg) scale(1.8); } }
+@keyframes az3-sunup { from { opacity: 0; transform: translateY(70px); } }
+/* One of the five progress stars flying to its place in the birth star's pattern. */
+@keyframes az3-fly { from { transform: translate(var(--fx), var(--fy)) scale(0.77); } }

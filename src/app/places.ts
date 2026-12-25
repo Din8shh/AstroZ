@@ -22,7 +22,8 @@ function loadPlaces(): Promise<Indexed[]> {
       return r.json() as Promise<Raw>;
     })
     .then((d) => d.rows.map(([id, en, ascii, te, lat, lon, tz, admin, cc]) => ({
-      id, nameEn: en, ...(te && { nameTe: te }), admin, cc, lat, lon, tz: d.tz[tz] ?? 'UTC',
+      // GeoNames writes Indian names with macrons (Nizāmābād); people here write them without.
+      id, nameEn: cc === 'IN' && ascii ? ascii : en, ...(te && { nameTe: te }), admin, cc, lat, lon, tz: d.tz[tz] ?? 'UTC',
       keys: [fold(en), fold(ascii), te].filter(Boolean),
     })));
   loading.catch(() => { loading = null; });
@@ -46,6 +47,29 @@ export async function searchPlaces(query: string, limit = 8): Promise<Place[]> {
 export async function placeById(id: string): Promise<Place | undefined> {
   if (id === DEFAULT_PLACE.id) return DEFAULT_PLACE;
   return (await loadPlaces()).find((p) => p.id === id);
+}
+
+/** Town chips of the first run in India. Not Warangal: its Telugu name in cities.json is the district's, to be fixed by a person. */
+export const FIRST_TOWNS = ['1269843', '1253184', '1253102', '1270668', '1254360', '1261529', '1267076', '1261258'];
+
+/**
+ * For a phone set to a time zone outside India: the biggest town on that clock as a guess, and the next four to change
+ * it to. Empty in India and wherever the list has no town, because one Indian clock cannot tell two towns apart.
+ * Read from the device's own setting: no location permission, nothing sent.
+ */
+export async function townsOnClock(tz: string, limit = 5): Promise<Place[]> {
+  if (tz === 'Asia/Kolkata' || tz === 'Asia/Calcutta') return [];
+  const out: Place[] = [];
+  for (const { keys: _keys, ...p } of await loadPlaces()) { // largest first
+    if (p.tz === tz && out.push(p) >= limit) break;
+  }
+  return out;
+}
+
+/** Places by id, in the order asked; unknown ids are left out. */
+export async function placesById(ids: string[]): Promise<Place[]> {
+  const found = await Promise.all(ids.map((id) => placeById(id).catch(() => undefined)));
+  return found.filter((p) => p !== undefined);
 }
 
 export const placeName = (p: Place, lang: Lang) => (lang === 'te' && p.nameTe ? p.nameTe : p.nameEn);

@@ -1,0 +1,23 @@
+.road { display: block; width: 100%; overflow: visible; fill: none; stroke-linecap: round; }
+.bed { stroke: var(--az-starlight); stroke-opacity: 0.13; stroke-width: 17; }
+.between { stroke: var(--az-road-between); stroke-width: 2; stroke-dasharray: 1.5 7; }
+.lit { stroke: var(--az-road-present); stroke-width: 6; }
+.rim { stroke: var(--az-road-present); stroke-width: 8; }
+.core { stroke: #1b1f4a; stroke-width: 4; }
+.ring { fill: #1b1f4a; stroke: var(--az-road-present); stroke-width: 2.6; }
+.pip { fill: var(--az-road-present); }
+.day { fill: #1b1f4a; stroke: var(--az-road-present); stroke-width: 2; }
+.day[data-good] { fill: var(--az-road-present); stroke: #1b1f4a; stroke-width: 1.5; }
+.walked { stroke: var(--az-road-behind); stroke-width: 5; }
+.draw { stroke-dasharray: 1; animation: global(az3-draw) 700ms var(--az-ease-inout) backwards; }
+.bead { fill: #1b1f4a; stroke: var(--az-starlight); stroke-width: 1.8; }
+.bead[data-passed] { fill: var(--az-road-behind); }
+.halo { fill: var(--az-starlight); fill-opacity: 0.28; transform-box: fill-box; transform-origin: center; }
+.pulse { animation: global(az2-glow) 3.4s ease-in-out infinite; }
+.here { fill: var(--az-starlight); stroke: var(--az-road-bead); stroke-width: 2.5; }
+.dot { fill: var(--az-road-bead); }
+.glow { fill: #ffc94d; opacity: 0.28; transform-box: fill-box; transform-origin: center; }
+.flame { fill: #ffb020; transform-box: fill-box; transform-origin: 50% 100%; }
+.light { animation: global(az3-pop) 900ms var(--az-ease-out) 750ms backwards; }
+.catch { animation: global(az3-pop) 450ms var(--az-ease-spring) 700ms backwards; }
+.tag { fill: var(--az-starlight); font-size: calc(12.5px * var(--az-scale)); font-weight: 600; }

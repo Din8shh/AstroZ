@@ -27,3 +27,5 @@
 .left { display: inline-flex; align-items: center; gap: 10px; min-width: 0; }
 .clock { font-family: var(--az-font-numerals); font-size: 22px; font-variant-numeric: tabular-nums; }
 .city { font-size: 13px; opacity: 0.8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* No section rise (motion.css): it would push the bar sideways, away from its own centring. */
+main > .bar.bar { animation: none; }

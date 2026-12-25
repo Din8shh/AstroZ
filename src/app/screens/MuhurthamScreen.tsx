@@ -3,6 +3,7 @@
 // calendar, the dark detail card and the ranked list (MuhurthamDates); the form folds away behind the header's
 // chips. Nothing found keeps the calm "nearest good date" state (design/handoff MhNothing).
 import { useEffect, useRef, useState } from 'react';
+import { seeded } from '../skyShapes';
 import type { EventId, MuhurthamResult, MuhurthamWindowView } from '../../engine/api';
 import { buttonClass } from '../components/Button';
 import { CityPicker } from '../components/CityPicker';
@@ -14,11 +15,12 @@ import { usePlace } from '../hooks/useDay';
 import { prefersReducedMotion } from '../hooks/useDayTime';
 import { useMuhurthamSearch } from '../hooks/useEngine';
 import { useT, type MessageKey } from '../i18n';
-import { firstLetter, seeded } from '../lotus';
+import { firstLetter } from '../lotus';
 import { useMuhurtham, type RangePreset, type Search } from '../muhurthamStore';
 import { useMhText } from '../muhurthamText';
 import { placeName, type Place } from '../places';
-import { hrefFor } from '../router';
+import { useProfiles } from '../profiles';
+import { hrefFor, isDate, queryOf } from '../router';
 import { useSettings } from '../store/settings';
 import { MuhurthamDates, WindowCard } from './MuhurthamDates';
 import { Choices, PeoplePicker, WindowWhy, participantsOf, useDefaultPeople, useParticipantProfiles } from './muhurthamShared';
@@ -48,7 +50,8 @@ const STARS = (() => {
 export function MuhurthamScreen() {
   const t = useT();
   const lang = useSettings((st) => st.lang);
-  const home = usePlace(useSettings((st) => st.homePlaceId));
+  const homeId = useSettings((st) => st.homePlaceId);
+  const home = usePlace(homeId);
   const store = useMuhurtham();
   const prev = store.flow === 'finder' ? store.search : null;
   const profiles = useParticipantProfiles();
@@ -73,6 +76,20 @@ export function MuhurthamScreen() {
       window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
     }
   };
+
+  // Opened for one date ("?date=2027-02-11"): search at once with the usual people, and start from that date.
+  const [asked] = useState(() => { const d = queryOf('date'); return d && isDate(d) && d >= todayIn(home.tz) ? d : null; });
+  const askedOnce = useRef(false);
+  const loaded = useProfiles((st) => st.loaded);
+  const ready = loaded && home.id === homeId && (!profiles.length || peopleIds.length > 0);
+  useEffect(() => {
+    if (!asked || !ready || askedOnce.current) return;
+    askedOnce.current = true;
+    const today = todayIn(home.tz), near = daysBetween(today, asked) < 90;
+    if (!near) { setPreset('custom'); setCustom({ from: asked, to: plusDays(asked, 29) }); }
+    void search(near ? { preset: '90', from: today, days: 90 } : { preset: 'custom', from: asked, days: 30 });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [asked, ready]);
 
   // Opening the form from the header chips unmounts that button: move focus into the form instead of the page.
   const formRef = useRef<HTMLElement>(null);
@@ -164,10 +181,10 @@ export function MuhurthamScreen() {
             </div>
             <div className={s.q}>
               <span className={s.qLabel}>{t('mh.who')}</span>
-              <PeoplePicker profiles={profiles} ids={peopleIds} onChange={setPeopleIds} />
+              <PeoplePicker profiles={profiles} ids={peopleIds} home={home} onChange={setPeopleIds} />
               {!peopleIds.length ? <p className={s.note}>{t('mh.noPeople')}</p> : null}
             </div>
-            <button type="button" className={buttonClass('primary', true)} disabled={loading} onClick={() => void search()}>
+            <button type="button" className={buttonClass('primary', true)} data-testid="mh-find" disabled={loading} onClick={() => void search()}>
               <Icon name="search" size={20} />{t('mh.cta')}
             </button>
           </section>
@@ -176,7 +193,7 @@ export function MuhurthamScreen() {
         {loading ? <p className={s.status} role="status">{t('today.calculating')}</p> : null}
         {state.status === 'error' ? <p className={s.status} role="alert">—</p> : null}
         {!loading && shown ? (
-          <Results result={shown.result} search={shown.search} people={profiles.map((p) => ({ id: p.id, name: p.name }))}
+          <Results result={shown.result} search={shown.search} date={asked ?? undefined} people={profiles.map((p) => ({ id: p.id, name: p.name }))}
             onSee90={() => { setPreset('90'); void search({ preset: '90', from: todayIn(town.tz), days: 90 }); }}
             onOtherDates={() => { setPreset('custom'); openForm(); }} />
         ) : null}
@@ -186,7 +203,7 @@ export function MuhurthamScreen() {
   );
 }
 
-function Results({ result, search, people, onSee90, onOtherDates }: { result: MuhurthamResult; search: Search; people: { id: string; name: string }[]; onSee90: () => void; onOtherDates: () => void }) {
+function Results({ result, search, date, people, onSee90, onOtherDates }: { result: MuhurthamResult; search: Search; date: string | undefined; people: { id: string; name: string }[]; onSee90: () => void; onOtherDates: () => void }) {
   const t = useT();
   const [why, setWhy] = useState<MuhurthamWindowView | null>(null);
   const [whyNone, setWhyNone] = useState(false);
@@ -211,7 +228,7 @@ function Results({ result, search, people, onSee90, onOtherDates }: { result: Mu
             <h2 className={s.h2}>{t('mh.nearest')}</h2>
             <p className={s.sub}>{t(search.preset === 'week' ? 'mh.nearestAfterWeek' : 'mh.nearestAfter', { n: String(n) })}</p>
             <div className={s.outdent}>
-              <WindowCard w={result.nearest} event={search.event} people={chosen} place={search.place} base="muhurtham" onWhy={() => setWhy(result.nearest!)} />
+              <WindowCard w={result.nearest} event={search.event} people={chosen} place={search.place} onWhy={() => setWhy(result.nearest!)} />
             </div>
           </div>
         ) : null}
@@ -227,7 +244,7 @@ function Results({ result, search, people, onSee90, onOtherDates }: { result: Mu
 
   return (
     <section className={s.results} aria-label={t('mh.resultsTitle', { event: ev })} data-testid="mh-results" data-ms={result.ms}>
-      <MuhurthamDates result={result} event={search.event} people={chosen} place={search.place} base="muhurtham" />
+      <MuhurthamDates result={result} event={search.event} people={chosen} place={search.place} date={date} />
     </section>
   );
 }

@@ -32,17 +32,19 @@ export const SkyBackdrop = forwardRef<SVGSVGElement, Props>(function SkyBackdrop
   );
 });
 
-/** Palms, a gopuram and village roofs along the bottom of the sky, tinted for the sky's tone. */
-export function Skyline({ tone }: { tone: Sky['tone'] }) {
-  return (
-    <svg className={s.skyline} data-tone={tone} viewBox="0 0 390 64" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
-      <path d="M0 64V52c10-1 18-6 26-6s14 5 22 6l4-14 4 14c8 0 12-3 20-3 6 0 10 2 14 3V64Z" />
-      <path d="M34 50c-1-12 2-22 6-30M40 20c-8-4-16-2-20 2 6-1 12 0 20-2Zm0 0c6-6 14-7 20-4-7 0-13 2-20 4Zm0 0c4-7 2-13-2-16 1 6 0 11 2 16Zm0 0c8-1 14 3 16 8-5-4-11-6-16-8Z" />
-      <rect x="38.5" y="20" width="3" height="34" />
-      <path d="M268 64V44h70v20Zm6-20V34h58v10Zm6-10V25h46v9Zm6-9v-8h34v8Zm4-8c0-6 6-10 13-10s13 4 13 10Zm11-10V3h4v4Zm-12 4h2v-4h-2Zm24 0h2v-4h-2Z" />
-      <path d="M190 64V50l18-10 18 10v14Zm150 0V54h20l8-6 8 6h14v10Z" />
-      <path d="M118 64c-1-14 3-26 8-34M126 30c-9-3-17 0-21 5 7-2 13-2 21-5Zm0 0c7-5 15-5 20-1-7-1-13 0-20 1Zm0 0c6 0 11 5 12 10-4-5-8-7-12-10Z" />
-      <rect x="124.5" y="30" width="3" height="34" />
-    </svg>
-  );
+const LAND = (
+  <>
+    <path d="M0 64V52c10-1 18-6 26-6s14 5 22 6l4-14 4 14c8 0 12-3 20-3 6 0 10 2 14 3V64Z" />
+    <path d="M34 50c-1-12 2-22 6-30M40 20c-8-4-16-2-20 2 6-1 12 0 20-2Zm0 0c6-6 14-7 20-4-7 0-13 2-20 4Zm0 0c4-7 2-13-2-16 1 6 0 11 2 16Zm0 0c8-1 14 3 16 8-5-4-11-6-16-8Z" />
+    <rect x="38.5" y="20" width="3" height="34" />
+    <path d="M268 64V44h70v20Zm6-20V34h58v10Zm6-10V25h46v9Zm6-9v-8h34v8Zm4-8c0-6 6-10 13-10s13 4 13 10Zm11-10V3h4v4Zm-12 4h2v-4h-2Zm24 0h2v-4h-2Z" />
+    <path d="M190 64V50l18-10 18 10v14Zm150 0V54h20l8-6 8 6h14v10Z" />
+    <path d="M118 64c-1-14 3-26 8-34M126 30c-9-3-17 0-21 5 7-2 13-2 21-5Zm0 0c7-5 15-5 20-1-7-1-13 0-20 1Zm0 0c6 0 11 5 12 10-4-5-8-7-12-10Z" />
+    <rect x="124.5" y="30" width="3" height="34" />
+  </>
+);
+
+/** Palms, a gopuram and village roofs as a silhouette on the bottom edge of a sky. */
+export function Horizon({ fill, height, bottom = 0 }: { fill: string; height: number; bottom?: number }) {
+  return <svg className={s.land} style={{ bottom, height, fill }} viewBox="0 0 390 64" preserveAspectRatio="xMidYMax slice" aria-hidden="true">{LAND}</svg>;
 }

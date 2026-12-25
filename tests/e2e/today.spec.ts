@@ -41,8 +41,7 @@ test('Today shows the engine values for 21 Nov 2026, Hyderabad', async ({ page }
   await expect(card).toContainText('Uttara Bhadra');
   await expect(card).toContainText('Siddhi');
   await expect(card).toContainText('Vishti');
-  await expect(page.getByText(/Parabhava/)).toBeVisible();
-  await expect(page.getByText(/Karthikam/)).toBeVisible();
+  await expect(card).toContainText('Parabhava · Karthikam');
   const list = page.locator('section[aria-labelledby="day-h"] ol');
   await expect(list.locator('li')).toHaveCount(11); // 8 periods (incl. Saturday's two Durmuhurtham slots) + sunrise, sunset, next sunrise
   await expect(list).toContainText('Rahu kalam');
@@ -118,7 +117,6 @@ test('date picker changes the day', async ({ page }) => {
   await page.getByRole('radio', { name: 'English' }).click();
   await page.getByLabel('Date').fill('2027-04-07');
   await expect(page.getByTestId('today-date')).toHaveText('Wed, 7 Apr');
-  await expect(page.getByText(/Plavanga/)).toBeVisible({ timeout: 15_000 });
-  await expect(page.getByText(/Chaitram/)).toBeVisible();
+  await expect(page.getByText('Plavanga · Chaitram')).toBeVisible({ timeout: 15_000 });
   await expect(page.getByTestId('day-wheel-label')).toHaveText('At'); // not today
 });

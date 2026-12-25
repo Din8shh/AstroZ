@@ -27,7 +27,7 @@ type Props = {
 
 export function AngaTile({ kind, label, name, index, when, next, progress, tithi, delay }: Props) {
   return (
-    <div className={s.tile} data-testid="anga-tile" data-anga={kind} style={{ animationDelay: `${delay}ms` }}>
+    <div className={s.tile} data-land data-testid="anga-tile" data-anga={kind} style={{ animationDelay: `${delay}ms` }}>
       <div className={s.head}>
         <span className={s.label}>{label}</span>
         <Glyph kind={kind} index={index} tithi={tithi ?? 1} />

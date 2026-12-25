@@ -6,12 +6,14 @@ import type { Name } from './core/panchangam';
 import type { PeriodKind, PeriodStatus } from './core/dayPeriods';
 import type { Lord } from './core/chart';
 import type { NamaResult } from './core/nama';
-import type { Reading, Status } from './rules/strength';
+import type { Reading, Reason, Status } from './rules/strength';
+import type { DayLine, DayMark } from './rules/dayGlance';
+import type { PartNumber, StretchKind, WorryKind, WorryState } from './rules/worry';
 import type { KootaResult, KujaResult } from './rules/matching';
 import type { Verdict } from './rules/verdict';
 import type { Door, EventId, Participant } from './rules/muhurtham';
 
-export type { LocalMoment, LocalTime, TimeNote, Name, PeriodKind, PeriodStatus, Lord, NamaResult, Reading, Status, KootaResult, KujaResult, Verdict, Door, EventId, Participant };
+export type { LocalMoment, LocalTime, TimeNote, Name, PeriodKind, PeriodStatus, Lord, NamaResult, Reading, Reason, Status, DayLine, DayMark, PartNumber, StretchKind, WorryKind, WorryState, KootaResult, KujaResult, Verdict, Door, EventId, Participant };
 
 /** A place as the engine needs it (subset of SPEC `Place`). */
 export type GeoPlace = { lat: number; lon: number; tz: string; altitude?: number };
@@ -78,10 +80,24 @@ export type DayPeriodView = {
   verified: boolean;
 };
 
+/** The next clear good time of a town (rules: tables/good-window.json). It belongs to the town, not to a person. */
+export type GoodWindow = Reading & {
+  /** 'now' while it runs (only when a moment was asked); 'next' later on the asked civil date; 'tomorrow' on any later one. */
+  when: 'now' | 'next' | 'tomorrow';
+  kind: PeriodKind;
+  name: Name;
+  start: LocalTime;
+  end: LocalTime;
+  /** Every earlier good period since the asked moment or sunrise, left out because an avoid period overlaps it. */
+  skipped: { kind: PeriodKind; name: Name; start: LocalTime; end: LocalTime; by: { kind: PeriodKind; name: Name }[] }[];
+};
+
 export type BirthInput = {
   date: string; // YYYY-MM-DD
   time?: string; // HH:mm, only when timeKnown
   timeKnown: boolean;
+  /** false when `place` is only a stand-in for an unknown birthplace: its time zone is used, the lagna is not. */
+  placeKnown?: boolean;
   place: GeoPlace;
 };
 
@@ -100,7 +116,10 @@ export type DashaView = { lord: Lord; start: LocalTime; end: LocalTime };
 export type MahadashaView = DashaView & { antardashas: DashaView[] };
 
 export type BirthChart = {
-  /** true when the birth time is unknown: Moon taken at local noon, no lagna, label "approximate". */
+  /**
+   * true when the birth time is unknown (Moon taken at local noon) or the birthplace is (the time read on a stand-in
+   * town's clock): no lagna, label "approximate".
+   */
   approximate: boolean;
   /** How the birth time was read: DST gap/ambiguity, or 'noon' when the time is unknown. */
   timeNote: TimeNote | 'noon';
@@ -120,6 +139,21 @@ export type DayStrength = {
   tarabalam: StrengthSegment<TarabalamReading>[];
   chandrabalam: StrengthSegment<ChandrabalamReading>[];
 };
+
+/** One part of a person's day at a glance (tables/day-glance.json). `mark` is not a verdict: 'gentle' is not 'avoid'. */
+export type DayGlanceSegment = {
+  start: LocalTime;
+  end: LocalTime;
+  mark: DayMark;
+  /** Which calm line fits; its words are in src/content. */
+  line: DayLine;
+  reasons: Reason[];
+  /** The part just before this one was weaker. */
+  turned: boolean;
+  /** Set when what `line` says ends before the day does. */
+  lineUntil?: LocalTime;
+};
+export type DayGlance = DayStrength & { id: string; segments: DayGlanceSegment[] };
 
 export type MatchPersonInput = {
   name: string;
@@ -172,8 +206,8 @@ export type MuhurthamQuery = {
   from: string;
   days: number;
   place: GeoPlace;
-  /** Everyone whose tarabalam / chandrabalam counts (birth star and Moon rasi). */
-  people: Participant[];
+  /** Everyone whose tarabalam / chandrabalam counts: birth star and Moon rasi, or a name alone, which stands for a star of its first sound: the one given, else the first. */
+  people: (Participant | { id: string; name: string; star?: { nakshatra: number; pada: number } })[];
   /** Gruhapravesam: the direction the main door faces. */
   door?: Door;
 };
@@ -199,7 +233,7 @@ export type MuhurthamWindowView = {
     karanaBefore?: { number: number; name: Name; end: LocalTime };
     moonRasi: { number: number; name: Name };
   };
-  people: { id: string; tara: { number: number; name: Name }; taraStatus: Status; house: number; chandraStatus: Status }[];
+  people: { id: string; /** The star and rasi counted from. */ nakshatra: number; rasi: number; /** From a name alone. */ approximate?: true; tara: { number: number; name: Name }; taraStatus: Status; house: number; chandraStatus: Status }[];
   /** Lagna rising at the window's start: information only, not scored yet. */
   lagna: { rasi: number; name: Name };
   door?: { door: Door; group: string | null; fits: boolean };
@@ -241,12 +275,67 @@ export type TransitView = {
   reasons: Reading['reasons'];
 };
 
+/** What a person asks when something weighs on them: is Guru balam here, is it Elinati Shani (tables/worries.json). */
+export type WorryPerson = { id: string; birth?: BirthInput; /** Used only without birth details: the rasi of its first sound. */ name?: string };
+export type WorryInput = { kind: WorryKind; people: WorryPerson[]; /** Today, YYYY-MM-DD. */ from: string; /** The reader's town: every date is on its calendar. */ tz: string };
+export type WorryPiece = { start: LocalTime; end: LocalTime };
+/** One stay of Guru or Shani in one rasi. */
+export type WorryStay = WorryPiece & { rasi: number; rasiName: Name; house: number; kind: StretchKind; part?: PartNumber; /** Entered moving backwards. */ back: boolean };
+export type WorryAnswer = {
+  /** The janma rasi this answer holds for. */
+  rasi: number;
+  rasiName: Name;
+  state: WorryState;
+  /** Absent: no stamp ("not in it" is not a verdict). */
+  status?: Status;
+  now: WorryStay;
+  /** Guru balam: the day it moves on, or the day it returns. Elinati Shani: its last exit. */
+  date?: LocalTime;
+  /** Days from today to `date`. */
+  days?: number;
+  soon: boolean;
+  returns?: LocalTime;
+  /** Every piece of each part, because a planet turns back. At most one row is 'here'. */
+  ledger: { kind: 'with' | 'between' | 'elinati'; part?: PartNumber; pieces: WorryPiece[]; state: 'passed' | 'here' | 'ahead' }[];
+  part?: PartNumber;
+  run?: WorryPiece & { behind: { years: number; months: number }; ahead: { years: number; months: number } };
+  /** Inside an Elinati Shani while Shani stands outside its three houses. */
+  pause?: WorryPiece;
+  next?: LocalTime;
+  ashtama?: { until: LocalTime; breaks: WorryPiece[] };
+  /** Every stay that touches the long view. */
+  stays: WorryStay[];
+  /** The same as whole stretches: each one with Guru balam, or each named one of Shani with its short breaks counted in. */
+  stretches: (WorryPiece & { kind: StretchKind })[];
+  view: { start: string; end: string; years: number };
+  todos: { id: string }[];
+  remedies: string[];
+  reasons: Reading['reasons'];
+};
+export type WorryReading = {
+  id: string;
+  kind: WorryKind;
+  basis: 'birth' | 'name';
+  /** Name basis: every star the first sound fits, each with its rasi. */
+  stars?: { number: number; pada: number; name: Name; rasi: number }[];
+  /** Why more than one rasi is open: the birth time or the birthplace is missing, or the name fits several stars. */
+  open?: 'time' | 'place' | 'name';
+  /** False when the birth details leave two rasis open, and for a name alone. */
+  rasiCertain: boolean;
+  /** The rasi is not certain, or the birthplace was skipped and the home town's clock stands in for it. */
+  approximate: boolean;
+  /** One answer, or one for each rasi that is open. */
+  answers: WorryAnswer[];
+  /** The answers name the same state and the same dates. Not `next`, which differs from rasi to rasi. */
+  agree: boolean;
+};
+
 export type DashaSpan = { lord: Lord; name: Name; short: Name; start: LocalTime; end: LocalTime; /** Full length of this lord's mahadasha (vimshottari.json). */ years: number };
 
 export type JobOutlookInput = { person: { id: string; birth: BirthInput }; from: string; days: number; place: GeoPlace };
 export type JobOutlook = {
   person: { id: string; nakshatra: number; rasi: number };
-  /** Birth time unknown: dasha dates are approximate. */
+  /** Birth time or birthplace unknown: dasha dates are approximate. */
   approximate: boolean;
   status: Status;
   dasha: {
@@ -351,12 +440,19 @@ export interface AstroEngine {
   panchangam(date: string, place: GeoPlace): Promise<DayPanchangam>;
   /** Rahu kalam, Yamagandam, Gulika, Durmuhurtham, Abhijit, Varjyam, Amrita kalam for that day, by start time. */
   dayPeriods(date: string, place: GeoPlace): Promise<DayPeriodView[]>;
-  /** Birth chart with Vimshottari dasha. No lagna when the birth time is unknown. */
+  /**
+   * The next clear good time from `at` (JD UT), or the first one of the panchangam day `date` when `at` is left out.
+   * Looks into the following days when the asked one has none left. null when none is found.
+   */
+  goodWindow(q: { date: string; at?: number; place: GeoPlace }): Promise<GoodWindow | null>;
+  /** Birth chart with Vimshottari dasha. No lagna when the birth time or the birthplace is unknown. */
   birthChart(input: BirthInput): Promise<BirthChart>;
   /** Nama nakshatra from the first sound of a name (Telugu script or Latin); several candidates when ambiguous. */
   namaNakshatra(name: string): Promise<NamaResult | null>;
   /** Tarabalam and chandrabalam for a person on a panchangam day, split where the Moon changes nakshatra / rasi. */
   dayStrength(person: { nakshatra: number; rasi: number }, date: string, place: GeoPlace): Promise<DayStrength>;
+  /** The same two strengths for several people at once, with one mark for each part of the day (tables/day-glance.json). */
+  dayGlance(people: { id: string; nakshatra: number; rasi: number }[], date: string, place: GeoPlace): Promise<DayGlance[]>;
   /** Marriage matching (Ashtakoota, Rajju, Vedha, Kuja). basis 'names' = peru balam from names only, approximate. */
   match(input: { bride: MatchPersonInput; groom: MatchPersonInput; basis: 'chart' | 'names' }): Promise<MatchReading>;
   /** Dasha now, Guru/Shani/Rahu transits from janma rasi, best windows and joining days over a range. */
@@ -367,6 +463,8 @@ export interface AstroEngine {
   futureOutlook(q: FutureInput): Promise<FutureOutlook>;
   /** One Future period in detail: dasha changes to pratyantardasha, transit changes, months or best days. */
   futureDetail(q: FutureDetailInput): Promise<FutureDetail>;
+  /** Guru balam or Elinati Shani for several people at once, in the order given; a person without a rasi is left out. */
+  worry(q: WorryInput): Promise<WorryReading[]>;
   /** Ranked muhurtham windows for an event over a date range (rules: tables/muhurtham.json). */
   findMuhurtham(q: MuhurthamQuery): Promise<MuhurthamResult>;
   /** Rasi and nakshatra names (index 0 = number 1), for showing stored profile numbers. */

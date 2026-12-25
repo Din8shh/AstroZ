@@ -1,0 +1,10 @@
+.head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.note { display: flex; align-items: center; gap: 8px; margin-top: -4px; font-size: calc(14px * var(--az-scale)); line-height: 1.4; color: var(--az-ink-muted); }
+.note svg { flex: none; }
+.towns { display: flex; flex-direction: column; gap: 8px; }
+.used { margin-top: 4px; font-size: calc(13px * var(--az-scale)); font-weight: 600; color: var(--az-ink-muted); }
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.town { flex-direction: column; align-items: flex-start; justify-content: center; gap: 1px; width: 100%; min-height: 56px; padding: 5px 8px 5px 14px; border-radius: 18px; }
+.name { font-size: calc(15.5px * min(var(--az-scale), 1.12)); line-height: 1.25; overflow-wrap: anywhere; text-align: left; }
+.sun { display: flex; align-items: center; min-height: 17px; font-family: var(--az-font-numerals); font-variant-numeric: tabular-nums; font-size: calc(13.5px * var(--az-scale)); font-weight: 400; line-height: 1.25; }
+.wait { width: 36px; height: 8px; border-radius: 8px; background: currentColor; opacity: 0.25; }

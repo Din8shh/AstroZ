@@ -13,6 +13,8 @@ export type Search = {
   preset: RangePreset;
   place: Place;
   peopleIds: string[];
+  /** All that was asked, as one string: New house shows its last result again only when this is still the question. */
+  asked?: string;
   door?: Door;
 };
 

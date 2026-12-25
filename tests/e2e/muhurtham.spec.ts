@@ -1,27 +1,14 @@
 import { readFile } from 'node:fs/promises';
-import { expect, test, type Page } from '@playwright/test';
-import { openApp } from './support/start';
+import { expect, test } from '@playwright/test';
+import { addPerson, openApp } from './support/start';
 
 const DESIGN_NOW = new Date('2026-11-21T11:02:00+05:30');
-
-async function addPerson(page: Page, name: string, date: string, time: string, city: [string, string], relation: string, gender: 'Female' | 'Male') {
-  await page.goto('./#/family/new');
-  await page.getByLabel('Name').fill(name);
-  await page.getByLabel('Birth date').fill(date);
-  await page.getByLabel('Birth time').fill(time);
-  await page.getByRole('combobox', { name: 'Birthplace' }).fill(city[0]);
-  await page.getByRole('option', { name: new RegExp(city[1]) }).first().click();
-  await page.getByRole('radio', { name: relation, exact: true }).click();
-  await page.getByRole('radio', { name: gender, exact: true }).click();
-  await page.getByRole('button', { name: 'Show my chart' }).click();
-  await expect(page.getByRole('heading', { name: 'Your chart is ready' })).toBeVisible({ timeout: 15_000 });
-}
 
 test.beforeEach(async ({ page }) => {
   await page.clock.install({ time: DESIGN_NOW });
   await openApp(page);
-  await addPerson(page, 'Sravani', '1995-08-14', '05:40', ['Vijay', 'Vijayawada'], 'Me', 'Female');
-  await addPerson(page, 'Kiran', '1993-02-10', '10:15', ['Hyder', 'Hyderabad'], 'Spouse', 'Male');
+  await addPerson(page, { name: 'Sravani', date: '1995-08-14', time: '05:40', city: ['Vijay', 'Vijayawada'], relation: 'Me', gender: 'Female' });
+  await addPerson(page, { name: 'Kiran', date: '1993-02-10', time: '10:15', city: ['Hyder', 'Hyderabad'], relation: 'Spouse', gender: 'Male' });
 });
 
 test('finder: 90-day vivaham search in the worker < 2 s, diya calendar, detail card, ranked list, .ics without birth details', async ({ page }) => {
@@ -122,16 +109,17 @@ test('nothing in range: this week has no gruhapravesam → nearest good date', a
 test('new house: door, best dates, entry direction table, checklist, reminder .ics', async ({ page }) => {
   await page.goto('./#/wishes');
   await page.getByRole('link', { name: /Gruhapravesam|New house/ }).first().click();
-  await expect(page.getByRole('radio', { name: 'East' })).toHaveAttribute('aria-checked', 'true');
-  await expect(page.getByTestId('nh-results')).toBeVisible({ timeout: 15_000 });
-  await expect(page.getByTestId('nh-results')).toContainText('Purna tithis, for the east door');
-  // The same diya calendar and detail card as the finder.
-  await expect(page.getByTestId('nh-results').getByTestId('mh-detail')).toHaveCount(1);
-  await expect(page.getByTestId('door-row')).toHaveCount(4);
-  await expect(page.getByTestId('door-row').filter({ hasText: 'south door' })).toContainText('Nanda tithis');
-  await expect(page.getByTestId('door-row').filter({ hasText: 'north door' })).toContainText('Jaya tithis');
-  await expect(page.getByTestId('door-row').filter({ hasText: 'west door' })).toContainText('Bhadra tithis');
-  await expect(page.getByTestId('todos').locator('li')).toHaveCount(5);
+  await expect(page.getByRole('radio', { name: 'East' })).toBeChecked();
+  await expect(page.getByTestId('nh-results')).toContainText('Purna tithis, for the east door', { timeout: 15_000 });
+  await page.locator('[data-fold="entry"]').click();
+  const doors = page.getByTestId('door-rows').locator('li');
+  await expect(doors).toHaveCount(4);
+  await expect(doors.filter({ hasText: 'east door' })).toContainText('Your house');
+  await expect(doors.filter({ hasText: 'south door' })).toContainText('Nanda tithis');
+  await expect(doors.filter({ hasText: 'north door' })).toContainText('Jaya tithis');
+  await expect(doors.filter({ hasText: 'west door' })).toContainText('Bhadra tithis');
+  await page.locator('[data-fold="checklist"]').click();
+  await expect(page.locator('#f-checklist li')).toHaveCount(5);
   const [dl] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: /Set a reminder for/ }).click()]);
   const ics = await readFile((await dl.path())!, 'utf8');
   expect(ics).toContain('BEGIN:VALARM');

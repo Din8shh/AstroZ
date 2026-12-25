@@ -1,0 +1,4 @@
+.time { display: flex; align-items: center; }
+.time input { width: 74px; }
+.pair { display: inline-flex; align-items: center; }
+.colon { width: 24px; text-align: center; font-family: var(--az-font-numerals); font-size: 28px; font-weight: 600; }

@@ -2,7 +2,7 @@
 // mini day wheel, the window and its length, the score with its status, the top reasons (checks) and any caution
 // (amber), then Add to calendar, which turns green with a check once the .ics is made. Every value is passed in;
 // the card keeps only the "added" state, so a parent keys it by date to reset it.
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import type { MuhurthamWindowView } from '../../engine/api';
 import { MiniDayWheel } from './MiniDayWheel';
 import type { Status } from './StatusChip';
@@ -34,6 +34,8 @@ type Props = {
   onWhy: () => void;
   moreLabel?: string;
   moreHref?: string;
+  /** "Keep on Today". */
+  keep?: ReactNode;
 };
 
 const CHECK = 'M5 12l5 5 9-10';
@@ -80,6 +82,7 @@ export function DateResultCard(p: Props) {
         <svg key={added ? 'a' : 'b'} className={added ? s.pop : undefined} width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d={added ? CHECK : CALENDAR} /></svg>
         <span aria-live="polite">{added ? p.addedLabel : p.addLabel}</span>
       </button>
+      {p.keep}
       <div className={s.links}>
         <button type="button" className={s.link} onClick={p.onWhy}>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5" /><path d="M9.6 9.6a2.4 2.4 0 1 1 3.4 2.2c-.6.3-1 .8-1 1.5v.5" /><path d="M12 16.6h.01" /></svg>

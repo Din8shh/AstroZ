@@ -1,100 +1,43 @@
-/* Wishes, Design 2.0 (design/handoff-2/Wishes.dc.html): night header (always night: it does not follow the theme),
-   person chips, then a two-column bento of wish cards on the paper. */
-.main { display: flex; flex-direction: column; flex-grow: 1; }
+/* The Ask tab (design/handoff-3, boards Ask-*). The sky is fixed behind, down to the bottom of the phone; the two moods
+   cross over by opacity alone. Everything fits a 360 × 740 screen: the cards take the height that is left. */
+.main { --fg: 255, 246, 230; --az-focus: var(--az-sun); --az-chip-bg: rgba(var(--fg), 0.1); --az-chip-line: rgba(var(--fg), 0.26); --az-on-chip: var(--az-starlight); position: relative; display: flex; flex: 1; flex-direction: column; gap: 12px; padding: 0 18px 12px; color: var(--az-starlight); }
+.main > *:not(.sky) { position: relative; z-index: 1; animation: none; }
+.main > .sky { animation: none; }
+.sky { position: fixed; top: 0; left: 50%; z-index: 0; width: min(100%, 480px); height: 100lvh; overflow: hidden; transform: translateX(-50%); pointer-events: none; }
+.night, .light { position: absolute; inset: 0; }
+.night { background: radial-gradient(130% 60% at 50% 25%, #2b2370 0%, #141038 60%, #0b0a26 100%); }
+.light { background: var(--az-sky-firstlight); opacity: 0; transition: opacity var(--az-motion-mood) var(--az-ease-out); }
+.light[data-on] { opacity: 1; }
 
-.night {
-  position: relative;
-  min-height: 214px;
-  padding-bottom: 40px;
-  overflow: hidden;
-  background: linear-gradient(180deg, var(--az-night-1) 0%, #2a1f5e 62%, #7a3b78 100%);
-  color: var(--az-starlight);
-  --az-chip-bg: rgba(255, 255, 255, 0.1);
-  --az-chip-line: rgba(255, 255, 255, 0.16);
-  --az-on-chip: var(--az-starlight);
-  --az-focus: var(--az-sun);
-}
-.night > :not(svg) { position: relative; }
-.stars { position: absolute; inset: 0; width: 100%; height: 214px; pointer-events: none; }
-.star { fill: #fff3d6; transform-box: fill-box; transform-origin: center; animation: global(az2-twinkle) var(--az-sky-twinkle) ease-in-out infinite; }
-.wave { position: absolute; left: 0; right: 0; bottom: -1px; width: 100%; height: 32px; fill: var(--az-bg); }
-.title {
-  margin: 6px 16px 0;
-  font-family: var(--az-font-display);
-  font-weight: var(--fw-display);
-  font-size: calc(30px * var(--az-scale));
-  line-height: 1.3;
-  animation: global(az2-blur-in) 550ms var(--az-ease-out) backwards;
-}
-.intro {
-  max-width: 340px;
-  margin: 4px 16px 0;
-  font-size: calc(14px * var(--az-scale));
-  line-height: 1.55;
-  opacity: 0.8;
-  animation: global(az2-blur-in) 550ms var(--az-ease-out) 120ms backwards;
-}
+.head { margin: 0 -18px; }
+.title { margin: -2px 0 0; font-family: var(--az-font-display); font-weight: var(--fw-display); font-size: min(calc(27px * var(--az-scale-q)), 7.7vw); line-height: 1.25; }
 
-/* Person chips: a row that scrolls sideways when the family is large. */
-.people {
-  position: relative; /* paint over the header's wave, which it tucks 2 px under */
-  display: flex;
-  gap: 8px;
-  margin-top: -2px;
-  padding: 0 16px 4px;
-  overflow-x: auto;
-  scrollbar-width: none;
-  animation: global(az2-rise) 700ms var(--az-ease-out) 150ms backwards;
-}
-.people::-webkit-scrollbar { display: none; }
-.person {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 46px;
-  padding: 4px 14px 4px 5px;
-  border-radius: 999px;
-  border: 1px solid var(--az-line);
-  background: var(--az-surface);
-  color: var(--az-ink);
-  font: inherit;
-  font-size: calc(14px * var(--az-scale));
-  font-weight: 600;
-  cursor: pointer;
-  transition: background var(--az-dur) var(--az-ease-out), color var(--az-dur) var(--az-ease-out), transform var(--az-dur-fast) var(--az-ease-out);
-}
-.person:active { transform: scale(0.96); }
-.person[aria-pressed='true'] { background: #2b1d14; border-color: #2b1d14; color: #fff8ee; }
-.av { flex: none; display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 50%; background: var(--av); color: #ffffff; font-weight: 700; }
-.who { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.2; text-align: left; white-space: nowrap; }
-.star2 { font-size: calc(11.5px * var(--az-scale)); font-weight: 500; opacity: 0.75; }
-.add {
-  flex: none;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  width: 46px;
-  height: 46px;
-  border-radius: 999px;
-  border: 1.5px dashed #c9b394;
-  color: #8a6a4f;
-  text-decoration: none;
-  font-size: calc(14px * var(--az-scale));
-  font-weight: 600;
-}
-.addWide { width: auto; padding: 0 16px 0 12px; }
+.switch { display: grid; grid-template-columns: 1fr 1fr; padding: 3px; border-radius: var(--az-radius-pill); border: 1px solid rgba(var(--fg), 0.26); background: rgba(var(--fg), 0.1); }
+.switch a { position: relative; display: flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 10px; border-radius: var(--az-radius-pill); color: inherit; font-size: calc(15px * var(--az-scale)); font-weight: 600; line-height: 1.2; text-align: center; text-decoration: none; transition: background-color 200ms ease; }
+.switch a[aria-current] { background: var(--az-sun); color: var(--az-sky-ink); }
+.main[data-mood='mind'] .switch a[aria-current] { background: var(--az-starlight); }
+.dot { position: absolute; right: 14px; top: 9px; width: 10px; height: 10px; border-radius: 50%; background: #ff5a6a; border: 2px solid #241d5e; }
 
-.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 14px 16px 0; }
+.people { display: flex; align-items: center; gap: 8px; }
+.chips { display: flex; flex: 1; gap: 8px; min-width: 0; margin: -4px 0 -4px -18px; padding: 4px 14px 4px 18px; overflow-x: auto; scrollbar-width: none; -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 14px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 14px), transparent); }
+.chips::-webkit-scrollbar { display: none; }
+.chips button { flex: none; min-height: 44px; padding: 0 16px; border-radius: var(--az-radius-pill); border: 1px solid rgba(var(--fg), 0.26); background: rgba(var(--fg), 0.1); color: inherit; font: inherit; font-size: calc(15px * var(--az-scale)); font-weight: 600; line-height: 1.2; cursor: pointer; }
+.chips button[aria-pressed='true'] { border-color: var(--az-starlight); background: var(--az-starlight); color: var(--az-sky-ink); }
+.add.add { border-style: dashed; border-color: rgba(var(--fg), 0.55); }
+.addFirst, .last { display: flex; align-items: center; gap: 12px; border: 1px solid rgba(var(--fg), 0.26); background: rgba(var(--fg), 0.1); color: inherit; text-decoration: none; }
+.addFirst { min-height: 56px; padding: 6px 14px 6px 8px; border-radius: 28px; }
+.words { flex: 1; min-width: 0; }
+.words b { display: block; font-size: calc(15px * var(--az-scale)); font-weight: 600; line-height: 1.35; }
+.words small { display: block; font-size: calc(13px * var(--az-scale)); line-height: 1.35; }
 
-.privacy { display: flex; align-items: flex-start; gap: var(--az-space-2); margin: 0; padding: var(--az-space-6) var(--az-space-4) var(--az-space-8); font-size: calc(var(--fs-label) * var(--az-scale)); line-height: 1.5; color: var(--az-ink-muted); }
-.lock { display: inline-flex; color: var(--az-gold); }
+/* On a screen too short for it all the page scrolls: a card never cuts its own words. */
+.plans { display: flex; flex: 1 0 auto; flex-direction: column; gap: 10px; }
+.pair { display: grid; flex: 1 0 auto; grid-template-columns: 1fr 1fr; grid-auto-rows: minmax(max-content, 1fr); gap: 10px; min-height: 140px; max-height: 204px; }
+:global(.az-elder) .pair { max-height: none; }
+.last { flex: none; min-height: 60px; padding: 6px 12px 6px 16px; border-radius: 20px; }
+.last small { font-size: calc(14px * var(--az-scale)); }
+.last svg { flex: none; }
 
-/* Dark theme: the chosen chip turns to the ink colour (light on dark), and the add chip uses the muted ink. */
-:root[data-theme='dark'] .person[aria-pressed='true'] { background: var(--az-ink); border-color: var(--az-ink); color: var(--az-bg); }
-:root[data-theme='dark'] .add { border-color: var(--az-line-strong); color: var(--az-ink-muted); }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) .person[aria-pressed='true'] { background: var(--az-ink); border-color: var(--az-ink); color: var(--az-bg); }
-  :root:not([data-theme='light']) .add { border-color: var(--az-line-strong); color: var(--az-ink-muted); }
-}
+.minds { display: grid; flex: 1 0 auto; grid-template-columns: 1fr 1fr; grid-auto-rows: minmax(max-content, 1fr); gap: 10px; max-height: 404px; margin: 0; padding: 0; list-style: none; }
+:global(.az-elder) .minds { max-height: none; }
+.minds li { display: flex; min-width: 0; min-height: 158px; animation: global(az-fade) var(--az-motion-mood) var(--az-ease-out) backwards; }

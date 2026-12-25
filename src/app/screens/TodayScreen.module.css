@@ -24,39 +24,21 @@
   --az-on-chip: var(--az-starlight);
 }
 
-.chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 2px 16px 0; animation: global(az2-blur-in) 550ms var(--az-ease-out) 200ms backwards; }
-/* 32 px chips as on the board; the ::after extends the tap area to 44 px. */
-.chip {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 32px;
-  padding: 0 12px;
-  border-radius: var(--az-radius-pill);
-  background: var(--az-chip-bg);
-  border: 1px solid var(--az-chip-line);
-  font-size: calc(13px * var(--az-scale));
-  font-weight: 500;
-  white-space: nowrap;
-}
-.chip::after { content: ''; position: absolute; inset: -6px 0; }
-.chip:focus-within { outline: 3px solid var(--az-sun); outline-offset: 2px; }
-.dateInput { position: absolute; inset: -6px 0; z-index: 1; width: 100%; height: calc(100% + 12px); opacity: 0; cursor: pointer; border: 0; padding: 0; font: inherit; }
-.dateInput::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: 100%; height: 100%; cursor: pointer; }
+.chips { position: relative; z-index: 1; display: flex; justify-content: space-between; gap: 8px; height: 44px; padding: 0 14px; animation: global(az2-blur-in) 550ms var(--az-ease-out) 200ms backwards; }
+/* The town (a way back to the town question) and, once the wheel was moved, the way back to now. */
+.chip { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 13px 0 10px; border-radius: var(--az-radius-pill); background: var(--az-chip-bg); border: 1px solid var(--az-chip-line); color: inherit; font-size: calc(14px * var(--az-scale)); font-weight: 600; text-decoration: none; white-space: nowrap; cursor: pointer; }
+.offline { display: inline-flex; align-items: center; gap: 7px; min-width: 0; min-height: 44px; margin-right: auto; padding: 4px 13px 4px 11px; border-radius: 18px; background: var(--az-chip-bg); border: 1px solid var(--az-chip-line); font-size: calc(13px * var(--az-scale)); font-weight: 600; line-height: 1.25; }
+.offline svg { flex: none; }
+.chip:focus-visible { outline: 3px solid var(--az-sun); outline-offset: 2px; }
+.land { display: contents; }
+.dial { position: relative; padding-bottom: 24px; transform-origin: 50% 0; will-change: transform, opacity; }
 
-.dial { transform-origin: 50% 0; will-change: transform, opacity; }
-
-.hintRow { display: flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 16px; color: var(--az-sky-ink); }
-.hintRow[data-tone='dark'] { color: var(--az-starlight); }
-.hint { display: inline-flex; align-items: center; gap: 8px; padding: 0 8px; font-size: calc(13px * var(--az-scale)); line-height: 1.4; text-align: center; opacity: 0.85; animation: global(az2-fade) 800ms ease-out 1.8s backwards; }
-.hand { flex: none; animation: global(az2-float) 4s ease-in-out infinite; }
 .back {
   display: inline-flex;
   align-items: center;
   gap: 8px;
   min-height: 44px;
-  padding: 0 18px;
+  padding: 0 16px;
   border: 0;
   border-radius: var(--az-radius-pill);
   background: var(--az-sun);
@@ -76,16 +58,21 @@
   z-index: 1;
   display: flex;
   flex-direction: column;
-  gap: 28px;
+  gap: 22px;
   flex-grow: 1;
-  padding: 12px 16px calc(24px + 82px + env(safe-area-inset-bottom, 0px));
+  padding: 14px 18px calc(24px + 82px + env(safe-area-inset-bottom, 0px));
   border-radius: 30px 30px 0 0;
   background: var(--az-bg);
   color: var(--az-ink);
-  box-shadow: 0 -12px 40px rgba(8, 6, 30, 0.28);
-  animation: global(az2-sheet) 900ms var(--az-ease-out) 500ms backwards;
+  box-shadow: 0 -8px 30px rgba(120, 80, 20, 0.2);
 }
-.grabber { width: 40px; height: 5px; margin: 0 auto -14px; border-radius: 3px; background: var(--az-line); }
+/* The sheet holds the date and the next good time, so it is there from the first frame and only moves: no wait and
+   no fade (a first paint at opacity 0 would also keep the date from the largest contentful paint, as above). Named
+   twice to win over the generic section rise and its staggered delays in motion.css. */
+.main > .sheet.sheet { animation: global(az3-sheet) 600ms var(--az-ease-out); }
+/* The first view: the date, the next good time, whose day. */
+.first { display: flex; flex-direction: column; gap: 11px; }
+.waiting { min-height: 118px; border-radius: 22px; border: 1px solid var(--az-line); background: var(--az-surface); }
 
 .panchangam { display: flex; flex-direction: column; }
 .titleRow { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
@@ -100,7 +87,8 @@
 .sunset { color: var(--az-kumkum-ink); }
 .sunTime { font-family: var(--az-font-numerals); font-weight: 600; font-variant-numeric: tabular-nums; }
 
-.allToggle { display: inline-flex; align-items: center; align-self: flex-start; gap: 6px; min-height: 44px; margin-top: 6px; padding: 0 4px; border: 0; background: transparent; color: var(--az-kumkum-ink); font-size: calc(14px * var(--az-scale)); font-weight: 600; cursor: pointer; }
+.more { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 10px; margin-top: 4px; }
+.allToggle { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0; border: 0; background: transparent; color: var(--az-kumkum-ink); font-size: calc(14px * var(--az-scale)); font-weight: 600; cursor: pointer; }
 .chev { display: inline-flex; transition: transform 300ms var(--az-ease-out); }
 .chev[data-open] { transform: rotate(180deg); }
 .allList { display: flex; flex-direction: column; padding: 4px 16px 12px; border-radius: var(--az-radius-card); background: var(--az-surface); border: 1px solid var(--az-line); animation: global(az2-rise-sm) 450ms var(--az-ease-out); }
@@ -109,30 +97,3 @@
 .day { display: flex; flex-direction: column; }
 .h2 { margin: 0; font-family: var(--az-font-display); font-weight: var(--fw-display); font-size: calc(22px * var(--az-scale)); line-height: 1.3; }
 .sub { margin: 2px 0 12px; font-size: calc(13.5px * var(--az-scale)); color: var(--az-ink-muted); }
-
-.wishes { display: flex; flex-direction: column; gap: 12px; }
-.wishRow { display: flex; gap: 10px; margin: 0 -16px; padding: 0 16px 6px; overflow-x: auto; scrollbar-width: none; }
-.wishRow::-webkit-scrollbar { display: none; }
-.wish {
-  flex: none;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  width: 122px;
-  padding: 14px 12px;
-  border-radius: 20px;
-  color: var(--az-ink);
-  text-decoration: none;
-  background: var(--tint-soft);
-  animation: global(az2-rise-sm) 450ms var(--az-ease-out) backwards;
-  transition: transform 350ms var(--az-ease-spring);
-}
-.wish:active { transform: scale(0.96); }
-.wish[data-tint='kumkum'] { --tint: var(--az-kumkum-ink); --tint-soft: var(--az-kumkum-soft); }
-.wish[data-tint='turmeric'] { --tint: var(--az-gold); --tint-soft: var(--az-turmeric-soft); }
-.wish[data-tint='leaf'] { --tint: var(--az-leaf-ink); --tint-soft: var(--az-leaf-soft); }
-.wish[data-tint='person2'] { --tint: var(--az-person-2); --tint-soft: color-mix(in srgb, var(--az-person-2) 14%, var(--az-surface)); }
-.wish[data-tint='caution'] { --tint: var(--az-caution-ink); --tint-soft: var(--az-caution-soft); }
-.wishIcon { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 14px; background: var(--az-surface); color: var(--tint); box-shadow: 0 4px 12px rgba(43, 29, 20, 0.08); }
-.wishLabel { font-size: calc(14px * var(--az-scale)); font-weight: 600; line-height: 1.35; }
-.disclaimer { margin: -6px 0 0; font-size: calc(12.5px * var(--az-scale)); line-height: 1.6; color: var(--az-ink-muted); }

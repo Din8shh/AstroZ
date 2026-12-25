@@ -1,0 +1,6 @@
+.card { display: flex; flex: 1; flex-direction: column; min-width: 0; padding: 15px 14px 13px 16px; border-radius: 26px; background: var(--az-bg); color: var(--az-ink); text-decoration: none; box-shadow: 0 10px 26px rgba(42, 30, 70, 0.16); transition: transform var(--az-dur-fast) var(--az-ease-out); -webkit-tap-highlight-color: transparent; }
+.card:active { transform: scale(0.97); }
+.top { display: flex; align-items: flex-start; justify-content: space-between; line-height: 0; }
+.arrow { margin-top: 4px; color: var(--az-ink-muted); }
+.title { display: block; margin-top: auto; padding-top: 10px; font-family: var(--az-font-display); font-weight: var(--fw-display); font-size: min(calc(20px * var(--az-scale-q)), 5.6vw); line-height: 1.25; }
+.question { display: block; margin-top: 2px; font-size: calc(14px * var(--az-scale)); line-height: 1.4; color: var(--az-ink-muted); }

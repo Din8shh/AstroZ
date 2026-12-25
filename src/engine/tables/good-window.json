@@ -1,0 +1,8 @@
+{
+  "source": "Rule drawn on the AstroZ Design 3.0 boards (wave A, README decision 9: the next clear good window, not always Abhijit), which the product owner approved to build on 2026-12-24. It follows the telugu-jyotisha skill, Muhurtham scoring order step 4: remove Rahu kalam, Yamagandam, Gulika, Varjyam and Durmuhurtham; prefer Amrita kalam and Abhijit. Start and end times come from day-periods.json. No published source for a single 'best time of the day' was found.",
+  "version": "0.1.0",
+  "notes": "OPEN, for a person to confirm: which window counts as the good time of a day. 'kinds' are the periods that can be offered; the earliest one that has not ended wins, so the order here is not a ranking. 'clearOf' are the periods that must not overlap it, even for a minute: a window that one runs into is left out whole, never trimmed (one that starts as the other ends is fine). This is strict: Abhijit always overlaps Yamagandam on Sunday and Monday, Gulika kalam on Tuesday and Rahu kalam on Friday (and it is not counted on Wednesday, day-periods.json), so by this rule it is offered on Thursday and Saturday only, and not on those where Varjyam runs into it. Some families hold that Abhijit stands above these periods; a person decides. 'lookaheadDays' is how many panchangam days after the asked one are searched. Not a muhurtham: no tithi, nakshatra, vara or personal strength is checked (muhurtham.json does that).",
+  "kinds": ["abhijit", "amrita"],
+  "clearOf": ["rahu", "yamagandam", "gulika", "durmuhurtham", "varjyam"],
+  "lookaheadDays": 7
+}

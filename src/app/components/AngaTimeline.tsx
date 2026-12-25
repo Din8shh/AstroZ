@@ -41,7 +41,15 @@ export function dayPart(x: LocalTime, date: string, sunset: LocalTime): DayPart 
   return 'night';
 }
 
-const PART_KEY: Record<DayPart, MessageKey> = {
+/** The same words for a clock time on a birth date, where the hours before that day's sunrise count too. */
+export function clockPart(minute: number, { sr, ss }: { sr: number; ss: number }): DayPart {
+  if (minute < sr) return minute < 3 * 60 ? 'night' : 'predawn';
+  if (minute < 12 * 60) return 'morning';
+  if (minute < 16 * 60) return 'afternoon';
+  return minute < Math.max(ss + 60, 18 * 60) ? 'evening' : 'night';
+}
+
+export const PART_KEY: Record<DayPart, MessageKey> = {
   morning: 'today.part.morning',
   afternoon: 'today.part.afternoon',
   evening: 'today.part.evening',

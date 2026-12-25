@@ -1,0 +1,13 @@
+{
+  "source": "Rule drawn on the AstroZ Design 3.0 boards (wave B, README decision 1), which the product owner approved to build on 2026-12-25. It only counts how many of the two personal strengths of the day read good: tarabalam.json and chandrabalam.json. No published source for a single mark of a person's day was found.",
+  "version": "0.2.0",
+  "notes": "OPEN, for a person to confirm: which reading gives which mark, and what a day that is weak on both counts is called ('gentle': go gently). 'marks' is keyed by how many of tarabalam and chandrabalam read 'good'; Janma tara, which tarabalam.json calls mixed, does not count as good. 'order' runs from the weakest mark to the strongest and decides when the day turns for the better or for the worse. 'lines' names the calm line for each pair; the words are in src/content (glance.line.*). Within one panchangam day (sunrise to next sunrise) the mark changes when the Moon enters a new nakshatra or rasi: a line says until when if what it names (the star, the Moon, both together, or neither) ends before the day does, so it never promises more than its hours; and 'turned' is said right after a weaker part.",
+  "marks": { "2": "good", "1": "mixed", "0": "gentle" },
+  "order": ["gentle", "mixed", "good"],
+  "lines": [
+    { "tarabalam": true, "chandrabalam": true, "line": "both" },
+    { "tarabalam": true, "chandrabalam": false, "line": "star" },
+    { "tarabalam": false, "chandrabalam": true, "line": "moon" },
+    { "tarabalam": false, "chandrabalam": false, "line": "gentle" }
+  ]
+}

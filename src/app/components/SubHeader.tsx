@@ -1,7 +1,7 @@
 import { useT } from '../i18n';
 import { Icon } from './Icon';
 import { LangToggle } from './LangToggle';
-import s from '../screens/Family.module.css';
+import s from './SubHeader.module.css';
 
 /** Header for screens opened from a tab (form, reveal): close/back, title, language toggle. */
 export function SubHeader({ title, backHref }: { title: string; backHref: string }) {

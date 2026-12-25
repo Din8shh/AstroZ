@@ -29,7 +29,7 @@ It includes or bundles the following third-party software and fonts, each under 
 |---|---|
 | Noto Sans, Noto Sans Telugu | SIL Open Font License 1.1 — © The Noto Project Authors |
 | Ramabhadra | SIL Open Font License 1.1 — © Silicon Andhra |
-| Fraunces (also a digits-only cut, "AstroZ Clock", in `src/app/styles/clock-font.css`) | SIL Open Font License 1.1 — © The Fraunces Project Authors |
+| Fraunces (also a digits-only cut, "AstroZ Clock", in `src/app/styles/clock-font.ts`) | SIL Open Font License 1.1 — © The Fraunces Project Authors |
 
 The SIL Open Font License 1.1 is at https://openfontlicense.org. Licence texts for the npm packages
 are in each package's `LICENSE` file under `node_modules/`.

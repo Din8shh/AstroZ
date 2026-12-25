@@ -73,7 +73,7 @@ test('offline after the first visit: every tab opens, Today still computes, the 
   // Visit the lazy screens once online, then go offline (they are precached anyway).
   await context.setOffline(true);
   await page.reload();
-  await expect(page.getByTestId('offline-banner')).toBeVisible();
+  await expect(page.getByTestId('offline-note')).toBeVisible(); // Today says it beside the town
   await expect(page.locator('section[aria-labelledby="panchangam-h"]')).toContainText('Trayodashi', { timeout: 20_000 }); // computed on the phone, offline
   for (const tab of ['wishes', 'family', 'more']) {
     await page.goto(`./#/${tab}`);
@@ -160,7 +160,7 @@ test('Today follows the home city and the sunrise-to-sunrise day (code review)',
   await expect(p2.getByTestId('day-wheel')).toBeVisible({ timeout: 15_000 });
   await expect(p2.getByTestId('day-wheel-clock')).toHaveText('04:30'); // before dawn, still on the 21 Nov wheel
   await expect(p2.getByTestId('sky')).toHaveAttribute('data-tone', 'dark');
-  await expect(p2.getByTestId('today-disclaimer')).toBeVisible();
+  await expect(p2.getByTestId('today-footer')).toBeVisible();
   await p2.getByRole('button', { name: 'Why?' }).first().click();
   await expect(p2.getByRole('dialog')).toBeVisible();
   await ctx2.close();

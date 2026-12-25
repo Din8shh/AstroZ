@@ -1,0 +1,3 @@
+.face { display: block; flex: none; }
+.face [data-draw] { stroke-dasharray: 1; animation: global(az3-draw) 700ms var(--az-ease-inout) backwards; }
+.face [data-pop] { transform-box: fill-box; transform-origin: center; animation: global(az3-pop) 450ms var(--az-ease-spring) backwards; }

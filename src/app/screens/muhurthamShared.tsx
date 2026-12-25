@@ -1,14 +1,18 @@
 // Pieces shared by the muhurtham finder, its detail screen and New house.
 import { useEffect, useMemo, useState } from 'react';
-import type { EventId, MuhurthamWindowView, Participant } from '../../engine/api';
+import type { Door, EventId, MuhurthamQuery, MuhurthamWindowView } from '../../engine/api';
+import { useAsk } from '../askStore';
+import { Icon } from '../components/Icon';
 import { AddProfileChip, ProfileChip } from '../components/ProfileChip';
+import { QuickAdd } from '../components/QuickAdd';
 import { WhySheet, type Factor } from '../components/WhySheet';
 import { buildIcs, downloadIcs } from '../ics';
 import { useName, useT, type MessageKey } from '../i18n';
+import { muhurthamId, type KeptMuhurtham } from '../keptStore';
+import { useNameStar } from '../hooks/useBirthSky';
 import { useMhText } from '../muhurthamText';
 import { placeName, type Place } from '../places';
 import { relationChoice, useProfiles, type Profile } from '../profiles';
-import { hrefFor } from '../router';
 import { useSettings } from '../store/settings';
 import { dayMonth, shortDate } from '../dates';
 import type { Lang } from '../types';
@@ -21,37 +25,88 @@ export const windowLabel = (w: MuhurthamWindowView, lang: Lang = 'en') =>
 /** A full-day (vivaham) window after midnight belongs to the previous panchangam day: its civil date differs from w.date. */
 export const afterMidnight = (w: MuhurthamWindowView) => w.start.date !== w.date;
 
-/** Saved people who have a birth star (needed for tarabalam / chandrabalam). */
+/** A window as something to keep on Today: when it is and what was asked, so its screen can work it out again. */
+export function keptOf(w: MuhurthamWindowView, q: { base: KeptMuhurtham['base']; event: EventId; place: Place; peopleIds: string[]; door?: Door | undefined }): KeptMuhurtham {
+  const moment = (x: { date: string; time: string }) => ({ date: x.date, time: x.time });
+  const what = { event: q.event, date: w.date, placeId: q.place.id, peopleIds: q.peopleIds };
+  return { kind: 'muhurtham', id: muhurthamId(what), base: q.base, ...what, start: moment(w.start), end: moment(w.end), ...(q.door && { door: q.door }) };
+}
+
+/** Saved people whose star is known (needed for tarabalam / chandrabalam), from the birth details or from the name. */
 export function useParticipantProfiles(): Profile[] {
   const all = useProfiles((st) => st.profiles);
-  return useMemo(() => all.filter((p) => p.derived?.nakshatra && p.derived.rasi), [all]);
+  return useMemo(() => all.filter((p) => bornStar(p) || p.derived?.namaNakshatra?.length), [all]);
 }
 
-export function participantsOf(profiles: Profile[], ids: string[]): Participant[] {
-  return profiles.filter((p) => ids.includes(p.id)).map((p) => ({ id: p.id, nakshatra: p.derived!.nakshatra!, rasi: p.derived!.rasi! }));
+/** Star and rasi from the birth details. */
+export function bornStar(p: Profile): { nakshatra: number; rasi: number } | null {
+  const { nakshatra, rasi } = p.derived ?? {};
+  return nakshatra && rasi ? { nakshatra, rasi } : null;
 }
 
-/** Default people: self and spouse when saved, else the first person. */
+/** What the engine asks about each person: the star of the birth details, or the name when there are none. */
+export function participantsOf(profiles: Profile[], ids: string[]): MuhurthamQuery['people'] {
+  return profiles.filter((p) => ids.includes(p.id)).map((p) => ({ id: p.id, ...(bornStar(p) ?? { name: p.name, ...(p.nameStar && { star: p.nameStar }) }) }));
+}
+
+/** Default people: self and spouse when saved, else the first person; and whoever was just added from this screen.
+ *  Someone known by name alone is chosen only by the reader, because a star from a name is approximate. */
 export function useDefaultPeople(profiles: Profile[], initial: string[] | undefined): [string[], (ids: string[]) => void] {
-  const [ids, setIds] = useState<string[]>(initial ?? []);
+  const [added] = useState(() => { const f = useAsk.getState().finished; return f?.from?.startsWith('wishes/') && profiles.some((p) => p.id === f.id) ? [f.id] : []; });
+  const [ids, setIds] = useState<string[]>(() => (initial ? [...new Set([...initial, ...added])] : []));
   useEffect(() => {
     if (initial || ids.length || !profiles.length) return;
-    const pick = profiles.filter((p) => p.relation === 'self' || p.relation === 'spouse').map((p) => p.id);
-    setIds(pick.length ? pick : [profiles[0]!.id]);
+    const born = profiles.filter(bornStar);
+    const pick = born.filter((p) => p.relation === 'self' || p.relation === 'spouse').map((p) => p.id);
+    setIds(pick.length || added.length ? [...new Set([...pick, ...added])] : born.slice(0, 1).map((p) => p.id));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [profiles.length]);
   return [ids, setIds];
 }
 
-export function PeoplePicker({ profiles, ids, onChange }: { profiles: Profile[]; ids: string[]; onChange: (ids: string[]) => void }) {
+/** Whom the dates are for. Someone new is added in a sheet over the form (Design 3.0), so nothing chosen there is lost. */
+export function PeoplePicker({ profiles, ids, home, onChange }: { profiles: Profile[]; ids: string[]; home: Place; onChange: (ids: string[]) => void }) {
   const t = useT();
+  const { nak } = useMhText();
+  const [adding, setAdding] = useState(false);
+  const [joined, setJoined] = useState<Profile | null>(null);
+  const star = joined?.derived?.nakshatra;
   return (
-    <div className={s.people}>
-      {profiles.map((p) => (
-        <ProfileChip key={p.id} name={p.name} sub={t(`rel.${relationChoice(p)}`)} selected={ids.includes(p.id)}
-          onClick={() => onChange(ids.includes(p.id) ? ids.filter((x) => x !== p.id) : [...ids, p.id])} />
-      ))}
-      <AddProfileChip label={t('mh.addPerson')} href={hrefFor('family', 'new')} />
+    <div data-testid="mh-people">
+      <div className={s.people}>
+        {profiles.map((p) => {
+          const fresh = p.id === joined?.id;
+          return (
+            <ProfileChip key={p.id} name={p.name} testId={fresh ? 'mh-new' : undefined} selected={ids.includes(p.id)}
+              sub={!bornStar(p) ? t('approx') : fresh && star ? nak(star) : t(`rel.${relationChoice(p)}`)}
+              onClick={() => onChange(ids.includes(p.id) ? ids.filter((x) => x !== p.id) : [...ids, p.id])} />
+          );
+        })}
+        <AddProfileChip label={t('mh.addPerson')} testId="mh-add" onClick={() => setAdding(true)} />
+      </div>
+      {profiles.filter((p) => ids.includes(p.id) && !bornStar(p)).map((p) => <WhichStar key={p.id} person={p} />)}
+      <p className={s.joined} role="status">{joined && !adding ? <span data-testid="mh-added-note"><Icon name="check" size={18} />{t('mh.joined', { name: joined.name })}</span> : null}</p>
+      {adding ? <QuickAdd home={home} onSaved={(p) => { setJoined(p); onChange([...ids, p.id]); }} onClose={() => setAdding(false)} /> : null}
+    </div>
+  );
+}
+
+/** A name alone can fit more than one star. The one counted is shown, and the reader can say which it is, once for good. */
+function WhichStar({ person }: { person: Profile }) {
+  const t = useT();
+  const word = useName();
+  const { nama } = useNameStar(person.name);
+  const save = useProfiles((st) => st.save);
+  if (!nama || nama.candidates.length < 2) return null;
+  const id = (c: { nakshatra: number; pada: number }) => `${c.nakshatra}-${c.pada}`;
+  const all = nama.candidates.map((c) => ({ id: id(c), text: `${word(c.name)} · ${c.pada}` }));
+  const own = person.nameStar && id(person.nameStar);
+  const label = t('mh.whichStar', { name: person.name });
+  return (
+    <div className={s.whichStar} data-testid="mh-which-star">
+      <p className={s.note}>{label}</p>
+      <Choices label={label} options={all} value={all.some((c) => c.id === own) ? own! : all[0]!.id}
+        onChange={(x) => { const [nakshatra, pada] = x.split('-').map(Number) as [number, number]; void save({ ...person, nameStar: { nakshatra, pada } }); }} />
     </div>
   );
 }

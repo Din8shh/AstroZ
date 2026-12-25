@@ -3,7 +3,7 @@ import { openApp } from './support/start';
 
 test('bottom nav switches tabs via the hash', async ({ page }) => {
   await openApp(page, 'తెలుగు');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('పంచాంగం'); // Design 2.0: the sheet's title
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(/^నేడు/); // Design 3.0: the date is the page's title
   await page.getByRole('link', { name: 'కోరికలు' }).click();
   await expect(page).toHaveURL(/#\/wishes$/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('మీ కోరికలు');
@@ -27,7 +27,7 @@ test('a returning reader with saved people but no saved settings opens Today, no
   }));
   await page.goto('about:blank');
   await page.goto('./');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('పంచాంగం');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(/^నేడు/);
   await expect(page.getByTestId('welcome')).toHaveCount(0);
 });
 
@@ -37,7 +37,7 @@ test('language toggle switches te ↔ en and persists across reloads', async ({ 
   await page.getByRole('radio', { name: 'English' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Family');
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-  await expect(page.getByRole('link', { name: 'Wishes' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Ask', exact: true })).toBeVisible();
   await page.reload();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Family');
   await page.getByRole('radio', { name: 'తెలుగు' }).click();

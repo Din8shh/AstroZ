@@ -7,8 +7,12 @@ Written 2026-11-21, before Phase 1. Treat `design/handoff/` as read-only referen
 > **Status, Dec 2026:** this maps the first design. Design 2.0 "living sky" (`design/handoff-2/`, merged
 > 18 Dec 2026) replaced Onboarding (now one Welcome screen), Today, Reveal, Wishes, Marriage and Muhurtham:
 > `DayRibbon` became `DayWheel` + `DayTimeline`, `GunaDial` became `KootaLotus`, and the `Muggulu` loader and
-> the icons `muggulu`, `thoranam`, `banana-leaf` and `person` are no longer in the app. The other screens
-> (New house, Job, Income, Family, Settings) and the tokens below still follow this document.
+> the icons `muggulu`, `thoranam`, `banana-leaf` and `person` are no longer in the app.
+> Design 3.0 (`design/handoff-3/`, Dec 2026) replaced `BirthForm` with one question at a time, quick add and
+> Change details; gave Today a large date and the next good time; turned Wishes into the Ask tab (`WishCard` became
+> `PlanCard` and `MindCard`); and gave New house, Job, Income, Future, Family and Settings their present form
+> (`Answer`, `Outlook`, `Road`, `Kolam`, `Compass`). Only the Muhurtham detail and the tokens below still follow
+> this document.
 
 **Source of truth:** the canvas pages P2–P7 plus the P1 Foundations sheets. The 7 "Core screens"
 (`Main`, `Today`, `Marriage`, `Muhurtham`, `NewHouse`, `Job`, `Income`) are an earlier English-only

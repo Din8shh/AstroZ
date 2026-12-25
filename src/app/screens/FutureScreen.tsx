@@ -1,146 +1,251 @@
-// Future tab: the Vimshottari dasha timeline and the slow transits ahead, over a horizon the person chooses
-// (3 years by month, 10 years by year, or the whole life by mahadasha — tables/future.json). Tendencies, not events.
-import { useEffect, useState } from 'react';
-import type { DashaSpan, FutureOutlook } from '../../engine/api';
-import { buttonClass } from '../components/Button';
+// The Future tab (Design 3.0, boards Future-*): the dasha running now and when it ends, the years ahead as a road at one
+// of three scales, and its chapters on one hand-drawn line. All values from engine.futureOutlook. A year or stretch is
+// marked good only where the engine rates it good, with the engine's own count. Tendencies, not events.
+import { useEffect, useRef, useState } from 'react';
+import type { DashaSpan, FutureOutlook, FuturePeriod } from '../../engine/api';
+import { AnswerOffline, AnswerSky, Disclaimer, Heading, More, Paper, Pill, Span, Todos, usePersonSwitch } from '../components/Answer';
+import { DayMark } from '../components/DayMark';
 import { Icon } from '../components/Icon';
-import { StatusChip } from '../components/StatusChip';
-import { TodoList } from '../components/TodoList';
-import { WhyLink, WhySheet } from '../components/WhySheet';
-import { monthYear, todayIn, yearOf } from '../dates';
+import { Behind, Mark, markOf, NeedBirth, NoAnswer, OutlookHead, ShowMore, TabBar, useWho, Waiting, WorryDoor, type Fold } from '../components/Outlook';
+import o3 from '../components/Outlook.module.css';
+import { Road } from '../components/Road';
+import { Segments } from '../components/Segments';
+import { WhySheet } from '../components/WhySheet';
+import { daysBetween, longDate, monthTitle, monthYear, plusDays, shortMonth, todayIn, yearOf } from '../dates';
 import { usePlace } from '../hooks/useDay';
 import { useFutureOutlook, useNames } from '../hooks/useEngine';
+import { useStay } from '../hooks/useStay';
 import { useName, useT, type MessageKey } from '../i18n';
+import { firstTime } from '../mindStore';
+import type { Profile } from '../profiles';
 import { hrefFor } from '../router';
 import { useSettings } from '../store/settings';
-import { PersonPicker, remedyItems, usePerson } from './OutlookShared';
-import { Screen } from './Screen';
+import { remedyItems } from './OutlookShared';
 import s from './Outlook.module.css';
 
-const MILESTONES_FIRST = 8;
+/** Up to nine chapters are shown whole; of more, the first seven. */
+const WHOLE = 9, FIRST = 7;
+const CHANGES = 8;
 
 export function FutureScreen() {
   const t = useT();
   const names = useNames();
   const place = usePlace(useSettings((st) => st.homePlaceId));
-  const [people, person, pick] = usePerson((p) => !!p.birth);
-  const [years, setYears] = useState<number | null>(null);
-  useEffect(() => { if (years === null && names) setYears(names.futureHorizons.default); }, [names, years]);
+  const { people, who, all, loaded, pick } = useWho((p) => !!p.birth);
+  const usual = names?.futureHorizons.default ?? null;
   const from = todayIn(place.tz);
-  const state = useFutureOutlook(person, from, years, place);
+  const [ready, setReady] = useState(false);
+  const [stay, setStay] = useStay('future', { years: null as number | null, open: [] as string[], chapters: false, changes: CHANGES }, ready);
+  const years = stay.years ?? usual;
+  // The transit changes come with the years, not with a whole life, so the usual horizon is asked for as well.
+  const near = useFutureOutlook(who, from, usual, place);
+  const state = useFutureOutlook(who, from, years, place);
+  // Another scale changes the road and the rows and nothing else: the old ones stay until the new ones are here.
+  const last = useRef<{ id: string; f: FutureOutlook } | null>(null);
+  if (state.status === 'ready' && who) last.current = { id: who.id, f: state.data };
+  const f = state.status === 'ready' ? state.data : state.status === 'loading' && last.current?.id === who?.id ? last.current?.f : undefined;
+  useEffect(() => setReady(!!f), [f]);
 
+  const { chip, list } = usePersonSwitch({ testId: 'outlook-person', onPick: pick, current: who && { id: who.id, name: who.name }, people: people.map((p) => ({ id: p.id, name: p.name })) });
+  if (loaded && !who) return <NeedBirth tone="future" title={t('future.title')} ask={t('future.ask')} gives={[t('need.fut1'), t('need.fut2'), t('need.fut3')]} saved={all[0]} />;
+  const bar = <TabBar title={t('future.title')}>{chip}</TabBar>;
   return (
-    <Screen title="future.title" intro="future.intro">
-      {people.length ? <PersonPicker people={people} selected={person} onPick={pick} /> : (
-        <div className={`${s.card} ${s.pad}`}>
-          <p className={s.text}>{t('job.needsBirth')}</p>
-          <a className={buttonClass('secondary')} href={hrefFor('family', 'new')}>{t('family.addBirth')}</a>
-        </div>
-      )}
-      {names ? (
-        <div className={s.section}>
-          <span className={s.cat} id="horizon-l">{t('future.horizon')}</span>
-          <div className={s.people} role="radiogroup" aria-labelledby="horizon-l">
-            {names.futureHorizons.options.map((y) => (
-              <button key={y} type="button" role="radio" aria-checked={years === y} className={s.horizon} onClick={() => setYears(y)}>
-                {t(`future.h.${y}` as MessageKey)}
-              </button>
-            ))}
-          </div>
-        </div>
-      ) : null}
-      {state.status === 'loading' ? <p className={s.status} role="status">{t('today.calculating')}</p> : null}
-      {state.status === 'error' ? <p className={s.status} role="alert">—</p> : null}
-      {state.status === 'ready' && person ? <Timeline f={state.data} personId={person.id} /> : null}
-      <p className={s.disclaimer}>{t('disclaimer.body')}</p>
-    </Screen>
+    <>
+      {f && who && names ? (
+        <Ahead key={who.id} f={f} near={near.status === 'ready' ? near.data : f} who={who} from={from} years={years!} options={names.futureHorizons.options} bar={bar}
+          open={stay.open} whole={stay.chapters} changes={stay.changes} onChange={setStay} />
+      ) : state.status === 'error' ? <NoAnswer tone="future" bar={bar} /> : <Waiting tone="future" bar={bar} lead={t('future.nowTitle')} title={t('future.chapters')} groups={[{ rows: 5 }]} />}
+      {list}
+    </>
   );
 }
 
-function Timeline({ f, personId }: { f: FutureOutlook; personId: string }) {
+type Chapter = { key: string; at: string; kind: 'past' | 'now' | 'next' | 'turn' | 'good'; over?: string; title: React.ReactNode; span: React.ReactNode; to: [string, string] };
+type AheadProps = {
+  f: FutureOutlook; near: FutureOutlook; who: Profile; from: string; years: number; options: number[]; bar: React.ReactNode;
+  open: string[]; whole: boolean; changes: number; onChange: (x: { years?: number; open?: string[]; chapters?: boolean; changes?: number }) => void;
+};
+
+/** How many of the three slow planets are in good houses in a period. */
+const goodIn = (p: FuturePeriod) => (p.transits ?? []).filter((x) => x.status === 'good').length;
+const capital = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);
+
+/** Periods the engine rates good. Months that follow each other with the same count are one stretch. */
+function goodStretches(f: FutureOutlook) {
+  const out: { start: string; end: string; n: number }[] = [];
+  for (const p of f.periods) {
+    if (p.status !== 'good') continue;
+    const n = goodIn(p), last = out[out.length - 1];
+    if (f.horizon.granularity === 'month' && last && last.n === n && plusDays(last.end, 1) === p.start) last.end = p.end;
+    else out.push({ start: p.start, end: p.end, n });
+  }
+  return out;
+}
+
+function Ahead({ f, near, who, from, years, options, bar, open, whole, changes, onChange }: AheadProps) {
   const t = useT();
   const name = useName();
   const lang = useSettings((st) => st.lang);
   const names = useNames();
   const [why, setWhy] = useState(false);
-  const [shownMs, setShownMs] = useState(MILESTONES_FIRST);
-  const lord = (d: DashaSpan) => name(d.name);
+  const life = f.horizon.granularity === 'mahadasha', monthly = f.horizon.granularity === 'month';
+  const [first] = useState(() => firstTime(`future|${who.id}|${f.horizon.years}`));
+  const lord = (x: DashaSpan) => name(x.name);
   const rasi = (n: number) => (names ? name(names.rasis[n - 1]!) : String(n));
-  const range = (a: string, b: string) => t('future.span', { from: monthYear(a, lang), to: monthYear(b, lang) });
-  const label = f.horizon.granularity === 'month' ? 'future.byMonth' : f.horizon.granularity === 'year' ? 'future.byYear' : 'future.byMaha';
-  const isNow = (p: { start: string; end: string }) => p.start <= f.horizon.from && f.horizon.from <= p.end;
-  const today = new Date().toISOString().slice(0, 10);
+  const pair = (m: DashaSpan, a: DashaSpan) => t('job.antarNext', { maha: lord(m), antar: lord(a) }).replace(' · ', '\u00a0· ');
+  const my = (d: string) => monthYear(d, lang);
+  const { mahadasha: M, antardasha: A } = f.now;
+  const end = monthTitle(A.end.date.slice(0, 7), lang);
+  const until = t('today.until', { time: end.length > 11 ? my(A.end.date) : end });
+
+  const all = f.dashas.flatMap((m) => m.antardashas.map((a) => ({ m, a })));
+  const turns = new Set(f.dashas.slice(1).map((m) => m.start.date));
+  const good = life ? [] : goodStretches(f);
+  const chapters: Chapter[] = life
+    ? f.periods.map((p, i): Chapter => ({
+      key: p.start, at: p.start, to: [p.start, plusDays(p.end, -1)], kind: p.end <= from ? 'past' : p.start <= from ? 'now' : 'next',
+      title: `${lord(p.mahadasha)} · ${i ? `${yearOf(p.start)} – ${yearOf(p.end)}` : t('today.until', { time: yearOf(p.end) })}`,
+      span: capital(t(`dasha.meaning.${p.mahadasha.lord}` as MessageKey)),
+    }))
+    : [
+      ...all.map(({ m, a }, i): Chapter => ({
+        key: a.start.date + a.lord, at: i ? a.start.date : '', to: [a.start.date, plusDays(a.end.date, -1)], kind: !i ? 'now' : turns.has(a.start.date) ? 'turn' : 'next',
+        ...(i > 0 && turns.has(a.start.date) && { over: t('future.turn') }),
+        title: t('job.antarRow', { maha: lord(m), antar: lord(a) }), span: i ? <Span from={my(a.start.date)} to={my(a.end.date)} /> : t('today.until', { time: my(a.end.date) }),
+      })),
+      ...good.map((g): Chapter => ({
+        key: `good-${g.start}`, at: g.start, to: [g.start, g.end], kind: 'good', title: <Span from={my(g.start)} to={my(g.end)} />,
+        span: <>{lang === 'te' ? `${t('status.good')} · ` : <span className="az-sr">{t('status.good')}. </span>}{t('job.windowNote', { good: String(g.n) })}</>,
+      })),
+    ].sort((x, y) => (x.at < y.at ? -1 : x.at > y.at ? 1 : 0));
+  const shown = chapters.length > WHOLE && !whole ? chapters.slice(0, FIRST) : chapters;
+  const title = life ? t('future.byMaha') : t('future.chapters');
+  const link = (start: string, last: string) => hrefFor('future', who.id, start, last);
+
+  const a0 = f.horizon.from, span = daysBetween(a0, f.horizon.to);
+  const nextMaha = life ? f.periods.find((p) => p.start > from) : undefined;
+  const road = life ? (
+    <Road calm draw={first} wide={lang === 'te'} from={plusDays(a0, -Math.round(span * 0.03))} to={plusDays(f.horizon.to, Math.round(span * 0.02))} now={from} hereLabel={t('worry.here')} walked={a0}
+      beads={f.periods.slice(1).map((p) => p.start)} tags={nextMaha ? [{ at: nextMaha.start, text: yearOf(nextMaha.start) }] : []} label={`${title}: ${f.periods.map((p) => `${lord(p.mahadasha)} ${yearOf(p.start)}`).join(', ')}`} />
+  ) : (
+    <Road calm draw={first} wide={lang === 'te'} from={plusDays(a0, -Math.round(span * 0.115))} to={plusDays(f.horizon.to, Math.round(span * 0.015))} now={from} hereLabel={t('worry.here')} lit={good}
+      beads={all.slice(1).map((c) => c.a.start.date).filter((d) => !turns.has(d))} rings={[...turns]}
+      tags={[...good.filter((g) => daysBetween(from, g.start) > span * 0.05).map((g) => g.start), ...turns].map((at) => ({ at, text: my(at) }))}
+      label={`${t(`future.h.${years}` as MessageKey)}. ${all.map((c) => `${t('job.antarRow', { maha: lord(c.m), antar: lord(c.a) })}: ${my(c.a.start.date)}`).join(', ')}.${good.length ? ` ${t('status.good')}: ${good.map((g) => `${my(g.start)} – ${my(g.end)}`).join(', ')}` : ''}`} />
+  );
+
+  const next = near.milestones[0];
+  const folds: Fold[] = [
+    ...(life ? [] : [monthly
+      ? { id: 'months', icon: 'calendar' as const, title: t('future.byMonth'), line: t('future.monthsLine', { n: String(f.periods.length) }), body: () => <Months f={f} from={from} link={link} /> }
+      : { id: 'years', icon: 'calendar' as const, title: t('future.byYear'), line: good.length ? `${t('status.good')}: ${good.map((g) => my(g.start)).join(', ')}` : '', body: () => <Years f={f} from={from} link={link} /> }]),
+    ...(next ? [{
+      id: 'changes', icon: 'sunrise' as const, title: t('future.milestones'), line: `${name(next.name)} · ${longDate(next.date, lang)}`,
+      body: () => (
+        <>
+          <ol className={s.changes} data-testid="future-milestones">
+            {near.milestones.slice(0, changes).map((m) => (
+              <li key={`${m.planet}-${m.date}`} data-testid="future-milestone">
+                <span className={o3.mark}><Mark status={m.status} /></span>
+                <span>
+                  <b>{longDate(m.date, lang)}</b>
+                  <span>{t('future.milestone', { planet: name(m.name), rasi: rasi(m.rasi), house: String(m.house) })}</span>
+                  {/* A slow stretch is stated as a move. The answer about it is behind a door, for the two it has words for. */}
+                  {m.phase === 'sadeSati' || m.phase === 'ashtama' ? <WorryDoor planet="saturn" person={who} /> : null}
+                </span>
+              </li>
+            ))}
+          </ol>
+          {near.milestones.length > changes ? <ShowMore n={Math.min(CHANGES, near.milestones.length - changes)} testId="more-changes" onClick={() => onChange({ changes: changes + CHANGES })} /> : null}
+        </>
+      ),
+    }] : []),
+    { id: 'remedies', icon: 'diya', title: t('inc.remedies'), line: t('inc.remLine', { n: String(f.remedies.length) }), body: () => <Todos items={remedyItems(f.remedies, lang).map(({ when: _, ...r }) => r)} /> },
+  ];
 
   return (
-    <>
-      <section className={s.hero} aria-labelledby="now-h" data-testid="future-now">
-        <span className={s.cat} id="now-h">{t('future.nowTitle')}</span>
-        <h2 className={s.heroTitle}>{t('job.antarNext', { maha: lord(f.now.mahadasha), antar: lord(f.now.antardasha) })}</h2>
-        <p className={s.text}>{t('future.nowText', { maha: lord(f.now.mahadasha), antar: lord(f.now.antardasha), date: monthYear(f.now.antardasha.end.date, lang) })}</p>
-        <p className={s.meaning}><Icon name="lotus" size={18} /><span>{t('dasha.lasts', { lord: lord(f.now.mahadasha), years: String(f.now.mahadasha.years), meaning: t(`dasha.meaning.${f.now.mahadasha.lord}` as MessageKey) })}</span></p>
-        {f.approximate ? <p className={s.note}>{t('job.approx')}</p> : null}
-        <WhyLink label={t('match.why')} onClick={() => setWhy(true)} />
-      </section>
-
-      <section className={s.section} aria-labelledby="tl-h">
-        <div>
-          <h2 className={s.h2} id="tl-h">{t(label as MessageKey)}</h2>
-          <p className={s.sub}>{t('future.d.tapHint')}</p>
-        </div>
-        <div className={`${s.card} ${s.list}`} data-testid="future-periods">
-          {f.periods.map((p) => {
-            const current = f.horizon.granularity === 'mahadasha' ? p.start <= today && today <= p.end : isNow(p);
-            const when = f.horizon.granularity === 'month' ? monthYear(p.start, lang)
-              : f.horizon.granularity === 'year' ? range(p.start, p.end) : `${yearOf(p.start)} – ${yearOf(p.end)}`;
-            return (
-              <a key={p.start} href={hrefFor('future', personId, p.start, p.end)} className={`${s.wrow} ${s.rowLink} ${current ? s.wrowTop : ''}`} data-testid="future-period" aria-current={current ? 'true' : undefined}>
-                <div className={s.wHead}>
-                  <span className={s.wDate}>{when}<span className={s.chev} aria-hidden="true"><Icon name="chevron-right" size={18} /></span></span>
-                  {p.status ? <StatusChip status={p.status} /> : current ? <span className={s.nowTag}>{t('job.now')}</span> : null}
-                </div>
-                <span>{f.horizon.granularity === 'mahadasha'
-                  ? t('dasha.lasts', { lord: lord(p.mahadasha), years: String(p.mahadasha.years), meaning: t(`dasha.meaning.${p.mahadasha.lord}` as MessageKey) })
-                  : p.segments.map((g) => t('job.antarRow', { maha: lord(g.mahadasha), antar: lord(g.antardasha) })).join(' → ')}</span>
-                {p.transits ? (
-                  <span className={s.note}>{t('inc.monthTransits', {
-                    g: String(p.transits.find((x) => x.planet === 'jupiter')!.house),
-                    s: String(p.transits.find((x) => x.planet === 'saturn')!.house),
-                    r: String(p.transits.find((x) => x.planet === 'rahu')!.house),
-                  })}</span>
-                ) : null}
-              </a>
-            );
-          })}
-          <div className={s.wFoot}><WhyLink label={t('match.why')} onClick={() => setWhy(true)} /></div>
-        </div>
-      </section>
-
-      {f.milestones.length ? (
-        <section className={s.section} aria-labelledby="ms-h">
-          <h2 className={s.h2} id="ms-h">{t('future.milestones')}</h2>
-          <div className={`${s.card} ${s.list}`} data-testid="future-milestones">
-            {f.milestones.slice(0, shownMs).map((m) => (
-              <div key={`${m.planet}-${m.date}`} className={s.wrow} data-testid="future-milestone">
-                <div className={s.wHead}><span className={s.wDate}>{monthYear(m.date, lang)}</span><StatusChip status={m.status} /></div>
-                <span>{t('future.milestone', { planet: name(m.name), rasi: rasi(m.rasi), house: String(m.house) })}</span>
-                {m.phase ? <span className={s.note}>{t(`gochara.saturn.${m.phase}` as MessageKey)}</span> : null}
-              </div>
+    <main className={o3.screen} id="main">
+      <AnswerSky tone="future">
+        {bar}
+        <AnswerOffline />
+        {f.approximate ? <Pill>{t(who.birth?.timeKnown ? 'approx' : 'family.approxTimeUnknown')}</Pill> : null}
+        <OutlookHead kicker={t('future.nowTitle')} lead={pair(M, A)} date={until} long support={t('dasha.lasts', { lord: lord(M), years: String(M.years), meaning: t(`dasha.meaning.${M.lord}` as MessageKey) })} />
+        <div className={o3.road}>{road}</div>
+        {good.length ? <p className={s.key} data-testid="road-key"><svg width="30" height="10" viewBox="0 0 30 10" aria-hidden="true"><path d="M3 5H27" /></svg>{t('future.key')}</p> : null}
+      </AnswerSky>
+      <Paper>
+        <Segments name="future-scale" testId="future-scale" label={t('future.horizon')} value={years} onChange={(y) => onChange({ years: y, chapters: false })} options={options.map((y) => ({ id: y, text: t(`future.h.${y}` as MessageKey) }))} />
+        <section aria-labelledby="ch">
+          <Heading id="ch">{title}</Heading>
+          <p className={s.note}>{t('future.d.tapHint')}</p>
+          <ol className={s.chapters} aria-label={title} data-testid="future-chapters">
+            {shown.map((c, i) => (
+              <li key={c.key} data-kind={c.kind} aria-current={c.kind === 'now' ? 'true' : undefined}>
+                <span className={s.knot} aria-hidden="true"><Thread i={i} last={i === shown.length - 1} /><Knot kind={c.kind} /></span>
+                <a href={link(...c.to)} data-testid="future-period"><span>{c.over ? <small className={s.over}>{c.over}</small> : null}<b>{c.title}</b><small>{c.span}</small></span><Icon name="chevron-right" size={18} /></a>
+              </li>
             ))}
-          </div>
-          {f.milestones.length > shownMs ? (
-            <button type="button" className={buttonClass('quiet')} onClick={() => setShownMs((n) => n + MILESTONES_FIRST)} style={{ alignSelf: 'center' }}>
-              <Icon name="chevron-down" size={20} />{t('future.more', { n: String(Math.min(MILESTONES_FIRST, f.milestones.length - shownMs)) })}
-            </button>
-          ) : null}
+          </ol>
+          {shown.length < chapters.length ? <ShowMore n={chapters.length - shown.length} testId="more-chapters" onClick={() => onChange({ chapters: true })} /> : null}
         </section>
-      ) : null}
-
-      <TodoList title={t('inc.remedies')} items={remedyItems(f.remedies, lang)} freeLabel={t('free')} />
-
+        <Behind items={folds} open={open} onChange={(x) => onChange({ open: x })} />
+        <section className={s.last}>
+          <div className={s.whyOnly}><More onClick={() => setWhy(true)} testId="why">{t('match.why')}</More></div>
+          <Disclaimer />
+        </section>
+      </Paper>
       {why ? (
         <WhySheet title={t('future.title')} kicker={t('why.kicker')} closeLabel={t('form.close')} method={t('future.method')} onClose={() => setWhy(false)}
-          factors={f.now.transits.map((tr) => ({ label: t('job.transitTitle', { planet: name(tr.name) }), value: t('job.transitWhere', { rasi: rasi(tr.rasi), house: String(tr.house) }), status: tr.status }))} />
+          factors={f.now.transits.map((tr) => ({ label: t('job.transitTitle', { planet: name(tr.name) }), value: t('job.transitWhere', { rasi: rasi(tr.rasi), house: String(tr.house) }), status: tr.status }))}>
+          <p>{t('future.intro')}</p>
+        </WhySheet>
       ) : null}
-    </>
+    </main>
   );
+}
+
+/** The chapters hang on one line, like dots on a muggu. */
+function Thread({ i, last }: { i: number; last: boolean }) {
+  const a = i % 2 ? 34 : 6, b = 40 - a;
+  const d = `${i ? `M20 0C${a} 14 ${a} 36 20 50` : 'M20 50'}${last ? '' : `C${b} 64 ${b} 86 20 100`}`;
+  return <svg className={s.thread} viewBox="0 0 40 100" preserveAspectRatio="none"><path d={d} vectorEffect="non-scaling-stroke" /></svg>;
+}
+function Knot({ kind }: { kind: Chapter['kind'] }) {
+  if (kind === 'good') return <span className={s.good}><DayMark mark="good" size={24} /></span>;
+  if (kind === 'turn') return <svg width="30" height="30" viewBox="0 0 30 30"><path d="M15 2.5 27.5 15 15 27.5 2.5 15Z" /><circle className={s.pip} cx="15" cy="15" r="4" /></svg>;
+  if (kind === 'now') return <svg width="26" height="26" viewBox="0 0 26 26"><circle cx="13" cy="13" r="11" /><circle className={s.pip} cx="13" cy="13" r="5" /></svg>;
+  return <svg width="26" height="26" viewBox="0 0 26 26"><circle className={kind === 'past' ? s.past : undefined} cx="13" cy="13" r="7" /></svg>;
+}
+
+type GridProps = { f: FutureOutlook; from: string; link: (start: string, end: string) => string };
+
+function Years({ f, from, link }: GridProps) {
+  const t = useT();
+  return (
+    <div className={s.months} data-testid="future-years">
+      {f.periods.map((p) => (
+        <a key={p.start} href={link(p.start, p.end)} data-testid="future-year" aria-current={p.start <= from && from <= p.end ? 'date' : undefined}>
+          <span className={o3.mark} aria-hidden="true"><Mark status={p.status!} /></span>
+          <span><b className={s.digits}>{yearOf(p.start)} – {yearOf(p.end)}</b><small>{t(`status.${markOf(p.status!)}`)}</small></span>
+        </a>
+      ))}
+    </div>
+  );
+}
+
+function Months({ f, from, link }: GridProps) {
+  const lang = useSettings((st) => st.lang);
+  const years = [...new Set(f.periods.map((p) => yearOf(p.start)))];
+  return years.map((y) => (
+    <section key={y}>
+      <h4 className={`${s.year} ${s.digits}`}>{y}</h4>
+      <div className={s.small}>
+        {f.periods.filter((p) => yearOf(p.start) === y).map((p) => (
+          <a key={p.start} href={link(p.start, p.end)} data-testid="future-month" aria-current={p.start <= from && from <= p.end ? 'date' : undefined}>
+            <span className={o3.mark}><Mark status={p.status!} size={18} /></span><b>{shortMonth(p.start, lang)}</b>
+          </a>
+        ))}
+      </div>
+    </section>
+  ));
 }
