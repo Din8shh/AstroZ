@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ComponentType } from 'react';
 import { useT } from './i18n';
 import { useSettings } from './store/settings';
-import { atStartPage, navigate, TABS, useRoute, type Route } from './router';
+import { atStartPage, isDate, navigate, TABS, useRoute, type Route } from './router';
 import { AppHeader } from './components/AppHeader';
 import { OfflineBanner } from './components/OfflineBanner';
 import { BottomNav } from './components/BottomNav';
@@ -30,7 +30,7 @@ const InfoScreen = lazyNamed(() => import('./screens/InfoScreen'), 'InfoScreen')
 // run, and the other tabs are fetched in the background after load (prefetchTabs, main.tsx), so a tab is ready
 // before anyone taps it.
 const WelcomeScreen = lazyNamed(() => import('./screens/WelcomeScreen'), 'WelcomeScreen') as ComponentType<{ onChoose: (lang: Lang) => void }>;
-const TownScreen = lazyNamed(() => import('./screens/TownScreen'), 'TownScreen') as ComponentType<{ again?: boolean }>;
+const TownScreen = lazyNamed(() => import('./screens/TownScreen'), 'TownScreen') as ComponentType;
 const loadWishes = () => import('./screens/WishesScreen');
 const loadFuture = () => import('./screens/FutureScreen');
 const loadFamily = () => import('./screens/FamilyScreen');
@@ -45,19 +45,17 @@ export function prefetchTabs(): void {
 }
 import s from './App.module.css';
 
-/** Full-screen flows opened from a tab (own header, no bottom nav). */
+/** Screens opened from a tab, with their own header. */
 function subScreen(r: Route) {
   if (r.tab === 'wishes' && r.rest[0] === 'marriage') return r.rest[1] === 'result' ? <MatchResultScreen /> : <MatchPickScreen />;
   // Muhurtham routes carry only the civil date of a result, never who it is for.
-  const isDate = (x?: string) => !!x && /^\d{4}-\d{2}-\d{2}$/.test(x);
-  if (r.tab === 'wishes' && r.rest[0] === 'muhurtham') return isDate(r.rest[1]) ? <MuhurthamDetailScreen key={r.rest[1]} date={r.rest[1]!} base="muhurtham" /> : <MuhurthamScreen />;
+  if (r.tab === 'wishes' && r.rest[0] === 'muhurtham') return isDate(r.rest[1]) ? <MuhurthamDetailScreen key={r.rest[1]} date={r.rest[1]} base="muhurtham" /> : <MuhurthamScreen />;
   if (r.tab === 'wishes' && r.rest[0] === 'job') return <JobScreen />;
   if (r.tab === 'wishes' && r.rest[0] === 'income') return <IncomeScreen />;
-  if (r.tab === 'wishes' && r.rest[0] === 'house') return isDate(r.rest[1]) ? <MuhurthamDetailScreen key={r.rest[1]} date={r.rest[1]!} base="house" /> : <NewHouseScreen />;
+  if (r.tab === 'wishes' && r.rest[0] === 'house') return isDate(r.rest[1]) ? <MuhurthamDetailScreen key={r.rest[1]} date={r.rest[1]} base="house" /> : <NewHouseScreen />;
   // Future detail: a random profile id and the period's dates only.
-  if (r.tab === 'future' && r.rest.length === 3 && isDate(r.rest[1]) && isDate(r.rest[2])) return <FutureDetailScreen key={r.rest.join('/')} personId={r.rest[0]!} start={r.rest[1]!} end={r.rest[2]!} />;
+  if (r.tab === 'future' && r.rest.length === 3 && isDate(r.rest[1]) && isDate(r.rest[2])) return <FutureDetailScreen key={r.rest.join('/')} personId={r.rest[0]!} start={r.rest[1]} end={r.rest[2]} />;
   if (r.tab === 'more' && (r.rest[0] === 'method' || r.rest[0] === 'privacy' || r.rest[0] === 'disclaimer')) return <InfoScreen key={r.rest[0]} page={r.rest[0]} />;
-  if (r.tab === 'today' && r.rest[0] === 'town') return <TownScreen again />;
   if (r.tab !== 'family') return null;
   const [a, b] = r.rest;
   if (a === 'new') return <AskScreen step={b} />;
@@ -112,6 +110,9 @@ export function App() {
   const depth = sub ? route.rest.length : 0;
   // The five questions are one screen: its sky and answers stay while the step changes.
   const asking = route.tab === 'family' && route.rest[0] === 'new';
+  // Answers keep the bottom nav (Design 3.0). Only the screens that ask something first do without it: adding or
+  // changing a person with what follows, and choosing the two people of a match.
+  const bare = !!sub && (route.tab === 'family' || (route.tab === 'wishes' && route.rest[0] === 'marriage' && route.rest[1] !== 'result'));
   const viewKey = asking ? 'family/new' : sub ? `${route.tab}/${route.rest.join('/')}` : route.tab;
   const prev = useRef<{ route: Route; depth: number } | null>(null);
   const dir = useMemo(
@@ -147,9 +148,9 @@ export function App() {
           {/* Today and Wishes draw their own header and offline banner over the sky (Design 2.0). */}
           {route.tab === 'today' || route.tab === 'wishes' ? null : <><AppHeader /><OfflineBanner /></>}
           <div key={viewKey} className={viewClass}><Suspense fallback={null}><Current /></Suspense></div>
-          <BottomNav active={route.tab} />
         </>
       )}
+      {bare ? null : <BottomNav active={route.tab} />}
     </div>
   );
 }

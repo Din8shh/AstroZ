@@ -11,6 +11,8 @@ const DEFAULT_SETTINGS: Settings = {
   theme: 'system',
 };
 
+const RECENT_TOWNS = 2;
+
 type SettingsState = Settings & {
   loaded: boolean;
   /**
@@ -34,7 +36,7 @@ type SettingsState = Settings & {
 };
 
 function pick(s: SettingsState): Partial<Settings> {
-  return { lang: s.lang, ...(s.townChosen && { homePlaceId: s.homePlaceId }), elderText: s.elderText, theme: s.theme, ...(s.installOffered && { installOffered: true }) };
+  return { lang: s.lang, ...(s.townChosen && { homePlaceId: s.homePlaceId }), ...(s.recentPlaceIds?.length && { recentPlaceIds: s.recentPlaceIds }), elderText: s.elderText, theme: s.theme, ...(s.installOffered && { installOffered: true }) };
 }
 
 export const useSettings = create<SettingsState>()((setState, getState) => {
@@ -51,7 +53,12 @@ export const useSettings = create<SettingsState>()((setState, getState) => {
     setLang: (lang) => { setState({ lang }); save(); },
     setTheme: (theme) => { setState({ theme }); save(); },
     setElderText: (elderText) => { setState({ elderText }); save(); },
-    setHomePlaceId: (homePlaceId) => { setState({ homePlaceId, townChosen: true }); save(); },
+    setHomePlaceId: (homePlaceId) => {
+      const { townChosen, homePlaceId: before, recentPlaceIds = [] } = getState();
+      const recent = [...(townChosen ? [before] : []), ...recentPlaceIds].filter((id, i, all) => id !== homePlaceId && all.indexOf(id) === i).slice(0, RECENT_TOWNS);
+      setState({ homePlaceId, townChosen: true, recentPlaceIds: recent });
+      save();
+    },
     setInstallOffered: () => { setState({ installOffered: true }); save(); },
     load: async () => {
       try {

@@ -180,3 +180,5 @@ button.duskChips { min-height: 44px; margin-top: -1px; margin-bottom: -7px; curs
 .dayName { font-size: calc(var(--fs-label) * var(--az-scale)); font-weight: 500; }
 .dayRow[data-mine] .dayName { font-weight: 700; }
 .dayTime { font-size: calc(15px * var(--az-scale)); }
+/* "Keep on Today" on its own card, under the window. */
+.keep { padding: 4px 14px; }

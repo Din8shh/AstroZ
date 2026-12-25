@@ -1,6 +1,7 @@
 // A paper sheet over a dimmed screen, for one short thing inside another (quick add, asking an elder, install steps).
 // Escape or a tap outside closes it, focus stays inside while it is open and goes back to where it was.
 import { useEffect, useRef, type ReactNode, type KeyboardEvent } from 'react';
+import { Overlay } from './Overlay';
 import n from '../styles/night.module.css';
 
 type Props = {
@@ -34,12 +35,14 @@ export function Sheet({ labelledBy, testId, closeLabel, onClose, initialFocus, c
     else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
   };
   return (
-    <div className={n.overlay} onKeyDown={onKeyDown}>
-      <button type="button" className={n.scrim} aria-label={closeLabel} tabIndex={-1} onClick={onClose} />
-      <section ref={ref} className={n.sheet} role="dialog" aria-modal="true" aria-labelledby={labelledBy} data-testid={testId} tabIndex={-1} style={{ outline: 'none' }}>
-        <span className={n.grab} aria-hidden="true" />
-        {children}
-      </section>
-    </div>
+    <Overlay>
+      <div className={n.overlay} onKeyDown={onKeyDown}>
+        <button type="button" className={n.scrim} aria-label={closeLabel} tabIndex={-1} onClick={onClose} />
+        <section ref={ref} className={n.sheet} role="dialog" aria-modal="true" aria-labelledby={labelledBy} data-testid={testId} tabIndex={-1} style={{ outline: 'none' }}>
+          <span className={n.grab} aria-hidden="true" />
+          {children}
+        </section>
+      </div>
+    </Overlay>
   );
 }

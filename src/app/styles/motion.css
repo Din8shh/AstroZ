@@ -49,6 +49,10 @@
 .az-view main > :nth-child(5) { animation-delay: calc(4 * var(--az-stagger)); }
 .az-view main > :nth-child(n + 6) { animation-delay: calc(5 * var(--az-stagger)); }
 
+/* Today's entrance plays once a day for each person (Design 3.0): a second look, or coming back to the tab, finds
+   everything in place. Marked parts only; what moves for a reason of its own still does. */
+.az-landed [data-land] { animation: none !important; }
+
 /* Lists whose rows should cascade (wish cards, family, results). */
 .az-stagger > * { animation: az-rise var(--az-dur-slow) var(--az-ease-out) backwards; }
 .az-stagger > :nth-child(2) { animation-delay: 40ms; }

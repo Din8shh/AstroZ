@@ -1,9 +1,9 @@
 // "Which town?" (Design 3.0 wave A, boards Town-*): the first question after the language, because every sunrise,
 // window and festival time on Today belongs to a town. Each town answers with its own sunrise. Nothing is saved until
-// the reader goes on, the phone's location is never asked for, and Today's town chip opens the same screen again.
+// the reader goes on, and the phone's location is never asked for. Changed later, the town has a sheet on Today (TownSheet).
 import { useEffect, useState } from 'react';
 import { ArrowIcon } from '../components/ArrowIcon';
-import { BackIcon, Spark } from '../components/SkyGlyphs';
+import { Spark } from '../components/SkyGlyphs';
 import { Horizon } from '../components/SkyBackdrop';
 import { Icon } from '../components/Icon';
 import { LangToggle } from '../components/LangToggle';
@@ -13,19 +13,16 @@ import { todayIn } from '../dates';
 import { useSunTimes } from '../hooks/useSun';
 import { useT } from '../i18n';
 import { FIRST_TOWNS, placeName, placesById, townsOnClock, type Place } from '../places';
-import { hrefFor, navigate } from '../router';
+import { navigate } from '../router';
 import { useSettings } from '../store/settings';
 import n from '../styles/night.module.css';
 import s from './Town.module.css';
 
 const QUIET = [[0, 60, 390, 560]] as const;
 
-type Props = { /** Opened again from Today: starts at the saved town and has a way back. */ again?: boolean };
-
-export function TownScreen({ again = false }: Props) {
+export function TownScreen() {
   const t = useT();
   const lang = useSettings((st) => st.lang);
-  const homePlaceId = useSettings((st) => st.homePlaceId);
   const setHomePlace = useSettings((st) => st.setHomePlaceId);
   const [towns, setTowns] = useState<Place[]>([]);
   // Outside India the phone's clock gives a guess and its neighbours; inside India one clock covers every Telugu town.
@@ -36,16 +33,14 @@ export function TownScreen({ again = false }: Props) {
   useEffect(() => {
     let live = true;
     (async () => {
-      const [chips, clock] = await Promise.all([placesById(FIRST_TOWNS), again ? [] : townsOnClock(Intl.DateTimeFormat().resolvedOptions().timeZone)]);
+      const [chips, clock] = await Promise.all([placesById(FIRST_TOWNS), townsOnClock(Intl.DateTimeFormat().resolvedOptions().timeZone)]);
       if (!live) return;
       setTowns(chips);
       setNear(clock);
-      if (again) { const [home] = await placesById([homePlaceId]); if (live && home) setPick(home); }
-      else if (clock[0]) setPick(clock[0]);
+      if (clock[0]) setPick(clock[0]);
     })().catch(() => { if (live) setNear([]); });
     return () => { live = false; };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [again]);
+  }, []);
 
   const guess = !!near?.length && !!pick;
   const chips = guess ? near.filter((p) => p.id !== pick.id) : towns;
@@ -79,9 +74,7 @@ export function TownScreen({ again = false }: Props) {
       <div className={s.ground} style={{ height: lit ? 92 : 70 }} aria-hidden="true" />
 
       <header className={`${n.hd} ${s.head}`}>
-        {again
-          ? <a className={n.rnd} href={hrefFor('today')} aria-label={t('nav.back')}><BackIcon /></a>
-          : <span className={s.brand}><Spark size={22} /><span>{t('app.name')}</span></span>}
+        <span className={s.brand}><Spark size={22} /><span>{t('app.name')}</span></span>
         <LangToggle />
       </header>
       <main className={n.ask} id="main">

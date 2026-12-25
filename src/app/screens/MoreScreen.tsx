@@ -8,6 +8,7 @@ import { Icon } from '../components/Icon';
 import { LangToggle } from '../components/LangToggle';
 import { usePlace } from '../hooks/useDay';
 import { placeLabel } from '../places';
+import { useKept } from '../keptStore';
 import { exportJson, useProfiles } from '../profiles';
 import { hrefFor } from '../router';
 import { useSettings } from '../store/settings';
@@ -31,7 +32,7 @@ export function MoreScreen() {
   const deleteAll = useProfiles((st) => st.deleteAll);
 
   const exportFile = () => {
-    const blob = new Blob([exportJson(profiles)], { type: 'application/json' });
+    const blob = new Blob([exportJson(profiles, useKept.getState().items)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;

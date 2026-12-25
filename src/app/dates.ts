@@ -58,6 +58,12 @@ export function longDate(date: string, lang: Lang): string {
   return `${p.day} ${p.month} ${p.year}`;
 }
 
+/** "26 Nov 2027"; Telugu writes the month out. */
+export function shortDateYear(date: string, lang: Lang): string {
+  const p = parts(date, lang, { day: 'numeric', month: lang === 'te' ? 'long' : 'short', year: 'numeric' });
+  return `${p.day} ${p.month} ${p.year}`;
+}
+
 /** "11 Dec" style short date with the day (for reminders and chips). */
 export function shortDayMonth(date: string, lang: Lang): string {
   const p = parts(date, lang, { day: 'numeric', month: lang === 'te' ? 'long' : 'short' });

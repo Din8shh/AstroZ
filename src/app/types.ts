@@ -7,6 +7,8 @@ export type Settings = {
   homePlaceId: string;
   elderText: boolean;
   theme: Theme;
+  /** Towns used before this one, newest first, so changing back is one tap. */
+  recentPlaceIds?: string[];
   /** Adding the app to the phone has been offered; it is offered once. */
   installOffered?: true;
 };

@@ -37,6 +37,11 @@ let current = typeof window === 'undefined' ? '' : window.location.hash;
 let previous: string | null = null;
 if (typeof window !== 'undefined') window.addEventListener('hashchange', () => { previous = current; current = window.location.hash; });
 
+export const isDate = (x: string | undefined): x is string => !!x && /^\d{4}-\d{2}-\d{2}$/.test(x);
+
+/** One value after the "?" of the route on screen, like the date in "#/wishes/muhurtham?date=2027-02-11". */
+export const queryOf = (name: string): string | null => new URLSearchParams(window.location.hash.split('?')[1] ?? '').get(name);
+
 /** The route before this one as "tab/rest", or null when the app was opened on this screen. */
 export function cameFrom(): string | null {
   if (previous === null) return null;

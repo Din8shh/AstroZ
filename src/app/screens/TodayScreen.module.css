@@ -26,7 +26,9 @@
 
 .chips { position: relative; z-index: 1; display: flex; justify-content: space-between; gap: 8px; height: 44px; padding: 0 14px; animation: global(az2-blur-in) 550ms var(--az-ease-out) 200ms backwards; }
 /* The town (a way back to the town question) and, once the wheel was moved, the way back to now. */
-.chip { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 13px 0 10px; border-radius: var(--az-radius-pill); background: var(--az-chip-bg); border: 1px solid var(--az-chip-line); color: inherit; font-size: calc(14px * var(--az-scale)); font-weight: 600; text-decoration: none; white-space: nowrap; }
+.chip { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 13px 0 10px; border-radius: var(--az-radius-pill); background: var(--az-chip-bg); border: 1px solid var(--az-chip-line); color: inherit; font-size: calc(14px * var(--az-scale)); font-weight: 600; text-decoration: none; white-space: nowrap; cursor: pointer; }
+.offline { display: inline-flex; align-items: center; gap: 7px; min-width: 0; min-height: 44px; margin-right: auto; padding: 4px 13px 4px 11px; border-radius: 18px; background: var(--az-chip-bg); border: 1px solid var(--az-chip-line); font-size: calc(13px * var(--az-scale)); font-weight: 600; line-height: 1.25; }
+.offline svg { flex: none; }
 .chip:focus-visible { outline: 3px solid var(--az-sun); outline-offset: 2px; }
 .land { display: contents; }
 .dial { position: relative; padding-bottom: 24px; transform-origin: 50% 0; will-change: transform, opacity; }
@@ -85,7 +87,8 @@
 .sunset { color: var(--az-kumkum-ink); }
 .sunTime { font-family: var(--az-font-numerals); font-weight: 600; font-variant-numeric: tabular-nums; }
 
-.allToggle { display: inline-flex; align-items: center; align-self: flex-start; gap: 6px; min-height: 44px; margin-top: 6px; padding: 0 4px; border: 0; background: transparent; color: var(--az-kumkum-ink); font-size: calc(14px * var(--az-scale)); font-weight: 600; cursor: pointer; }
+.more { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 10px; margin-top: 4px; }
+.allToggle { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0; border: 0; background: transparent; color: var(--az-kumkum-ink); font-size: calc(14px * var(--az-scale)); font-weight: 600; cursor: pointer; }
 .chev { display: inline-flex; transition: transform 300ms var(--az-ease-out); }
 .chev[data-open] { transform: rotate(180deg); }
 .allList { display: flex; flex-direction: column; padding: 4px 16px 12px; border-radius: var(--az-radius-card); background: var(--az-surface); border: 1px solid var(--az-line); animation: global(az2-rise-sm) 450ms var(--az-ease-out); }
@@ -94,30 +97,3 @@
 .day { display: flex; flex-direction: column; }
 .h2 { margin: 0; font-family: var(--az-font-display); font-weight: var(--fw-display); font-size: calc(22px * var(--az-scale)); line-height: 1.3; }
 .sub { margin: 2px 0 12px; font-size: calc(13.5px * var(--az-scale)); color: var(--az-ink-muted); }
-
-.wishes { display: flex; flex-direction: column; gap: 12px; }
-.wishRow { display: flex; gap: 10px; margin: 0 -18px; padding: 0 18px 6px; overflow-x: auto; scrollbar-width: none; }
-.wishRow::-webkit-scrollbar { display: none; }
-.wish {
-  flex: none;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  width: 122px;
-  padding: 14px 12px;
-  border-radius: 20px;
-  color: var(--az-ink);
-  text-decoration: none;
-  background: var(--tint-soft);
-  animation: global(az2-rise-sm) 450ms var(--az-ease-out) backwards;
-  transition: transform 350ms var(--az-ease-spring);
-}
-.wish:active { transform: scale(0.96); }
-.wish[data-tint='kumkum'] { --tint: var(--az-kumkum-ink); --tint-soft: var(--az-kumkum-soft); }
-.wish[data-tint='turmeric'] { --tint: var(--az-gold); --tint-soft: var(--az-turmeric-soft); }
-.wish[data-tint='leaf'] { --tint: var(--az-leaf-ink); --tint-soft: var(--az-leaf-soft); }
-.wish[data-tint='person2'] { --tint: var(--az-person-2); --tint-soft: color-mix(in srgb, var(--az-person-2) 14%, var(--az-surface)); }
-.wish[data-tint='caution'] { --tint: var(--az-caution-ink); --tint-soft: var(--az-caution-soft); }
-.wishIcon { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 14px; background: var(--az-surface); color: var(--tint); box-shadow: 0 4px 12px rgba(43, 29, 20, 0.08); }
-.wishLabel { font-size: calc(14px * var(--az-scale)); font-weight: 600; line-height: 1.35; }
-.disclaimer { margin: -6px 0 0; font-size: calc(12.5px * var(--az-scale)); line-height: 1.6; color: var(--az-ink-muted); }

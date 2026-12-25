@@ -1,5 +1,5 @@
 // Design 3.0 acceptance tests, in the style of design2.spec.ts.
-// Every test starts as test.fixme and loses the mark as its screen lands (wave A: first visit and adding a person).
+// Every test starts as test.fixme and loses the mark as its screen lands (waves A and B have landed).
 // The test ids are the contract in design/handoff-3/acceptance.md; keep them stable.
 // Values are engine output for Hyderabad on Thu 24 Dec 2026 and the three sample people of the boards.
 import { expect, test, type Page } from '@playwright/test';
@@ -251,7 +251,7 @@ test.describe('Wave B · Home', () => {
     await expect(page.getByTestId('your-day').getByTestId('verdict-stamp')).toHaveCount(0);
   });
 
-  test.fixme('bands keep their order', async ({ page }) => {
+  test('bands keep their order', async ({ page }) => {
     await household(page);
     const ids = ['your-day', 'panchangam', 'day-timeline', 'on-your-mind', 'today-footer'];
     const tops = await Promise.all(ids.map(async (id) => (await page.getByTestId(id).boundingBox())!.y));
@@ -269,7 +269,7 @@ test.describe('Wave B · Home', () => {
     });
   }
 
-  test.fixme('one tap switches the person; the good time does not change', async ({ page }) => {
+  test('one tap switches the person; the good time does not change', async ({ page }) => {
     await household(page);
     const before = await page.getByTestId('best-window').innerText();
     await page.getByTestId('family-dots').getByRole('link', { name: /Kiran/ }).click();
@@ -277,7 +277,7 @@ test.describe('Wave B · Home', () => {
     expect(await page.getByTestId('best-window').innerText()).toBe(before);
   });
 
-  test.fixme('marks tell the truth and why holds only the person', async ({ page }) => {
+  test('marks tell the truth and why holds only the person', async ({ page }) => {
     await page.clock.setFixedTime(at('13:13'));
     await household(page);
     const dots = page.getByTestId('family-dots');
@@ -288,7 +288,7 @@ test.describe('Wave B · Home', () => {
     await expect(page.getByTestId('why-lines')).toContainText('01:47 night');
   });
 
-  test.fixme('nothing kept, no band; a muhurtham kept by hand counts the days and can be taken off', async ({ page }) => {
+  test('nothing kept, no band; a muhurtham kept by hand counts the days and can be taken off', async ({ page }) => {
     await page.clock.setFixedTime(at('13:13'));
     await household(page);
     await expect(page.getByTestId('kept')).toHaveCount(0);
@@ -301,6 +301,71 @@ test.describe('Wave B · Home', () => {
     await page.getByTestId('keep-switch').click();
     await page.getByRole('link', { name: 'Today' }).click();
     await expect(page.getByTestId('kept')).toHaveCount(0);
+  });
+
+  test('three kept: two cards, all in a sheet over the nav, one taken off and brought back, still there after a reload', async ({ page }) => {
+    await page.clock.setFixedTime(at('13:13'));
+    await household(page);
+    await page.evaluate(() => new Promise<void>((resolve, reject) => {
+      const kept = [
+        { kind: 'shani', id: 'shani|a', personId: 'a', rasi: 12, date: '2030-04-17', seen: true },
+        { kind: 'guru-balam', id: 'guru-balam|m', personId: 'm', rasi: 2, date: '2027-11-26', seen: true },
+        { kind: 'muhurtham', id: 'x', base: 'muhurtham', event: 'vivaham', date: '2027-02-11', start: { date: '2027-02-11', time: '12:08:00' }, end: { date: '2027-02-11', time: '12:53:00' }, placeId: '1269843', peopleIds: ['m', 'k'], seen: true },
+      ];
+      const open = indexedDB.open('keyval-store');
+      open.onerror = () => reject(open.error);
+      open.onsuccess = () => {
+        const tx = open.result.transaction('keyval', 'readwrite');
+        tx.objectStore('keyval').put(kept, 'kept');
+        tx.oncomplete = () => { open.result.close(); resolve(); };
+      };
+    }));
+    await page.reload();
+    await expect(page.getByTestId('kept-card')).toHaveCount(2);
+    await expect(page.getByTestId('kept')).not.toContainText('Shani'); // soonest first; Elinati Shani last and never counted
+    await page.getByTestId('kept-all').click();
+    const sheet = page.getByTestId('kept-sheet'), rows = sheet.getByTestId('kept-row');
+    await expect(rows).toHaveCount(3);
+    await expect(rows.last()).toContainText('Elinati Shani');
+    await expect(rows.last()).not.toContainText('days');
+    // The sheet lies over the bottom nav, so its last row can be reached.
+    await expect.poll(() => page.evaluate(() => {
+      const n = document.querySelector('nav')!.getBoundingClientRect();
+      return !!document.elementFromPoint(n.x + n.width / 2, n.y + n.height / 2)?.closest('[data-testid="kept-sheet"]');
+    })).toBe(true); // once it has risen
+    await rows.nth(1).getByTestId('unkeep').click();
+    await expect(rows).toHaveCount(2);
+    await page.getByTestId('kept-undo').getByRole('button').click();
+    await expect(rows).toHaveCount(3);
+    await rows.last().getByTestId('unkeep').click();
+    await page.keyboard.press('Escape');
+    await expect(page.getByTestId('kept-all')).toHaveCount(0);
+    await page.reload();
+    await expect(page.getByTestId('kept-card')).toHaveCount(2);
+  });
+
+  test('the town changes in a sheet on Today, and the last towns are offered first', async ({ page }) => {
+    await page.clock.setFixedTime(at('13:13'));
+    await household(page);
+    const chip = page.getByTestId('town-chip');
+    await chip.click();
+    await page.getByTestId('town-sheet').getByRole('button', { name: /Vijayawada/ }).click();
+    await expect(page.getByTestId('town-sheet')).toHaveCount(0);
+    await expect(chip).toHaveText('Vijayawada');
+    await expect(page.getByTestId('best-window')).toContainText('Vijayawada');
+    await chip.click();
+    await expect(page.getByTestId('town-sheet').getByRole('button', { name: /Hyderabad/ })).toBeVisible();
+    await expect(page).not.toHaveURL(/Vijayawada|Hyderabad/i);
+  });
+
+  test('offline says so beside the town and takes nothing away', async ({ page, context }) => {
+    await page.clock.setFixedTime(at('13:13'));
+    await household(page);
+    await expect(page.getByTestId('calm-line')).toBeVisible();
+    await expect(page.getByTestId('offline-note')).toHaveCount(0);
+    await context.setOffline(true);
+    await expect(page.getByTestId('offline-note')).toBeVisible();
+    await expect(page.getByTestId('best-window')).toContainText('17:04');
   });
 
   test('Elinati Shani is nowhere on Today for a person who is in it', async ({ page }) => {

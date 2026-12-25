@@ -9,8 +9,10 @@ function subscribe(cb: () => void) {
   return () => { window.removeEventListener('online', cb); window.removeEventListener('offline', cb); };
 }
 
+const useOnline = () => useSyncExternalStore(subscribe, () => navigator.onLine, () => true);
+
 export function OfflineBanner() {
-  const online = useSyncExternalStore(subscribe, () => navigator.onLine, () => true);
+  const online = useOnline();
   const t = useT();
   if (online) return null;
   return (
@@ -21,5 +23,21 @@ export function OfflineBanner() {
         <span className={s.body}>{t('offline.body')}</span>
       </div>
     </div>
+  );
+}
+
+/** The same in a few words beside the town on Today, where everything works without a network (Design 3.0). */
+export function OfflineNote({ short, className }: { /** Room for one word only. */ short: boolean; className: string | undefined }) {
+  const online = useOnline();
+  const t = useT();
+  if (online) return null;
+  const words = t('offline.title');
+  const first = words.split(' — ')[0]!;
+  return (
+    <span className={className} role="status" data-testid="offline-note">
+      <Icon name="offline" size={17} />
+      <span className={short ? 'az-sr' : s.full}>{words}</span>
+      <span className={short ? undefined : s.first} aria-hidden="true">{first}</span>
+    </span>
   );
 }

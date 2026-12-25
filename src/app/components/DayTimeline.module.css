@@ -20,8 +20,7 @@
 .row:active { transform: scale(0.98); }
 /* Rows before t read as past through muted ink (not opacity, which took the text below 4.5:1 contrast). */
 .row[data-past] .time, .row[data-past] .name { color: var(--az-ink-muted); }
-.row[data-past] .dot { opacity: 0.45; }
-.row[data-past] .chip { background: transparent; color: var(--az-ink-muted); box-shadow: inset 0 0 0 1px var(--az-line); }
+.row[data-past] .chip { background: transparent; color: var(--az-ink-muted); }
 .row[data-current][data-kind='avoid'] { background: var(--az-kumkum-soft); }
 .row[data-current][data-kind='good'] { background: var(--az-leaf-soft); }
 .time { flex: none; width: 54px; text-align: right; font-family: var(--az-font-numerals); font-size: calc(14px * var(--az-scale)); font-weight: 600; }
@@ -30,6 +29,10 @@
 [data-kind='mark'] .dot { width: 12px; height: 12px; background: var(--az-sun); }
 [data-kind='good'] .dot { background: var(--az-good-day); }
 [data-kind='avoid'] .dot { background: var(--az-avoid-day); }
+/* Past is a hollow dot, so it does not rest on colour alone. */
+.row[data-past] .dot { background: var(--az-bg); border: 2px solid var(--az-sun); }
+.row[data-past][data-kind='good'] .dot { border-color: var(--az-good-day); }
+.row[data-past][data-kind='avoid'] .dot { border-color: var(--az-avoid-day); }
 .row[data-current] .dot { transform: scale(1.4); }
 .row[data-current][data-kind='avoid'] .dot { box-shadow: 0 0 0 3px var(--az-bg), 0 0 0 7px rgba(200, 16, 46, 0.22); }
 .row[data-current][data-kind='good'] .dot { box-shadow: 0 0 0 3px var(--az-bg), 0 0 0 7px rgba(46, 125, 50, 0.25); }

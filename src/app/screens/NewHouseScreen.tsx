@@ -117,8 +117,8 @@ function HouseResults({ result, door, place, people }: { result: MuhurthamResult
         </div>
         <div className={s.bleed}>
           {result.results.length
-            ? <MuhurthamDates result={result} event="gruhapravesam" people={people} place={place} base="house" />
-            : best ? <WindowCard w={best} event="gruhapravesam" people={people} place={place} base="house" onWhy={() => setWhy(best)} /> : null}
+            ? <MuhurthamDates result={result} event="gruhapravesam" people={people} place={place} door={door} base="house" />
+            : best ? <WindowCard w={best} event="gruhapravesam" people={people} place={place} door={door} base="house" onWhy={() => setWhy(best)} /> : null}
         </div>
       </section>
 

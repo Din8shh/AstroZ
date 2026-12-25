@@ -31,7 +31,7 @@ export function BestWindow({ window: w, loading, date, city, nowJd }: Props) {
         <div className={s.kind}>
           {name(w.name)}
           {w.when === 'now' ? <> · {t('today.wheel.endsIn', { duration: formatDuration(t, (w.end.jdUt - nowJd) * 1440) })}</> : null}
-          {' · '}<button type="button" className={s.why} data-testid="why" onClick={() => setWhy(true)}>{t('match.why')}</button>
+          {' · '}<button type="button" className={s.why} data-testid="best-why" onClick={() => setWhy(true)}>{t('match.why')}</button>
         </div>
       </div>
       <VerdictStamp status="good" />

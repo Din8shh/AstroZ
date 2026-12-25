@@ -7,6 +7,8 @@ import { CLOCK_FONT } from './app/styles/clock-font';
 import { App, prefetchTabs } from './app/App';
 import { useSettings } from './app/store/settings';
 import { useProfiles } from './app/profiles';
+import { useKept } from './app/keptStore';
+import { useMatch } from './app/matchStore';
 import { initInstall } from './app/install';
 import { registerPwa } from './app/pwa';
 import { initEngine } from './engine/client';
@@ -16,6 +18,8 @@ if (!root) throw new Error('#root missing');
 
 const settingsReady = useSettings.getState().load();
 void useProfiles.getState().load();
+void useKept.getState().load();
+void useMatch.getState().loadPair();
 initInstall();
 // Let the static shell in index.html paint first, then mount the app after one painted frame (~16–32 ms):
 // the first paint never waits for React, on fast and slow devices alike. The mount also waits (at most

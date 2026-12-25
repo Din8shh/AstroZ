@@ -1,5 +1,7 @@
-// The pair being matched. In memory only (names and birth details never go in the URL).
+// The pair being matched. Names and birth details never go in the URL, and typed names are kept in memory only.
+// Which two saved people were matched last is remembered on the phone, so Today can offer to pick it up.
 import { create } from 'zustand';
+import { del, get as read, set as write } from 'idb-keyval';
 import type { Profile } from './profiles';
 
 export type MatchBasis = 'chart' | 'names';
@@ -17,6 +19,9 @@ type State = {
   groomChoice: number;
   /** The last reading shown (score and the two names), for the Wishes marriage card. In memory only. */
   last: LastMatch | null;
+  /** The two saved people of the last chart match, by id; null when there was none. */
+  pair: { brideId: string; groomId: string } | null;
+  loadPair: () => Promise<void>;
   setBasis: (b: MatchBasis) => void;
   assign: (slot: Slot, id: string | null) => void;
   setName: (slot: Slot, name: string) => void;
@@ -29,6 +34,8 @@ type State = {
 
 export type LastMatch = { score: number; max: number; a: string; b: string };
 
+const PAIR = 'lastPair';
+
 export const useMatch = create<State>()((set, get) => ({
   basis: 'chart',
   brideId: null,
@@ -38,11 +45,21 @@ export const useMatch = create<State>()((set, get) => ({
   brideChoice: 0,
   groomChoice: 0,
   last: null,
+  pair: null,
+  loadPair: async () => {
+    try { set({ pair: (await read<State['pair']>(PAIR)) ?? null }); } catch { /* storage blocked */ }
+  },
   setBasis: (basis) => set({ basis }),
   assign: (slot, id) => set(slot === 'bride' ? { brideId: id } : { groomId: id }),
   setName: (slot, name) => set(slot === 'bride' ? { brideName: name, brideChoice: 0 } : { groomName: name, groomChoice: 0 }),
   setChoice: (slot, i) => set(slot === 'bride' ? { brideChoice: i } : { groomChoice: i }),
-  setLast: (last) => set({ last }),
+  setLast: (last) => {
+    set({ last });
+    const { basis, brideId, groomId } = get();
+    if (!last || basis !== 'chart' || !brideId || !groomId) return;
+    set({ pair: { brideId, groomId } });
+    write(PAIR, { brideId, groomId }).catch(() => undefined);
+  },
   bring: (p, slot) => {
     const st = get();
     if (!p.birth) {
@@ -56,5 +73,8 @@ export const useMatch = create<State>()((set, get) => ({
     if (!slot && (st.brideId === p.id || st.groomId === p.id)) return;
     st.assign(slot ?? (p.gender === 'f' ? 'bride' : p.gender === 'm' ? 'groom' : st.brideId ? 'groom' : 'bride'), p.id);
   },
-  reset: () => set({ basis: 'chart', brideId: null, groomId: null, brideName: '', groomName: '', brideChoice: 0, groomChoice: 0, last: null }),
+  reset: () => {
+    set({ basis: 'chart', brideId: null, groomId: null, brideName: '', groomName: '', brideChoice: 0, groomChoice: 0, last: null, pair: null });
+    del(PAIR).catch(() => undefined);
+  },
 }));

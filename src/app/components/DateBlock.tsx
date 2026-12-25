@@ -14,10 +14,12 @@ type Props = {
   /** Names running at the wheel's time. */
   tithi: string | null;
   nakshatra: string | null;
+  /** Before sunrise, on the day that is still running: the sunrise that ends it, "06:43". */
+  until: string | null;
   onDate: (date: string) => void;
 };
 
-export function DateBlock({ date, day, tithi, nakshatra, onDate }: Props) {
+export function DateBlock({ date, day, tithi, nakshatra, until, onDate }: Props) {
   const t = useT();
   const name = useName();
   const lang = useSettings((st) => st.lang);
@@ -30,6 +32,7 @@ export function DateBlock({ date, day, tithi, nakshatra, onDate }: Props) {
       <span className={s.words}>
         <span className={s.vara} lang="te">{day?.vara.name.te ?? weekdayName(date, 'te')}</span>
         <span className={s.month}>{lang === 'te' ? '' : `${weekdayName(date, lang)} · `}{monthTitle(date.slice(0, 7), lang)}</span>
+        {until ? <span className={s.month} data-testid="day-until">{t('today.until', { time: until })} · {t('today.sunrise')}</span> : null}
         <span className={s.angas}>{masa ? [masa, tithi, nakshatra].filter(Boolean).join(' · ') : <i className={s.bar} />}</span>
       </span>
       <span className={s.icon}><Icon name="calendar" size={18} /></span>

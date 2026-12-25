@@ -2,7 +2,7 @@
    with a slow glow in the corner. It flips in when the chosen date changes (the parent keys it by date). */
 .card {
   position: relative;
-  overflow: hidden;
+  overflow: clip; /* not hidden: a focus or scroll into view could push a hidden box sideways, by the width of the glow */
   margin: 14px 16px 0;
   padding: 18px 16px 8px;
   border-radius: 26px;

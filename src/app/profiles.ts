@@ -1,6 +1,7 @@
 // People saved on this phone. IndexedDB only (CLAUDE.md "Data and privacy"); never in URLs, logs or share cards.
 import { create } from 'zustand';
 import { useAsk } from './askStore';
+import { useKept, type Kept } from './keptStore';
 import { useMatch } from './matchStore';
 import { useMuhurtham } from './muhurthamStore';
 import { del, get, set } from 'idb-keyval';
@@ -85,6 +86,7 @@ export const useProfiles = create<State>()((setState, getState) => ({
     useMatch.getState().reset();
     useMuhurtham.getState().clear();
     useAsk.getState().reset();
+    await useKept.getState().clear();
     try {
       await Promise.all([del(KEY), del(ACTIVE)]);
     } catch {
@@ -123,6 +125,6 @@ export function approxKey(b: Birth | undefined): 'family.approxTimeUnknown' | 'a
 }
 
 /** Export file: everything saved on this phone, for the person to keep. */
-export function exportJson(profiles: Profile[]): string {
-  return JSON.stringify({ app: 'AstroZ', version: 1, exportedAt: new Date().toISOString(), profiles }, null, 2);
+export function exportJson(profiles: Profile[], kept: Kept[] = []): string {
+  return JSON.stringify({ app: 'AstroZ', version: 1, exportedAt: new Date().toISOString(), profiles, ...(kept.length && { kept }) }, null, 2);
 }

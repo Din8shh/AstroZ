@@ -8,7 +8,7 @@ import s from './VerdictStamp.module.css';
 export function VerdictStamp({ status }: { status: 'good' | 'mixed' }) {
   const t = useT();
   return (
-    <span className={s.stamp} data-testid="verdict-stamp" data-status={status} role="img" aria-label={t(`status.${status}`)}>
+    <span className={s.stamp} data-land data-testid="verdict-stamp" data-status={status} role="img" aria-label={t(`status.${status}`)}>
       <span className={s.te} lang="te" aria-hidden="true">{te[`status.${status}`]}</span>
       <span className={s.en} lang="en" aria-hidden="true">{en[`status.${status}`]}</span>
     </span>

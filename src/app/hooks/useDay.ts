@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
-import type { DayPanchangam, DayPeriodView } from '../../engine/api';
+import type { DayGlance, DayPanchangam, DayPeriodView } from '../../engine/api';
 import { getEngine, initEngine } from '../../engine/client';
 import { DEFAULT_PLACE, placeById, type Place } from '../places';
+import type { Profile } from '../profiles';
 
 export type DayState =
   | { status: 'loading' }
@@ -49,22 +50,26 @@ export function usePlace(id: string): Place {
   return place;
 }
 
-export type StrengthState = { status: 'none' } | { status: 'loading' } | { status: 'ready'; strength: import('../../engine/api').DayStrength } | { status: 'error' };
+export type GlanceState = { status: 'loading' } | { status: 'ready'; by: Record<string, DayGlance> } | { status: 'error' };
 
-/** Tarabalam + chandrabalam for a person (birth nakshatra and rasi) on a panchangam day. */
-export function useDayStrength(person: { nakshatra: number; rasi: number } | null, date: string, place: Place): StrengthState {
-  const [state, setState] = useState<StrengthState>({ status: 'none' });
-  const n = person?.nakshatra, r = person?.rasi;
+/**
+ * How the day looks for each person, by id: one mark for each part of it, with the tarabalam and chandrabalam behind
+ * the mark. People without a birth star are left out. While another day is worked out the state is loading.
+ */
+export function useDayGlance(people: Profile[], date: string | null, place: Place): GlanceState {
+  const asks = people.flatMap((p) => (p.birth && p.derived?.nakshatra && p.derived.rasi ? [{ id: p.id, nakshatra: p.derived.nakshatra, rasi: p.derived.rasi }] : []));
+  const key = JSON.stringify([date, place.id, asks]);
+  const [state, setState] = useState<{ key: string; value: GlanceState }>({ key: '', value: { status: 'loading' } });
   useEffect(() => {
-    if (!n || !r) { setState({ status: 'none' }); return; }
+    if (!date) return;
     let live = true;
-    setState({ status: 'loading' });
     (async () => {
       await initEngine();
-      const strength = await getEngine().dayStrength({ nakshatra: n, rasi: r }, date, { lat: place.lat, lon: place.lon, tz: place.tz });
-      if (live) setState({ status: 'ready', strength });
-    })().catch(() => { if (live) setState({ status: 'error' }); });
+      const list = asks.length ? await getEngine().dayGlance(asks, date, { lat: place.lat, lon: place.lon, tz: place.tz }) : [];
+      if (live) setState({ key, value: { status: 'ready', by: Object.fromEntries(list.map((g) => [g.id, g])) } });
+    })().catch(() => { if (live) setState({ key, value: { status: 'error' } }); });
     return () => { live = false; };
-  }, [n, r, date, place.lat, place.lon, place.tz]);
-  return state;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key]);
+  return state.key === key ? state.value : { status: 'loading' };
 }

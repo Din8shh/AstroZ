@@ -106,12 +106,12 @@ test('Change details: a line opens in place, says what happens to the star, and 
 test('Today shows tarabalam and chandrabalam for the active person', async ({ page }) => {
   await addPerson(page, { name: 'Sravani', date: '1995-08-14', time: '05:40', city: ['Vijay', 'Vijayawada'], relation: 'Me' });
   await page.goto('./#/today');
-  await page.getByRole('button', { name: 'Chandrabalam · Tarabalam' }).click();
+  await page.getByTestId('why').click();
   const card = page.getByTestId('your-day');
   // Birth: Uttara Bhadra (26), Meena (12). Day star at 11:02 = Revati (27) → count 2, Sampat (good);
   // Moon in Meena → house 1 (good).
-  await expect(card).toContainText('Today\'s star is number 2 from yours (Sampat tara).', { timeout: 15_000 });
-  await expect(card).toContainText('The moon is in house 1 from your rasi.');
+  await expect(card).toContainText('Today\'s star is number 2 from yours (Sampat tara) · until 05:55 before dawn', { timeout: 15_000 });
+  await expect(card).toContainText('The moon is in house 1 from your rasi · until 05:55 before dawn');
   await expect(page.getByTestId('best-window')).toContainText('11:39 – 12:24'); // Abhijit, clear of every avoid period on this Saturday
 });
 

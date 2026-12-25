@@ -1,11 +1,12 @@
 // Pieces shared by the muhurtham finder, its detail screen and New house.
 import { useEffect, useMemo, useState } from 'react';
-import type { EventId, MuhurthamWindowView, Participant } from '../../engine/api';
+import type { Door, EventId, MuhurthamWindowView, Participant } from '../../engine/api';
 import { useAsk } from '../askStore';
 import { AddProfileChip, ProfileChip } from '../components/ProfileChip';
 import { WhySheet, type Factor } from '../components/WhySheet';
 import { buildIcs, downloadIcs } from '../ics';
 import { useName, useT, type MessageKey } from '../i18n';
+import { muhurthamId, type KeptMuhurtham } from '../keptStore';
 import { useMhText } from '../muhurthamText';
 import { placeName, type Place } from '../places';
 import { relationChoice, useProfiles, type Profile } from '../profiles';
@@ -21,6 +22,13 @@ export const windowLabel = (w: MuhurthamWindowView, lang: Lang = 'en') =>
   `${hm(w.start)} – ${hm(w.end)}${w.end.date !== w.start.date ? `, ${shortDate(w.end.date, lang)}` : ''}`;
 /** A full-day (vivaham) window after midnight belongs to the previous panchangam day: its civil date differs from w.date. */
 export const afterMidnight = (w: MuhurthamWindowView) => w.start.date !== w.date;
+
+/** A window as something to keep on Today: when it is and what was asked, so its screen can work it out again. */
+export function keptOf(w: MuhurthamWindowView, q: { base: KeptMuhurtham['base']; event: EventId; place: Place; peopleIds: string[]; door?: Door | undefined }): KeptMuhurtham {
+  const moment = (x: { date: string; time: string }) => ({ date: x.date, time: x.time });
+  const what = { event: q.event, date: w.date, placeId: q.place.id, peopleIds: q.peopleIds };
+  return { kind: 'muhurtham', id: muhurthamId(what), base: q.base, ...what, start: moment(w.start), end: moment(w.end), ...(q.door && { door: q.door }) };
+}
 
 /** Saved people who have a birth star (needed for tarabalam / chandrabalam). */
 export function useParticipantProfiles(): Profile[] {
