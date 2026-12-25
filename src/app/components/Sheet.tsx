@@ -12,11 +12,13 @@ type Props = {
   /** Element focused on opening; the sheet itself when left out, so no phone keyboard jumps up unasked. */
   initialFocus?: string;
   children: ReactNode;
+  /** A question that has to be answered, told by these words. */
+  alert?: string;
 };
 
 const FOCUSABLE = 'a[href], button:not([disabled]):not([tabindex="-1"]), input:not([disabled])';
 
-export function Sheet({ labelledBy, testId, closeLabel, onClose, initialFocus, children }: Props) {
+export function Sheet({ labelledBy, testId, closeLabel, onClose, initialFocus, alert, children }: Props) {
   const ref = useRef<HTMLElement>(null);
   useEffect(() => {
     const prev = document.activeElement as HTMLElement | null;
@@ -38,7 +40,7 @@ export function Sheet({ labelledBy, testId, closeLabel, onClose, initialFocus, c
     <Overlay>
       <div className={n.overlay} onKeyDown={onKeyDown}>
         <button type="button" className={n.scrim} aria-label={closeLabel} tabIndex={-1} onClick={onClose} />
-        <section ref={ref} className={n.sheet} role="dialog" aria-modal="true" aria-labelledby={labelledBy} data-testid={testId} tabIndex={-1} style={{ outline: 'none' }}>
+        <section ref={ref} className={n.sheet} role={alert ? 'alertdialog' : 'dialog'} aria-describedby={alert} aria-modal="true" aria-labelledby={labelledBy} data-testid={testId} tabIndex={-1} style={{ outline: 'none' }}>
           <span className={n.grab} aria-hidden="true" />
           {children}
         </section>

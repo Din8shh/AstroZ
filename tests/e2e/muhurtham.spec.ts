@@ -109,16 +109,17 @@ test('nothing in range: this week has no gruhapravesam → nearest good date', a
 test('new house: door, best dates, entry direction table, checklist, reminder .ics', async ({ page }) => {
   await page.goto('./#/wishes');
   await page.getByRole('link', { name: /Gruhapravesam|New house/ }).first().click();
-  await expect(page.getByRole('radio', { name: 'East' })).toHaveAttribute('aria-checked', 'true');
-  await expect(page.getByTestId('nh-results')).toBeVisible({ timeout: 15_000 });
-  await expect(page.getByTestId('nh-results')).toContainText('Purna tithis, for the east door');
-  // The same diya calendar and detail card as the finder.
-  await expect(page.getByTestId('nh-results').getByTestId('mh-detail')).toHaveCount(1);
-  await expect(page.getByTestId('door-row')).toHaveCount(4);
-  await expect(page.getByTestId('door-row').filter({ hasText: 'south door' })).toContainText('Nanda tithis');
-  await expect(page.getByTestId('door-row').filter({ hasText: 'north door' })).toContainText('Jaya tithis');
-  await expect(page.getByTestId('door-row').filter({ hasText: 'west door' })).toContainText('Bhadra tithis');
-  await expect(page.getByTestId('todos').locator('li')).toHaveCount(5);
+  await expect(page.getByRole('radio', { name: 'East' })).toBeChecked();
+  await expect(page.getByTestId('nh-results')).toContainText('Purna tithis, for the east door', { timeout: 15_000 });
+  await page.locator('[data-fold="entry"]').click();
+  const doors = page.getByTestId('door-rows').locator('li');
+  await expect(doors).toHaveCount(4);
+  await expect(doors.filter({ hasText: 'east door' })).toContainText('Your house');
+  await expect(doors.filter({ hasText: 'south door' })).toContainText('Nanda tithis');
+  await expect(doors.filter({ hasText: 'north door' })).toContainText('Jaya tithis');
+  await expect(doors.filter({ hasText: 'west door' })).toContainText('Bhadra tithis');
+  await page.locator('[data-fold="checklist"]').click();
+  await expect(page.locator('#f-checklist li')).toHaveCount(5);
   const [dl] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: /Set a reminder for/ }).click()]);
   const ics = await readFile((await dl.path())!, 'utf8');
   expect(ics).toContain('BEGIN:VALARM');

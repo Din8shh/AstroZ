@@ -1,10 +1,10 @@
 /* The answer form (design/handoff-3, boards Guru-*, Shani-*): a sky, a sheet of paper, one order of blocks. Sizes follow
    --az-scale; text that is large already follows --az-scale-q. The sky does not follow the theme. */
 .sky { --fg: 255, 246, 230; --az-focus: var(--az-sun); position: relative; padding: 0 20px 34px; background: var(--az-sky-guru); color: var(--az-starlight); }
-.sky[data-tone='shani'] { background: var(--az-sky-shani); }
+.sky[data-tone='shani'], .sky[data-tone='more'] { background: var(--az-sky-shani); }
 .sky[data-tone='job'] { background: var(--az-sky-job); }
 .sky[data-tone='money'] { background: var(--az-sky-money); }
-.sky[data-tone='future'] { background: var(--az-sky-future); }
+.sky[data-tone='future'], .sky[data-tone='family'] { background: var(--az-sky-future); }
 .sky[data-tone='house'] { background: var(--az-sky-house); }
 /* The shared page wrapper lifts a screen's sections in (motion.css). Here the answer is there at once. */
 main > .sky.sky, main > .paper.paper, main > .mini.mini { animation: none; }

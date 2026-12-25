@@ -44,9 +44,11 @@ type HeadProps = {
   land?: boolean;
   /** Lines of the headline above the date, to hold its place while the answer is worked out. */
   tall?: boolean;
+  /** Lines that belong to the date and are never folded. */
+  children?: ReactNode;
 };
 
-export function OutlookHead({ kicker, lead, date, long, small, stamp, reading, line, support, land, tall }: HeadProps) {
+export function OutlookHead({ kicker, lead, date, long, small, stamp, reading, line, support, land, tall, children }: HeadProps) {
   return (
     <div className={s.head} data-testid="outlook-answer" data-status={reading ?? stamp} data-stamped={stamp ? true : undefined}>
       {kicker ? <p className={s.kicker}>{kicker}</p> : null}
@@ -57,6 +59,7 @@ export function OutlookHead({ kicker, lead, date, long, small, stamp, reading, l
       {stamp ? <span className={land ? a.stamp : `${a.stamp} ${a.landed}`}><VerdictStamp status={stamp} /></span> : null}
       {line ? <p className={s.line}>{line}</p> : null}
       {support ? <p className={s.support}>{support}</p> : null}
+      {children}
     </div>
   );
 }
@@ -170,18 +173,26 @@ const Spark = () => <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden=
 /** The top of a tab, which has no way back. */
 export const TabBar = ({ title, children }: { title: string; children?: ReactNode }) => <header className={s.tabBar}><span>{title}</span>{children}</header>;
 
+/** The headline while it is worked out. */
+export function WaitHead({ lead }: { lead: string }) {
+  const t = useT();
+  return (
+    <div aria-busy="true">
+      <p role="status" className={s.kicker} data-testid="outlook-pending">{t('today.calculating')}</p>
+      <p className={`${s.h1} ${s.lead}`}>{lead}</p>
+      <span className={s.bars} aria-hidden="true"><i /><i /></span>
+    </div>
+  );
+}
+export const WaitRows = ({ n: count }: { n: number }) => <div className={s.waitRows} aria-hidden="true">{Array.from({ length: count }, (_, i) => <span key={i}><i /><i /></span>)}</div>;
+
 /** While the answer is worked out: its shape, with the headings it will have. */
 export function Waiting({ tone, bar, lead, groups, title }: { tone: SkyTone; bar: ReactNode; lead: string; title: string; groups: { label?: string; rows: number }[] }) {
-  const t = useT();
   return (
     <main className={s.screen} id="main">
       <AnswerSky tone={tone}>
         {bar}
-        <div aria-busy="true">
-          <p role="status" className={s.kicker} data-testid="outlook-pending">{t('today.calculating')}</p>
-          <p className={`${s.h1} ${s.lead}`}>{lead}</p>
-          <span className={s.bars} aria-hidden="true"><i /><i /></span>
-        </div>
+        <WaitHead lead={lead} />
         <div className={s.road}><RoadBed bead /></div>
       </AnswerSky>
       <Paper busy>
@@ -190,7 +201,7 @@ export function Waiting({ tone, bar, lead, groups, title }: { tone: SkyTone; bar
           {groups.map((g, k) => (
             <Fragment key={k}>
               {g.label ? <p className={s.label}>{g.label}</p> : null}
-              <div className={s.waitRows}>{Array.from({ length: g.rows }, (_, i) => <span key={i}><i /><i /></span>)}</div>
+              <WaitRows n={g.rows} />
             </Fragment>
           ))}
         </section>

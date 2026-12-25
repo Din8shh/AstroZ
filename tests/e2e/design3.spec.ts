@@ -5,6 +5,15 @@
 import { expect, test, type Page } from '@playwright/test';
 import { askInput, chooseLanguage, openApp, storedSettings } from './support/start';
 
+/** These people in place of the household. */
+async function keep(page: Page, people: object[]) {
+  await page.evaluate((list) => new Promise<void>((resolve) => {
+    const open = indexedDB.open('keyval-store');
+    open.onsuccess = () => { const tx = open.result.transaction('keyval', 'readwrite'); tx.objectStore('keyval').put(list, 'profiles'); tx.oncomplete = () => { open.result.close(); resolve(); }; };
+  }), people);
+  await page.reload();
+}
+
 const at = (hhmm: string, date = '2026-12-24') => new Date(`${date}T${hhmm}:00+05:30`);
 const MEGHANA = { name: 'Meghana', date: '25031996', time: '0542', town: 'Vijayaw', pick: /Vijayawada/ };
 const PRIVATE = /Meghana|Kiran|1996|1993|05:42|0542|Vijayawada/i;
@@ -708,7 +717,7 @@ test.describe('Wave D · Job, Money and Future', () => {
 });
 
 test.describe('Wave D · Family, More and New house', () => {
-  test.fixme('the kolam gains a loop with a person, and every place in it can be tapped', async ({ page }) => {
+  test('the kolam gains a loop with a person, and every place in it can be tapped', async ({ page }) => {
     await household(page, 'Amma');
     await page.goto('./#/family');
     await expect(page.getByTestId('kolam')).toHaveAttribute('data-people', '1');
@@ -721,7 +730,30 @@ test.describe('Wave D · Family, More and New house', () => {
     await expect(page).toHaveURL(/#\/family\/new/);
   });
 
-  test.fixme('deleting everything asks in a sheet, and only the red button deletes', async ({ page }) => {
+  test('from eleven people the kolam shows nine and a count, and the list shows everyone', async ({ page }) => {
+    await household(page);
+    await keep(page, Array.from({ length: 11 }, (_, i) => ({ id: `p${i}`, name: `Person ${i + 1}`, relation: 'other', derived: { rasi: 1 + i, nakshatra: 1 + i }, birth: { date: '1990-01-01', timeKnown: i > 0, ...(i && { time: '06:00' }), placeId: '1269843' }, createdAt: i })));
+    await page.goto('./#/family');
+    await expect(page.getByTestId('kolam')).toHaveAttribute('data-people', '11');
+    await expect(page.getByTestId('kolam-person')).toHaveCount(9);
+    await expect(page.getByTestId('kolam-rest')).toContainText('+2');
+    await expect(page.getByTestId('kolam-line')).toBeVisible();
+    await page.getByTestId('kolam-rest').click();
+    await expect(page.getByTestId('person-row').nth(9)).toBeFocused();
+    await expect(page.getByTestId('person-row')).toHaveCount(11);
+  });
+
+  test('someone known by name alone can be given a birth date from the list', async ({ page }) => {
+    await household(page);
+    await keep(page, [{ id: 'k', name: 'Kiran', relation: 'spouse', derived: { namaNakshatra: [5] }, createdAt: 1 }]);
+    await page.goto('./#/family');
+    await expect(page.getByTestId('person-row')).toContainText('Name only');
+    await expect(page.getByTestId('ask-elder')).toHaveCount(0);
+    await page.getByTestId('add-birth').click();
+    await expect(page).toHaveURL(/#\/family\/k\/edit/);
+  });
+
+  test('deleting everything asks in a sheet, and only the red button deletes', async ({ page }) => {
     await household(page, 'Amma');
     await page.goto('./#/more');
     await page.getByTestId('delete-all').click();
@@ -737,7 +769,7 @@ test.describe('Wave D · Family, More and New house', () => {
     await expect(page.getByTestId('person-row')).toHaveCount(0);
   });
 
-  test.fixme('the compass is four radio buttons, and the best day follows the door', async ({ page }) => {
+  test('the compass is four radio buttons, and the best day follows the door', async ({ page }) => {
     await page.clock.setFixedTime(at('13:13'));
     await household(page);
     await page.goto('./#/wishes/house');
@@ -750,5 +782,67 @@ test.describe('Wave D · Family, More and New house', () => {
     await compass.getByRole('radio', { name: 'South' }).click();
     await expect(compass).toHaveAttribute('data-door', 'south');
     await expect(page.getByTestId('outlook-date')).not.toHaveText('11 February', { timeout: 30_000 });
+    await expect(page.getByTestId('outlook-answer')).toContainText('for a south door');
+    // The arrow keys move between the four, as in any group of radio buttons.
+    await page.keyboard.press('ArrowLeft');
+    await expect(compass).toHaveAttribute('data-door', 'east');
+    await expect(page.getByTestId('outlook-date')).toHaveText('11 February', { timeout: 30_000 });
+  });
+
+  test('the house turns the shorter way', async ({ page }) => {
+    await household(page);
+    await page.goto('./#/wishes/house');
+    const house = page.getByTestId('compass').locator('g');
+    await expect(house).toHaveCSS('transform', /matrix/);
+    const turned = () => house.evaluate((g) => (g as SVGGElement).style.transform);
+    expect(await turned()).toBe('rotate(90deg)');
+    await page.getByRole('radio', { name: 'North' }).click();
+    expect(await turned()).toBe('rotate(0deg)');
+    await page.getByRole('radio', { name: 'West' }).click();
+    expect(await turned()).toBe('rotate(-90deg)');
+    await page.getByRole('radio', { name: 'South' }).click();
+    expect(await turned()).toBe('rotate(-180deg)');
+  });
+
+  test('new house: the dates open their own page, and the screen is as it was on the way back', async ({ page }) => {
+    await page.clock.setFixedTime(at('13:13'));
+    await household(page);
+    await page.goto('./#/wishes/house');
+    await expect(page.getByTestId('mh-ranked-row').first()).toContainText('11 February, Thursday', { timeout: 30_000 });
+    await expect(page.locator('[data-testid="mh-day"][data-best="true"]')).toHaveAttribute('href', '#/wishes/house/2027-02-11');
+    await page.locator('[data-fold="checklist"]').click();
+    await page.getByRole('button', { name: 'Next month' }).click();
+    await expect(page.locator('[data-testid="mh-day"][data-lit="true"]')).toHaveAttribute('data-date', '2027-03-17');
+    // The place on the page at the tap itself: reaching the day may move the page first.
+    await page.evaluate(() => addEventListener('click', () => document.documentElement.setAttribute('data-y', String(scrollY)), { capture: true, once: true }));
+    await page.locator('[data-testid="mh-day"][data-lit="true"]').click();
+    await expect(page).toHaveURL(/#\/wishes\/house\/2027-03-17$/);
+    await expect(page.getByTestId('keep-switch')).toBeVisible();
+    await page.goBack();
+    await expect(page.locator('[data-fold="checklist"]')).toHaveAttribute('aria-expanded', 'true');
+    await expect(page.locator('[data-testid="mh-day"][data-lit="true"]')).toHaveAttribute('data-date', '2027-03-17');
+    await expect.poll(() => page.evaluate(() => Math.abs(scrollY - Number(document.documentElement.getAttribute('data-y'))))).toBeLessThan(2);
+  });
+
+  test('new house: days that hold no date name the nearest one, and one tap looks further', async ({ page }) => {
+    await page.clock.setFixedTime(at('13:13'));
+    await household(page);
+    await page.goto('./#/wishes/house');
+    await expect(page.getByTestId('outlook-date')).toHaveText('11 February', { timeout: 30_000 });
+    await page.getByTestId('mh-summary').click();
+    const form = page.getByTestId('nh-form');
+    await form.getByRole('radio', { name: 'Pick dates' }).click();
+    await form.getByLabel('To', { exact: true }).fill('2027-01-06');
+    await expect(page.getByTestId('nh-none')).toContainText('No good muhurtham for gruhapravesam in these dates', { timeout: 30_000 });
+    await expect(page.getByTestId('outlook-answer')).toContainText('36 days after the dates you picked');
+    await expect(page.getByTestId('mh-summary')).toContainText('24 December – 6 January');
+    // Someone else, or nobody: the dates follow at once.
+    await form.getByRole('button', { name: /Kiran/ }).click();
+    await expect(page.getByTestId('person-reason')).toHaveCount(0, { timeout: 30_000 });
+    await expect(page.getByTestId('verdict-stamp')).toHaveAttribute('data-status', 'good');
+    await page.getByTestId('see-90').click();
+    await expect(page.getByTestId('nh-results')).toContainText('Days with Purna tithis, for the east door', { timeout: 30_000 });
+    await expect(page.getByTestId('mh-summary')).toBeFocused();
+    await expect(page.getByTestId('mh-summary')).toContainText('Next 90 days');
   });
 });

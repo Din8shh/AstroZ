@@ -1,5 +1,5 @@
 .row { --on: var(--az-sun); --off: rgba(255, 246, 230, 0.22); --edge: rgba(255, 246, 230, 0.35); --knob: var(--az-starlight); display: flex; align-items: center; gap: 12px; width: 100%; min-height: 62px; padding: 6px 4px; border: 0; background: none; color: inherit; text-align: left; cursor: pointer; }
-.paper { --on: var(--az-ink); --off: var(--az-line); --edge: var(--az-line-strong); --knob: var(--az-ink); }
+.paper { padding: 0; --on: var(--az-ink); --off: var(--az-line); --edge: var(--az-line-strong); --knob: var(--az-ink); }
 .words { flex: 1; min-width: 0; }
 .title { display: block; font-size: calc(16px * var(--az-scale)); font-weight: 600; line-height: 1.35; }
 .sub { display: block; font-size: calc(13px * var(--az-scale)); line-height: 1.4; opacity: 0.9; }
@@ -8,3 +8,4 @@
 .row[aria-checked='true'] .track { background: var(--on); }
 .row[aria-checked='true'] .knob { transform: translateX(21px); background: var(--az-on-turmeric); }
 .paper[aria-checked='true'] .knob { background: var(--az-bg); }
+.paper .sub { font-size: calc(14px * var(--az-scale)); line-height: 1.45; color: var(--az-ink-muted); opacity: 1; }

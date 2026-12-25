@@ -1,8 +1,8 @@
-// Design 2.0 muhurtham results, shared by the finder and New house (handover section 5): the diya calendar, the
+// Design 2.0 muhurtham results of the finder (handover section 5): the diya calendar, the
 // dark detail card for the chosen date and the ranked list, all reading one selection. Default month = the month
 // of the best date; default selection = the best date.
 import { useRef, useState } from 'react';
-import type { Door, EventId, MuhurthamResult, MuhurthamWindowView } from '../../engine/api';
+import type { EventId, MuhurthamResult, MuhurthamWindowView } from '../../engine/api';
 import { DateResultCard } from '../components/DateResultCard';
 import { DiyaCalendar } from '../components/DiyaCalendar';
 import { KeepSwitch } from '../components/KeepSwitch';
@@ -29,14 +29,14 @@ function useBeforeDawn() {
 }
 
 /** "12:08 – 12:53", or "02:13 – 06:49 · before dawn, Fri 15 Jan". */
-function useWindowWords() {
+export function useWindowWords() {
   const lang = useSettings((st) => st.lang);
   const dawn = useBeforeDawn();
   return (w: MuhurthamWindowView) => [windowLabel(w, lang), dawn(w)].filter(Boolean).join(' · ');
 }
 
 /** The dark detail card for one window: date, mini wheel, window, score, reasons, Add to calendar, Why. */
-export function WindowCard({ w, event, people, place, door, base, onWhy }: { w: MuhurthamWindowView; event: EventId; people: Person[]; place: Place; door?: Door | undefined; base: 'muhurtham' | 'house'; onWhy: () => void }) {
+export function WindowCard({ w, event, people, place, onWhy }: { w: MuhurthamWindowView; event: EventId; people: Person[]; place: Place; onWhy: () => void }) {
   const t = useT();
   const name = useName();
   const lang = useSettings((st) => st.lang);
@@ -68,13 +68,13 @@ export function WindowCard({ w, event, people, place, door, base, onWhy }: { w: 
       whyLabel={t('mhd.whyTime')}
       onWhy={onWhy}
       moreLabel={t('mh.detail.more')}
-      moreHref={hrefFor('wishes', base, w.date)}
-      keep={<KeepSwitch item={keptOf(w, { base, event, place, peopleIds: people.map((p) => p.id), door })} />}
+      moreHref={hrefFor('wishes', 'muhurtham', w.date)}
+      keep={<KeepSwitch item={keptOf(w, { base: 'muhurtham', event, place, peopleIds: people.map((p) => p.id) })} />}
     />
   );
 }
 
-export function MuhurthamDates({ result, event, people, place, door, base, date }: { result: MuhurthamResult; event: EventId; people: Person[]; place: Place; door?: Door | undefined; base: 'muhurtham' | 'house'; /** Start from this date in place of the best one, when it is among the results. */ date?: string | undefined }) {
+export function MuhurthamDates({ result, event, people, place, date }: { result: MuhurthamResult; event: EventId; people: Person[]; place: Place; /** Start from this date in place of the best one, when it is among the results. */ date?: string | undefined }) {
   const t = useT();
   const lang = useSettings((st) => st.lang);
   const words = useWindowWords();
@@ -106,7 +106,7 @@ export function MuhurthamDates({ result, event, people, place, door, base, date 
     <>
       <DiyaCalendar result={result} event={event} months={months} month={months.includes(month) ? month : months[0]!} onMonth={setMonth} selected={w.date} onSelect={setSel} />
       <div ref={card}>
-        <WindowCard key={w.date} w={w} event={event} people={people} place={place} door={door} base={base} onWhy={() => setWhy(w)} />
+        <WindowCard key={w.date} w={w} event={event} people={people} place={place} onWhy={() => setWhy(w)} />
       </div>
       <RankedDates
         title={t('mh.ranked.title')}

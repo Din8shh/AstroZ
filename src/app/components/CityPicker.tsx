@@ -1,4 +1,4 @@
-// A town chip that opens an offline search (public/data/cities.json) — used by the muhurtham finder and New house.
+// A town chip that opens an offline search (public/data/cities.json) — used by the muhurtham finder, New house and More.
 import { useEffect, useState } from 'react';
 import { useT } from '../i18n';
 import { placeLabel, placeName, searchPlaces, type Place } from '../places';
@@ -21,7 +21,7 @@ export function CityPicker({ place, onChange }: { place: Place; onChange: (p: Pl
 
   return (
     <div className={s.wrap}>
-      <button type="button" className={s.chip} aria-expanded={open} aria-label={`${t('mh.cityChange')}: ${placeName(place, lang)}`} onClick={() => setOpen((o) => !o)}>
+      <button type="button" className={s.chip} data-testid="city-picker" aria-expanded={open} aria-label={`${t('mh.cityChange')}: ${placeName(place, lang)}`} onClick={() => setOpen((o) => !o)}>
         <span className={s.icon}><Icon name="location" size={20} /></span>
         <span>{placeName(place, lang)}</span>
         <span className={s.chev}><Icon name="chevron-down" size={20} /></span>

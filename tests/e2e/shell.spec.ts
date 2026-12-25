@@ -37,7 +37,7 @@ test('language toggle switches te ↔ en and persists across reloads', async ({ 
   await page.getByRole('radio', { name: 'English' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Family');
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-  await expect(page.getByRole('link', { name: 'Wishes' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Ask', exact: true })).toBeVisible();
   await page.reload();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Family');
   await page.getByRole('radio', { name: 'తెలుగు' }).click();

@@ -39,7 +39,7 @@ export function useParticipantProfiles(): Profile[] {
 }
 
 /** Star and rasi from the birth details. */
-function bornStar(p: Profile): { nakshatra: number; rasi: number } | null {
+export function bornStar(p: Profile): { nakshatra: number; rasi: number } | null {
   const { nakshatra, rasi } = p.derived ?? {};
   return nakshatra && rasi ? { nakshatra, rasi } : null;
 }

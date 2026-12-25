@@ -28,7 +28,8 @@ test('time not known: no lagna anywhere, approximate label instead', async ({ pa
   await expect(page.getByTestId('reveal-approx')).toContainText('Approximate');
   await page.goto('./#/family');
   const row = page.getByTestId('person-row').filter({ hasText: 'Amma' });
-  await expect(row).toContainText('Approximate · time unknown');
+  await expect(row).toContainText('Approximate');
+  await expect(page.getByTestId('ask-elder')).toBeVisible();
   await expect(row).not.toContainText('lagna');
   await expect(row).toContainText('Purva Phalguni · Simha rasi'); // fixture: nakshatra 11, rasi 5
 });
@@ -62,7 +63,7 @@ test('name only: nama nakshatra, prompt to add birth details', async ({ page }) 
   await page.goto('./#/family');
   const row = page.getByTestId('person-row').filter({ hasText: 'Naveen' });
   await expect(row).toContainText('Name only');
-  await expect(row).toContainText('Add birth details');
+  await expect(page.getByTestId('add-birth')).toHaveText('Add birth details');
 });
 
 test('Change details: a line opens in place, says what happens to the star, and saves by itself', async ({ page }) => {
@@ -118,10 +119,14 @@ test('Today shows tarabalam and chandrabalam for the active person', async ({ pa
 test('Settings: export downloads a file; delete everything empties Family', async ({ page }) => {
   await addPerson(page, { name: 'Kiran', date: '1993-02-10', time: '10:15', city: ['Hyder', 'Hyderabad'], relation: 'Spouse' });
   await page.goto('./#/more');
-  const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Export details' }).click()]);
+  const [download] = await Promise.all([page.waitForEvent('download'), page.getByTestId('export').click()]);
   expect(download.suggestedFilename()).toMatch(/^astroz-\d{4}-\d{2}-\d{2}\.json$/);
-  page.once('dialog', (d) => void d.accept());
-  await page.getByRole('button', { name: 'Delete everything' }).click();
+  await page.getByTestId('delete-all').click();
+  // The sheet offers a copy first, and stays open for the choice.
+  const [copy] = await Promise.all([page.waitForEvent('download'), page.getByTestId('delete-export').click()]);
+  expect(copy.suggestedFilename()).toMatch(/^astroz-/);
+  await page.getByTestId('delete-confirm').click();
+  await expect(page.getByTestId('delete-sheet')).toHaveCount(0);
   await page.goto('./#/family');
   await expect(page.getByTestId('person-row')).toHaveCount(0);
   await page.reload();

@@ -1,29 +1,28 @@
 // Methodology, privacy and disclaimer pages (SPEC §7 screen 12, §12 launch checklist), opened from Settings.
-import { SubHeader } from '../components/SubHeader';
+import { AnswerBar, AnswerSky, Paper } from '../components/Answer';
+import o3 from '../components/Outlook.module.css';
 import { useT, type MessageKey } from '../i18n';
 import { hrefFor } from '../router';
 import s from './More.module.css';
-import sc from './Screen.module.css';
 
-const PAGES: Record<'method' | 'privacy' | 'disclaimer', { title: MessageKey; paras: MessageKey[] }> = {
-  method: { title: 'method.title', paras: ['method.engine', 'method.day', 'method.periods', 'method.match', 'method.muhurtham', 'method.outlook', 'method.limits'] },
-  privacy: { title: 'privacy.title', paras: ['privacy.p1', 'privacy.p2', 'privacy.p3', 'privacy.p4'] },
-  disclaimer: { title: 'disclaimer.title', paras: ['disclaimer.body'] },
+const PAGES: Record<'method' | 'privacy' | 'disclaimer', { bar: MessageKey; title: MessageKey; paras: MessageKey[] }> = {
+  method: { bar: 'settings.methodTitle', title: 'method.title', paras: ['method.engine', 'method.day', 'method.periods', 'method.match', 'method.muhurtham', 'method.outlook', 'method.limits'] },
+  privacy: { bar: 'settings.privacy', title: 'privacy.title', paras: ['privacy.p1', 'privacy.p2', 'privacy.p3', 'privacy.p4'] },
+  disclaimer: { bar: 'settings.note', title: 'disclaimer.title', paras: ['disclaimer.body'] },
 };
 
 export function InfoScreen({ page }: { page: keyof typeof PAGES }) {
   const t = useT();
   const p = PAGES[page];
   return (
-    <div className={sc.page}>
-      <SubHeader title={t(p.title)} backHref={hrefFor('more')} />
-      <main className={sc.main} id="main" data-testid={`info-${page}`}>
-        <div className={s.card}>
-          <div className={s.row}>
-            {p.paras.map((k) => <p key={k} className={s.para}>{t(k)}</p>)}
-          </div>
-        </div>
-      </main>
-    </div>
+    <main className={o3.screen} id="main" data-testid={`info-${page}`}>
+      <AnswerSky tone="more">
+        <AnswerBar title={t(p.bar)} backHref={hrefFor('more')} testId="info-title" />
+        <h1 className={s.pageTitle}>{t(p.title)}</h1>
+      </AnswerSky>
+      <Paper>
+        <div className={s.paras}>{p.paras.map((k) => <p key={k}>{t(k)}</p>)}</div>
+      </Paper>
+    </main>
   );
 }

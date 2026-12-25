@@ -17,11 +17,13 @@ type Props = {
   months: string[];
   month: string;
   onMonth: (month: string) => void;
-  selected: string | null;
-  onSelect: (date: string) => void;
-};
+} & (
+  | { selected: string | null; onSelect: (date: string) => void }
+  /** On the page itself, without a card of its own (New house): a lit day opens its date. */
+  | { hrefOf: (date: string) => string }
+);
 
-export function DiyaCalendar({ result, event, months, month, onMonth, selected, onSelect }: Props) {
+export function DiyaCalendar({ result, event, months, month, onMonth, ...pick }: Props) {
   const t = useT();
   const lang = useSettings((st) => st.lang);
   const { eventFor } = useMhText();
@@ -38,6 +40,7 @@ export function DiyaCalendar({ result, event, months, month, onMonth, selected, 
     return { id, text: id === 'mh.x.month' ? r : t('mh.cal.notUsed', { reason: r, event: eventFor(event) }) };
   });
   const title = monthTitle(month, lang);
+  const flat = 'hrefOf' in pick, Month = flat ? 'h3' : 'h2';
   const label = (c: DayCell) => {
     const day = `${weekdayName(c.date, lang)}, ${dayMonth(c.date, lang)}`;
     if (c.window) {
@@ -49,13 +52,13 @@ export function DiyaCalendar({ result, event, months, month, onMonth, selected, 
   };
 
   return (
-    <section className={s.card} aria-labelledby="mh-month">
+    <section className={flat ? s.flat : s.card} aria-labelledby="mh-month" data-testid="diya-calendar">
       <div className={s.head}>
         <button type="button" className={s.nav} aria-label={t('mh.cal.prev')} disabled={i <= 0} onClick={() => onMonth(months[i - 1]!)}>
           <span><Chevron dir="left" /></span>
         </button>
         <div key={month} className={s.month}>
-          <h2 className={s.monthName} id="mh-month">{title}</h2>
+          <Month className={s.monthName} id="mh-month">{title}</Month>
           <p className={s.monthSub}>{n === 0 ? t('mh.cal.noneThisMonth') : n === 1 ? t('mh.cal.goodDate1') : t('mh.cal.goodDates', { n: String(n) })}</p>
         </div>
         <button type="button" className={s.nav} aria-label={t('mh.cal.next')} disabled={i < 0 || i >= months.length - 1} onClick={() => onMonth(months[i + 1]!)}>
@@ -68,18 +71,20 @@ export function DiyaCalendar({ result, event, months, month, onMonth, selected, 
       <div key={month} className={s.grid} role="group" aria-label={title}>
         {Array.from({ length: lead }, (_, k) => <span key={`b${k}`} aria-hidden="true" />)}
         {cells.map((c) => {
-          const on = !!c.window && c.date === selected;
-          return (
-            <button key={c.date} type="button" className={s.day} data-testid="mh-day" data-date={c.date}
-              data-lit={c.window ? 'true' : 'false'} data-best={c.best ? 'true' : 'false'} data-excluded={c.exclusion}
-              data-hatch={c.whole || undefined} data-out={!c.inRange || undefined} data-on={on || undefined}
-              disabled={!c.window} aria-pressed={c.window ? on : undefined} aria-label={label(c)}
-              onClick={() => c.window && onSelect(c.date)}>
+          const on = !!c.window && ('hrefOf' in pick ? c.best : c.date === pick.selected);
+          const cell = {
+            className: s.day, 'data-testid': 'mh-day', 'data-date': c.date, 'data-lit': c.window ? 'true' : 'false', 'data-best': c.best ? 'true' : 'false',
+            'data-excluded': c.exclusion, 'data-hatch': c.whole || undefined, 'data-out': !c.inRange || undefined, 'data-on': on || undefined, 'aria-label': label(c),
+          };
+          const inside = (
+            <>
               <span className={s.num}>{c.day}</span>
               {c.window ? <Diya score={c.window.score} delay={(c.day * 97) % 900} /> : null}
               {c.best ? <span className={s.best} aria-hidden="true">{t('mh.cal.best')}</span> : null}
-            </button>
+            </>
           );
+          if ('hrefOf' in pick && c.window) return <a key={c.date} {...cell} href={pick.hrefOf(c.date)}>{inside}</a>;
+          return <button key={c.date} type="button" {...cell} disabled={!c.window} aria-pressed={c.window ? on : undefined} onClick={() => { if (c.window && 'onSelect' in pick) pick.onSelect(c.date); }}>{inside}</button>;
         })}
       </div>
       <DiyaDefs />

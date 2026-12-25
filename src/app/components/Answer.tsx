@@ -16,8 +16,8 @@ import { VerdictStamp } from './VerdictStamp';
 import n from '../styles/night.module.css';
 import s from './Answer.module.css';
 
-export type SkyTone = 'guru' | 'shani' | 'job' | 'money' | 'future' | 'house';
-const STARS: Record<SkyTone, { seed: number; count: number }> = { guru: { seed: 17, count: 46 }, shani: { seed: 29, count: 26 }, job: { seed: 23, count: 34 }, money: { seed: 41, count: 34 }, future: { seed: 53, count: 34 }, house: { seed: 83, count: 34 } };
+export type SkyTone = 'guru' | 'shani' | 'job' | 'money' | 'future' | 'house' | 'family' | 'more';
+const STARS: Record<SkyTone, { seed: number; count: number }> = { guru: { seed: 17, count: 46 }, shani: { seed: 29, count: 26 }, job: { seed: 23, count: 34 }, money: { seed: 41, count: 34 }, future: { seed: 53, count: 34 }, house: { seed: 83, count: 34 }, family: { seed: 61, count: 34 }, more: { seed: 71, count: 34 } };
 const QUIET = [[14, 4, 376, 372]] as const;
 
 /** The top of an answer, in its own sky. */

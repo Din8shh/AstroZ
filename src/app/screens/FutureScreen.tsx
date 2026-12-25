@@ -9,6 +9,7 @@ import { Icon } from '../components/Icon';
 import { Behind, Mark, markOf, NeedBirth, NoAnswer, OutlookHead, ShowMore, TabBar, useWho, Waiting, WorryDoor, type Fold } from '../components/Outlook';
 import o3 from '../components/Outlook.module.css';
 import { Road } from '../components/Road';
+import { Segments } from '../components/Segments';
 import { WhySheet } from '../components/WhySheet';
 import { daysBetween, longDate, monthTitle, monthYear, plusDays, shortMonth, todayIn, yearOf } from '../dates';
 import { usePlace } from '../hooks/useDay';
@@ -173,11 +174,7 @@ function Ahead({ f, near, who, from, years, options, bar, open, whole, changes, 
         {good.length ? <p className={s.key} data-testid="road-key"><svg width="30" height="10" viewBox="0 0 30 10" aria-hidden="true"><path d="M3 5H27" /></svg>{t('future.key')}</p> : null}
       </AnswerSky>
       <Paper>
-        <div className={s.scale} role="radiogroup" aria-label={t('future.horizon')} data-testid="future-scale">
-          {options.map((y) => (
-            <label key={y}><input type="radio" name="future-scale" checked={y === years} onChange={() => onChange({ years: y, chapters: false })} /><span>{t(`future.h.${y}` as MessageKey)}</span></label>
-          ))}
-        </div>
+        <Segments name="future-scale" testId="future-scale" label={t('future.horizon')} value={years} onChange={(y) => onChange({ years: y, chapters: false })} options={options.map((y) => ({ id: y, text: t(`future.h.${y}` as MessageKey) }))} />
         <section aria-labelledby="ch">
           <Heading id="ch">{title}</Heading>
           <p className={s.note}>{t('future.d.tapHint')}</p>

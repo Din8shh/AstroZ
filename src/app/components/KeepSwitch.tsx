@@ -1,7 +1,7 @@
 // "Keep on Today" (Design 3.0, board Kept-From): a switch on the answer itself, off until the person turns it on.
-import { useT, type MessageKey } from '../i18n';
+import { useT } from '../i18n';
 import { useKept, type Kept } from '../keptStore';
-import s from './KeepSwitch.module.css';
+import { SwitchRow } from './SwitchRow';
 
 type Props = {
   item: Kept;
@@ -13,16 +13,7 @@ type Props = {
 
 export function KeepSwitch({ item, paper, shown }: Props) {
   const t = useT();
-  const sub = (kept: boolean): MessageKey => (shown ? 'kept.keep.end' : kept ? 'kept.keep.on' : 'kept.keep.off');
   const on = useKept((st) => st.items.some((x) => x.id === item.id));
-  return (
-    <button type="button" role="switch" aria-checked={on} className={paper ? `${s.row} ${s.paper}` : s.row} data-testid="keep-switch"
-      onClick={() => (on ? useKept.getState().drop(item.id) : useKept.getState().keep(item))}>
-      <span className={s.words}>
-        <b className={s.title}>{t('kept.keep')}</b>
-        <span className={s.sub}>{t(sub(on))}</span>
-      </span>
-      <span className={s.track} aria-hidden="true"><i className={s.knob} /></span>
-    </button>
-  );
+  const { keep, drop } = useKept.getState();
+  return <SwitchRow testId="keep-switch" paper={paper} title={t('kept.keep')} sub={t(shown ? 'kept.keep.end' : on ? 'kept.keep.on' : 'kept.keep.off')} on={on} onChange={(yes) => void (yes ? keep(item) : drop(item.id))} />;
 }

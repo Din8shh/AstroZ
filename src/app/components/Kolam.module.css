@@ -1,0 +1,23 @@
+/* The family kolam (boards Kolam-*): a chalk line on the evening sky. */
+.kolam { position: relative; }
+.kolam > svg { display: block; width: 100%; fill: none; stroke-linecap: round; }
+.pulli, .heart { fill: var(--az-starlight); }
+.pulli { fill-opacity: 0.75; }
+.glow { stroke: var(--az-starlight); stroke-opacity: 0.12; stroke-width: 10; }
+.line { stroke: var(--az-starlight); stroke-width: var(--az-kolam-line); }
+.next { stroke: var(--az-starlight); stroke-opacity: 0.85; stroke-width: 2.6; stroke-dasharray: 0.1 8; }
+.petal { fill: var(--az-road-present); fill-opacity: 0.9; stroke: var(--az-road-present); stroke-width: 1.8; transform-box: fill-box; transform-origin: 50% 0; }
+.petal[data-open] { fill: none; stroke-dasharray: 1.5 4; }
+
+.person, .add { position: absolute; display: flex; align-items: center; justify-content: center; padding: 0; border-radius: 50%; text-decoration: none; cursor: pointer; }
+.person { border: 2px solid var(--az-starlight); background: #fdf0c4; color: var(--az-sky-ink); font: inherit; font-size: 19px; font-weight: 700; line-height: 1; }
+.person[data-small] { font-size: 17px; }
+.person[data-tight] { border: 5px solid transparent; background-clip: padding-box; font-size: 15px; }
+.rest { background: var(--az-kolam-open); color: var(--az-starlight); }
+.add { border: 1.5px solid rgba(255, 246, 230, 0.6); background: var(--az-kolam-open); color: var(--az-starlight); }
+.first { border: 0; background: var(--az-sun); color: var(--az-on-turmeric); }
+
+/* The kolam gains a loop: the line goes round the new place, then the person and their petal are there. */
+.draw { stroke-dasharray: 1; animation: global(az3-draw) 700ms var(--az-ease-inout) 300ms backwards; }
+.arrive { animation: global(az3-pop) 450ms var(--az-ease-spring) 500ms backwards; }
+.unfold { animation: global(az3-pop) 450ms var(--az-ease-spring) 1000ms backwards; }

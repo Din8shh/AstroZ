@@ -20,8 +20,10 @@ export function useStay<T extends object>(screen: string, fresh: T, ready: boole
     // The browser may move the page of a screen that is already gone: its place was read before that.
     const read = () => { if (here() === route) seen.y = window.scrollY; };
     window.addEventListener('scroll', read, { passive: true });
+    window.addEventListener('click', read, true); // a tap can come before the page has said that it moved
     return () => {
       window.removeEventListener('scroll', read);
+      window.removeEventListener('click', read, true);
       left.set(screen, { route, to: here(), y: seen.y, as: seen.now });
     };
   }, [screen, seen]);

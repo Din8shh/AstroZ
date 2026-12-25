@@ -228,7 +228,7 @@ function Results({ result, search, date, people, onSee90, onOtherDates }: { resu
             <h2 className={s.h2}>{t('mh.nearest')}</h2>
             <p className={s.sub}>{t(search.preset === 'week' ? 'mh.nearestAfterWeek' : 'mh.nearestAfter', { n: String(n) })}</p>
             <div className={s.outdent}>
-              <WindowCard w={result.nearest} event={search.event} people={chosen} place={search.place} base="muhurtham" onWhy={() => setWhy(result.nearest!)} />
+              <WindowCard w={result.nearest} event={search.event} people={chosen} place={search.place} onWhy={() => setWhy(result.nearest!)} />
             </div>
           </div>
         ) : null}
@@ -244,7 +244,7 @@ function Results({ result, search, date, people, onSee90, onOtherDates }: { resu
 
   return (
     <section className={s.results} aria-label={t('mh.resultsTitle', { event: ev })} data-testid="mh-results" data-ms={result.ms}>
-      <MuhurthamDates result={result} event={search.event} people={chosen} place={search.place} base="muhurtham" date={date} />
+      <MuhurthamDates result={result} event={search.event} people={chosen} place={search.place} date={date} />
     </section>
   );
 }
