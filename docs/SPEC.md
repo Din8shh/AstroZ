@@ -18,7 +18,7 @@ Out of scope for MVP: accounts, sync, paid features, gemstones/paid remedies, Ta
 ## 2. Locked decisions
 - Real ephemeris in browser (Swiss Ephemeris WASM behind `Ephemeris` interface; astronomy-engine fallback). Licence: repo public under AGPL-3.0-or-later (decided 2026-11-21) — see §11.
 - Sidereal, Lahiri, drik ganitam, amanta months, sunrise-to-sunrise day.
-- Telugu + English. Remedies simple and free only. Modern-festive design: Design 2.0 "living sky" (`design/handoff-2/`, Dec 2026) for Welcome, Wishes, Marriage result and Muhurtham; Design 3.0 (`design/handoff-3/`, wave A, Dec 2026) for the town question, Today, the five birth questions, Reveal, Marriage pick, quick add and Change details; the first design (`design/handoff/`) for the other screens.
+- Telugu + English. Remedies simple and free only. Modern-festive design: Design 2.0 "living sky" (`design/handoff-2/`) for Welcome, the Marriage result and the Muhurtham finder; Design 3.0 (`design/handoff-3/`, Dec 2026) for the town question, Today, the Ask tab, the five birth questions, Reveal, Marriage pick, Guru balam, Elinati Shani, Job, Income & expense, Future, Family, More and New house; the first design (`design/handoff/`) for the Muhurtham detail.
 
 ## 3. Stack
 Vite · React · TypeScript strict · vite-plugin-pwa (Workbox) · hash routing · Comlink worker · Zustand · idb-keyval (IndexedDB) · Luxon (IANA tz) · CSS modules + `tokens.css` · self-hosted woff2 (Noto Sans Telugu, Noto Sans, Ramabhadra, Fraunces) · Vitest · Playwright.
@@ -32,16 +32,17 @@ public/data/cities.json
 tests/unit/ tests/fixtures/ tests/e2e/
 design/handoff/ design/handoff-2/ design/handoff-3/
 ```
-Component names (shared with Claude Design): WishCard, ProfileChip, KootaRow, DoshaCallout, DateResultCard, WhySheet, TodoList, LangToggle, BottomNav, ShareCard. Design 2.0 replaced DayRibbon with DayWheel + DayTimeline and GunaDial with KootaLotus, and added SkyBackdrop, AngaTile, DiyaCalendar, RankedDates, BirthSky and FactTile. Design 3.0 replaced BirthForm with the five questions (AskScreen), QuickAdd and EditScreen, and added NightSky, StarPattern, MugguFace, MoonDisc, SunArc, DateBoxes, TimeBoxes, PlaceField, Sheet, DateBlock, BestWindow, VerdictStamp, FamilyDots, MatchOrbs and InstallOffer.
+Component names (shared with Claude Design): ProfileChip, KootaRow, DoshaCallout, DateResultCard, WhySheet, TodoList, LangToggle, BottomNav, ShareCard. Design 2.0 replaced DayRibbon with DayWheel + DayTimeline and GunaDial with KootaLotus, and added SkyBackdrop, AngaTile, DiyaCalendar, RankedDates, BirthSky and FactTile. Design 3.0 replaced BirthForm with the five questions (AskScreen), QuickAdd and EditScreen, and WishCard with PlanCard and MindCard. It added NightSky, StarPattern, MugguFace, MoonDisc, SunArc, NumberBoxes, PlaceField, Sheet, DateBlock, BestWindow, VerdictStamp, DayMark, FamilyDots, KeptCard, KeepSwitch, TownSheet, MatchOrbs, InstallOffer; the answer form (Answer: sky, paper, headline, ledger, to-dos; Outlook: rows and folds; Road); Kolam, Compass, Segments and SwitchRow.
 
 ## 5. Data model
 ```ts
 type Profile = { id: string; name: string; nameTe?: string;
   relation: 'self'|'spouse'|'child'|'parent'|'other'; gender?: 'f'|'m'|'x';
   birth?: { date: string; time?: string; timeKnown: boolean; placeId: string; placeKnown?: false };  // false: birthplace skipped, placeId is the home town
+  nameStar?: { nakshatra: number; pada: number };  // name only: which of the stars its first sound fits, once the reader has said so
   derived?: { rasi: number; nakshatra: number; pada: number; lagna?: number; namaNakshatra?: number[] } };
 type Settings = { lang: 'te'|'en'; homePlaceId: string; elderText: boolean; theme: 'system'|'light'|'dark';
-  townChosen?: true; installOffered?: true };
+  recentPlaceIds?: string[]; installOffered?: true; mindSeen?: true };
 type Place = { id: string; nameEn: string; nameTe?: string; lat: number; lon: number; tz: string };
 type Reading = { status: 'good'|'mixed'|'avoid'; score?: number; reasons: {ruleId: string; values: Record<string, unknown>}[];
   todos: {id: string}[]; remedies: string[] };
@@ -58,6 +59,7 @@ interface AstroEngine {
   panchangam(date: string, place: GeoPlace): Promise<DayPanchangam>;
   dayPeriods(date: string, place: GeoPlace): Promise<DayPeriodView[]>;
   goodWindow(q: { date: string; at?: number; place: GeoPlace }): Promise<GoodWindow | null>;
+  dayGlance(people: { id: string; nakshatra: number; rasi: number }[], date: string, place: GeoPlace): Promise<DayGlance[]>;  // one mark for a person's day
   dayStrength(person: { nakshatra: number; rasi: number }, date: string, place: GeoPlace): Promise<DayStrength>;
   birthChart(input: BirthInput): Promise<BirthChart>;
   namaNakshatra(name: string): Promise<NamaResult | null>;
@@ -67,6 +69,7 @@ interface AstroEngine {
   yearOutlook(q: YearOutlookInput): Promise<YearOutlook>;
   futureOutlook(q: FutureInput): Promise<FutureOutlook>;
   futureDetail(q: FutureDetailInput): Promise<FutureDetail>;
+  worry(q: WorryInput): Promise<WorryReading[]>;                 // Guru balam and Elinati Shani: every piece of each stretch
   names(): Promise<Names>;
 }
 ```
@@ -75,7 +78,8 @@ Time unknown: Moon at local noon, warn near nakshatra boundary, skip lagna/house
 
 ## 7. Screens
 1 Onboarding (as built: one Welcome screen with the language choice, then the town question, first run only) · 2 Add person (five questions, one at a time) · 3 Reveal · 4 Today · 5 Wishes · 6 Marriage result · 7 Muhurtham finder · 8 Muhurtham detail (.ics export) · 9 New house · 10 Job · 11 Income & expense · 12 Family + Settings (export/delete data, methodology, disclaimer).
-Added after v0.1: the Future tab (dasha timeline and transits for a saved person, with a detail screen per period). Tabs: Today, Wishes, Future, Family, More.
+Added after v0.1: the Future tab (dasha timeline and transits for a saved person, with a detail screen per period); Guru balam and Elinati Shani (`#/wishes/guru-balam`, `#/wishes/shani`, each with a long view at `/road`), with dates kept on Today when the reader asks. Tabs: Today, Ask (planning, or on your mind; the route is still `#/wishes`), Future, Family, More.
+Elinati Shani is shown only to a reader who asks: no door names it, and Job and Future state the move with its date and house.
 States: calculating, time unknown, nothing auspicious in range, offline, mixed signals.
 
 ## 8. Content rules
