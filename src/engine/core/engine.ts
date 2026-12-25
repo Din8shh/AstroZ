@@ -1,6 +1,6 @@
 // Engine logic over the Ephemeris interface. Runs in the worker, and directly in Vitest.
 import { DateTime } from 'luxon';
-import { NoSunriseError, type AstroEngine, type BirthChart, type BirthInput, type DayPanchangam, type DayPeriodView, type DayStrength, type Door, type EngineInfo, type FutureDetailInput, type FutureInput, type GeoPlace, type GoodWindow, type JobOutlookInput, type MatchPersonInput, type MatchReading, type MatchSideView, type MuhurthamDay, type MuhurthamQuery, type MuhurthamResult, type MuhurthamWindowView, type PlacementView, type PositionsResult, type SunTimes, type YearOutlookInput } from '../api';
+import { NoSunriseError, type AstroEngine, type BirthChart, type BirthInput, type DayGlance, type DayPanchangam, type DayPeriodView, type DayStrength, type Door, type EngineInfo, type FutureDetailInput, type FutureInput, type GeoPlace, type GoodWindow, type JobOutlookInput, type MatchPersonInput, type MatchReading, type MatchSideView, type MuhurthamDay, type MuhurthamQuery, type MuhurthamResult, type MuhurthamWindowView, type PlacementView, type PositionsResult, type SunTimes, type WorryInput, type YearOutlookInput } from '../api';
 import type { Ephemeris } from '../ephemeris/types';
 import { addDays, resolveLocal, startOfLocalDay, toLocal, type LocalMoment } from './time';
 import { amantaMasa, angles, ayana, findCrossing, fiveAngas, names as angaNames, paksha, ruthu, samvatsara, vara, type AngaSpan, type Masa } from './panchangam';
@@ -8,6 +8,7 @@ import { dayPeriods, type DayFrame } from './dayPeriods';
 import { chartAt, nakshatraName, nakshatraOf, rasiName, rasiOf, vimshottariDashas, type Placement } from './chart';
 import { namaNakshatra } from './nama';
 import { chandrabalam, tarabalam } from '../rules/strength';
+import { dayGlance } from '../rules/dayGlance';
 import { LOOKAHEAD_DAYS, nextGoodWindow } from '../rules/goodWindow';
 import { guidanceFor, matchCore, type MatchSide } from '../rules/matching';
 import { verdict } from '../rules/verdict';
@@ -16,6 +17,7 @@ import muhurthamTable from '../tables/muhurtham.json';
 import futureTable from '../tables/future.json';
 import tarabalamTable from '../tables/tarabalam.json';
 import { futureDetail, futureOutlook, jobOutlook, kshayaUgadiToday, yearOutlook, type OutlookDeps } from './outlook';
+import { rasiStays, worry } from './worry';
 import nakshatraTable from '../tables/nakshatras.json';
 import rasiTable from '../tables/rasis.json';
 import kootaTable from '../tables/kootas.json';
@@ -199,6 +201,19 @@ export function createEngine(load: () => Promise<Ephemeris>): AstroEngine {
       ...(w.door && { door: w.door }),
       sun: { sunrise: L(ctx.sunrise), sunset: L(ctx.sunset), nextSunrise: L(ctx.nextSunrise) },
     };
+  };
+
+  // Decades of Guru's and Shani's moves are the same for everyone and for every question of the day.
+  const stayCache = new Map<string, ReturnType<typeof rasiStays>>();
+  const staysOf = (e: Ephemeris) => (planet: 'jupiter' | 'saturn', from: number, to: number) => {
+    const key = `${planet}|${from}|${to}`;
+    let s = stayCache.get(key);
+    if (!s) {
+      s = rasiStays(e, planet, from, to);
+      stayCache.set(key, s);
+      if (stayCache.size > 4) stayCache.delete(stayCache.keys().next().value as string);
+    }
+    return s;
   };
 
   const outlookDeps = async (): Promise<OutlookDeps> => {
@@ -467,6 +482,34 @@ export function createEngine(load: () => Promise<Ephemeris>): AstroEngine {
         tarabalam: segments(nakshatraTable.spanDegrees, 27).map((s) => ({ start: L(s.start), end: L(s.end), reading: tarabalam(person.nakshatra, s.index) })),
         chandrabalam: segments(rasiTable.spanDegrees, 12).map((s) => ({ start: L(s.start), end: L(s.end), reading: chandrabalam(person.rasi, s.index) })),
       };
+    },
+
+    async worry(q: WorryInput) {
+      const e = await ready();
+      return worry(e, staysOf(e), q);
+    },
+
+    async dayGlance(people: { id: string; nakshatra: number; rasi: number }[], date: string, place: GeoPlace): Promise<DayGlance[]> {
+      const e = await ready();
+      const { f } = day(e, date, place);
+      const L = (jd: number) => toLocal(jd, place.tz);
+      // The Moon's moves are the same for everyone: found once, then read for each person.
+      const stars = moonSpans(e, f.sunrise, f.nextSunrise, nakshatraTable.spanDegrees, 27);
+      const rasis = moonSpans(e, f.sunrise, f.nextSunrise, rasiTable.spanDegrees, 12);
+      const local = <R>(s: { start: number; end: number; reading: R }) => ({ start: L(s.start), end: L(s.end), reading: s.reading });
+      return people.map((p) => {
+        const tara = stars.map((s) => ({ start: s.start, end: s.end, reading: tarabalam(p.nakshatra, s.index) }));
+        const chandra = rasis.map((s) => ({ start: s.start, end: s.end, reading: chandrabalam(p.rasi, s.index) }));
+        return {
+          id: p.id,
+          tarabalam: tara.map(local),
+          chandrabalam: chandra.map(local),
+          segments: dayGlance(tara, chandra).map(({ start, end, betterFrom, weakerFrom, ...s }) => ({
+            ...s, start: L(start), end: L(end),
+            ...(betterFrom !== undefined && { betterFrom: L(betterFrom) }), ...(weakerFrom !== undefined && { weakerFrom: L(weakerFrom) }),
+          })),
+        };
+      });
     },
 
     async dayPeriods(date: string, place: GeoPlace): Promise<DayPeriodView[]> {

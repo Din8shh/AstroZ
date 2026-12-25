@@ -22,7 +22,7 @@ describe('content catalogs', () => {
   });
 
   it('Telugu strings are not left in English (except brand-neutral keys)', () => {
-    const latinOnly = new Set(['lang.en', '$source', ...LISTS, 'ask.date.use', 'reveal.titleOf', 'reveal.saved', 'exit.task', 'why.title', 'future.span', 'future.d.range', 'today.range', 'today.wheel.valueText', 'match.summary.and']); // why.title is a pure template: {koota} · {points}/{max}; match.summary.and is {a}, {b} (the board's Telugu joins with a comma); the Design 3.0 four are a bare {name}, {date} or {task}
+    const latinOnly = new Set(['lang.en', '$source', ...LISTS, 'ask.date.use', 'reveal.titleOf', 'reveal.saved', 'exit.task', 'why.title', 'future.span', 'future.d.range', 'today.range', 'today.wheel.valueText', 'match.summary.and', 'kept.returns', 'mind.pick', 'worry.if', 'worry.fromName', 'mh.joined']); // why.title is a pure template: {koota} · {points}/{max}; match.summary.and is {a}, {b} (the board's Telugu joins with a comma); the Design 3.0 ones are a bare {name}, {date}, {rasi} or {task}
     for (const [k, v] of Object.entries(te)) {
       if (latinOnly.has(k) || pending.has(k)) continue;
       expect(/[ఀ-౿]/.test(String(v)), `te.${k} has no Telugu script`).toBe(true);
@@ -44,9 +44,11 @@ describe('content catalogs', () => {
         expect(T[k], `te.${k}`).toBe(word);
         continue;
       }
-      const words = from.replace(/<([^>]+)>/g, (_, src: string) => {
+      // <key> is a whole line, <key:words> some words of it.
+      const words = from.replace(/<([^>:]+)(?::([^>]+))?>/g, (_, src: string, some?: string) => {
         expect(src in borrowed || pending.has(src), `te.${k} borrows from ${src}, which is not Telugu a person gave`).toBe(false);
-        return T[src] ?? `missing ${src}`;
+        if (some) expect(T[src], `te.${k}`).toContain(some);
+        return some ?? T[src] ?? `missing ${src}`;
       });
       expect(T[k], `te.${k}`).toBe(words);
       expect(words.replace(/\{\w+\}/g, '').replace(/<[^>]+>/g, ''), `te.${k}: only borrowed words, a name or a dot`).not.toMatch(/[A-Za-z]/);
