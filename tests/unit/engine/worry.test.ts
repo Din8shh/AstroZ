@@ -156,8 +156,34 @@ describe('whose rasi', () => {
 
   it('a name alone answers from its first sound and is approximate', async () => {
     const r = (await engine.worry({ kind: 'guru-balam', people: [{ id: 'x', name: 'Shiva' }], from: '2026-12-24', tz: IST }))[0]!;
-    expect([r.basis, r.star!.name.en, r.answers.map((a) => a.rasi), r.rasiCertain, r.approximate]).toEqual(['name', 'Shatabhisha', [11], false, true]);
+    expect([r.basis, r.stars!.map((s) => s.name.en), r.answers.map((a) => a.rasi), r.open, r.rasiCertain, r.approximate]).toEqual(['name', ['Shatabhisha'], [11], undefined, false, true]);
     expect([r.answers[0]!.state, r.answers[0]!.date!.date]).toEqual(['with', '2027-01-25']);
+  });
+
+  it('a name in Latin letters that fits several stars gets an answer for each rasi, and the Telugu spelling settles it', async () => {
+    const names = async (kind: 'guru-balam' | 'shani') => engine.worry({ kind, people: [{ id: 'l', name: 'Divya' }, { id: 't', name: 'దివ్య' }, { id: 'n', name: 'Naveen' }], from: '2026-12-25', tz: IST });
+    const [l, t, n] = await names('shani');
+    expect(l!.answers.map((a) => [a.rasi, a.state])).toEqual([[4, 'out'], [12, 'in']]);
+    expect([l!.open, l!.agree, l!.stars!.map((s) => s.rasi)]).toEqual(['name', false, [4, 12]]);
+    expect([t!.open, t!.answers.map((a) => [a.rasi, a.state])]).toEqual([undefined, [[12, 'in']]]);
+    expect(n!.answers.map((a) => a.rasi)).toEqual([6, 8, 12]);
+    const [g] = await names('guru-balam');
+    expect(g!.answers.map((a) => a.state)).toEqual(['with', 'away']);
+  });
+
+  it('two rasis that are both out of it agree, and each keeps its own next date', async () => {
+    const r = (await engine.worry({ kind: 'shani', people: [{ id: 'n', birth: birth('1990-01-09', null) }], from: '2026-12-25', tz: IST }))[0]!;
+    expect([r.agree, r.open, r.answers.map((a) => [a.rasi, a.state, a.next!.date])]).toEqual([true, 'time', [[2, 'out', '2027-06-03'], [3, 'out', '2029-08-08']]]);
+  });
+
+  it('answers agree only when every date they show is the same', async () => {
+    const people = Array.from({ length: 120 }, (_, i) => ({ id: String(i), birth: birth(new Date(Date.UTC(1990, 0, 1 + i * 3)).toISOString().slice(0, 10), null) }));
+    const two = (await engine.worry({ kind: 'guru-balam', people, from: '2026-12-25', tz: IST })).filter((r) => r.answers.length > 1);
+    expect(two.length).toBeGreaterThan(20);
+    for (const r of two) {
+      const shown = r.answers.map((a) => JSON.stringify([a.state, a.date?.date, a.returns?.date, a.ledger.map((x) => x.pieces.map((p) => [p.start.date, p.end.date]))]));
+      expect(r.agree).toBe(shown[0] === shown[1]);
+    }
   });
 
   it('a skipped birthplace is a doubt only when the other clock gives another rasi', async () => {
@@ -168,6 +194,8 @@ describe('whose rasi', () => {
     expect(await noon('1995-01-02', dallas)).toBe(2); // noon in Dallas is eleven and a half hours later: the Moon has moved on
     expect(await noon('1995-01-03', dallas)).toBe(1); // later, but still in the same rasi
     expect(await noon('1995-01-02', dallas, true)).toBe(1); // born there, so there is no doubt
+    const [p] = await engine.worry({ kind: 'shani', people: [{ id: 'x', birth: { ...birth('1995-01-02', '12:00', dallas), placeKnown: false } }], from: '2026-12-24', tz: IST });
+    expect(p!.open).toBe('place'); // the time is known: it is the place that is missing
   });
 
   it('answers several people at once in the order given and leaves out a person without a rasi', async () => {
@@ -204,6 +232,19 @@ describe('for every rasi, over thirty years', () => {
 });
 
 describe('the long view', () => {
+  it('ends no stretch of Elinati Shani before its last exit, also the one that runs past the end of the view', async () => {
+    const e = await loadEphemeris();
+    const jd = (date: string) => resolveLocal({ date, time: '12:00', tz: IST }).jdUt;
+    const long = rasiStays(e, 'saturn', jd('2010-01-01'), jd('2085-01-01'));
+    // Moons at the middle of each rasi: any birth in it will do, so ask by names that stand for one star.
+    const asked = await engine.worry({ kind: 'shani', people: ['Anil', 'Uma', 'Kiran', 'Meghana', 'Padma', 'Ravi', 'Bhavani', 'Jyothi', 'Shiva'].map((name) => ({ id: name, name })), from: '2026-12-25', tz: IST });
+    for (const r of asked) {
+      const a = r.answers[0]!;
+      const runs = runsOf(staysFrom('shani', a.rasi, long), 'elinati');
+      for (const x of a.stretches.filter((y) => y.kind === 'elinati')) expect(runs.some((y) => Math.abs(y.end - x.end.jdUt) < 1 / 1440)).toBe(true);
+    }
+  });
+
   it('lists every stretch with Guru balam, and the named ones of Shani with their short breaks counted in', async () => {
     const g = only(await ask('guru-balam', 'kiran')), s = only(await ask('shani', 'amma'));
     expect(g.stretches.map((x) => x.start.date)).toEqual(g.stays.filter((x) => x.kind === 'with').map((x) => x.start.date));

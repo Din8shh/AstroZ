@@ -410,7 +410,7 @@ export function createEngine(load: () => Promise<Ephemeris>): AstroEngine {
       // A name alone stands for the star of its first sound; a name with no known sound counts for nothing.
       const people = q.people.flatMap((p): Asked[] => {
         if ('nakshatra' in p) return [p];
-        const star = nameStar(p.name);
+        const star = nameStar(p.name, p.star);
         return star ? [{ id: p.id, nakshatra: star.nakshatra, rasi: star.rasi, approximate: true }] : [];
       });
       const counts = new Map<string, { days: number; values: Record<string, unknown> }>();
@@ -515,9 +515,9 @@ export function createEngine(load: () => Promise<Ephemeris>): AstroEngine {
           id: p.id,
           tarabalam: tara.map(local),
           chandrabalam: chandra.map(local),
-          segments: dayGlance(tara, chandra).map(({ start, end, betterFrom, weakerFrom, ...s }) => ({
+          segments: dayGlance(tara, chandra).map(({ start, end, lineUntil, ...s }) => ({
             ...s, start: L(start), end: L(end),
-            ...(betterFrom !== undefined && { betterFrom: L(betterFrom) }), ...(weakerFrom !== undefined && { weakerFrom: L(weakerFrom) }),
+            ...(lineUntil !== undefined && { lineUntil: L(lineUntil) }),
           })),
         };
       });

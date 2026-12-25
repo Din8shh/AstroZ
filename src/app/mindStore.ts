@@ -2,7 +2,8 @@
 // when nobody is saved, the screen an answer was opened from, and which roads have been drawn once. In memory: none of
 // it is stored, and none of it goes into a route.
 import { create } from 'zustand';
-import type { WorryKind } from '../engine/api';
+import type { WorryAnswer, WorryKind, WorryReading } from '../engine/api';
+import type { Profile } from './profiles';
 
 export type Mood = 'plan' | 'mind';
 
@@ -30,6 +31,12 @@ export const useMind = create<State>()((set) => ({
   from: {},
   setFrom: (kind, route) => set((st) => ({ from: { ...st.from, [kind]: route } })),
 }));
+
+/** Where more than one rasi is open: the answer being looked at. It starts with the star the reader gave this name. */
+export function openAnswer(reading: WorryReading, picked: number | undefined, person: Profile | undefined): WorryAnswer {
+  const own = person?.nameStar && reading.stars?.find((x) => x.number === person.nameStar!.nakshatra && x.pada === person.nameStar!.pada)?.rasi;
+  return reading.answers.find((a) => a.rasi === (picked ?? own)) ?? reading.answers[0]!;
+}
 
 const drawn = new Set<string>();
 /** True the first time it is asked for a key: a road draws itself once, not on every visit. */

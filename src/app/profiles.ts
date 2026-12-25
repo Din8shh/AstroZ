@@ -21,6 +21,8 @@ export type Profile = {
   gender?: Gender;
   /** Optional: "a name is enough to start" (design). Without it only the nama nakshatra is known. */
   birth?: Birth;
+  /** With a name only: which of the stars its first sound fits is this person's, when the reader said so. */
+  nameStar?: { nakshatra: number; pada: number };
   derived?: { rasi?: number; nakshatra?: number; pada?: number; lagna?: number; namaNakshatra?: number[] };
   createdAt: number;
 };

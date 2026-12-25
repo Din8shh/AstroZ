@@ -14,16 +14,16 @@ export type GlanceSpan = {
   mark: DayMark;
   line: DayLine;
   reasons: Reason[];
-  /** A weaker part of this day came before. */
+  /** The part just before this one was weaker. */
   turned: boolean;
-  /** When a better mark follows later in this day. */
-  betterFrom?: number;
-  /** When a weaker mark follows later in this day. */
-  weakerFrom?: number;
+  /** When what `line` says ends before the day does. */
+  lineUntil?: number;
 };
 
 const ORDER = table.order as DayMark[];
 const rank = (m: DayMark) => ORDER.indexOf(m);
+/** The lines under which what a line says still holds: a star that helps goes on helping when the Moon joins it. */
+const HOLDS: Record<DayLine, DayLine[]> = { both: ['both'], star: ['star', 'both'], moon: ['moon', 'both'], gentle: ['gentle'] };
 
 export function markOf(tara: Status, chandra: Status): { mark: DayMark; line: DayLine } {
   const t = tara === 'good', c = chandra === 'good';
@@ -45,13 +45,7 @@ export function dayGlance(tarabalam: Span[], chandrabalam: Span[]): GlanceSpan[]
     return { start, end, mark, line, reasons: [{ ruleId: `glance.${mark}`, values: { tarabalam: t.status, chandrabalam: c.status } }, ...t.reasons, ...c.reasons] };
   });
   return spans.map((s, i) => {
-    const later = spans.slice(i + 1);
-    const better = later.find((x) => rank(x.mark) > rank(s.mark)), weaker = later.find((x) => rank(x.mark) < rank(s.mark));
-    return {
-      ...s,
-      turned: spans.slice(0, i).some((x) => rank(x.mark) < rank(s.mark)),
-      ...(better && { betterFrom: better.start }),
-      ...(weaker && { weakerFrom: weaker.start }),
-    };
+    const over = spans.slice(i + 1).find((x) => !HOLDS[s.line].includes(x.line));
+    return { ...s, turned: i > 0 && rank(spans[i - 1]!.mark) < rank(s.mark), ...(over && { lineUntil: over.start }) };
   });
 }

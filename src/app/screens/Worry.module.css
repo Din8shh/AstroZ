@@ -27,8 +27,8 @@
 /* Two possible rasis. */
 .doubt { margin: 0; font-size: calc(14px * var(--az-scale)); line-height: 1.42; opacity: 0.94; }
 .two { display: flex; flex-direction: column; gap: 8px; }
-.switch { display: grid; grid-template-columns: 1fr 1fr; padding: 3px; border-radius: var(--az-radius-pill); border: 1px solid rgba(var(--fg), 0.3); background: rgba(var(--fg), 0.1); }
-.switch button { min-height: 44px; padding: 0 8px; border: 0; border-radius: var(--az-radius-pill); background: none; color: inherit; font: inherit; font-size: calc(14px * var(--az-scale)); font-weight: 600; line-height: 1.2; cursor: pointer; }
+.switch { display: grid; grid-auto-columns: 1fr; grid-auto-flow: column; padding: 3px; border-radius: var(--az-radius-pill); border: 1px solid rgba(var(--fg), 0.3); background: rgba(var(--fg), 0.1); }
+.switch button { min-width: 0; min-height: 44px; padding: 0 8px; border: 0; border-radius: var(--az-radius-pill); background: none; color: inherit; font: inherit; font-size: calc(14px * var(--az-scale)); font-weight: 600; line-height: 1.2; cursor: pointer; }
 .switch button[aria-pressed='true'] { background: var(--az-starlight); color: var(--az-sky-ink); }
 
 .part { display: flex; align-items: center; gap: 12px; min-height: 26px; margin: 0; padding-right: 86px; font-size: calc(15px * var(--az-scale)); font-weight: 600; line-height: 1.3; }
@@ -44,6 +44,10 @@
 .text { font-size: calc(15px * var(--az-scale)); line-height: 1.5; }
 .numeral { font-family: var(--az-font-numerals); font-size: calc(18px * var(--az-scale)); font-weight: 600; line-height: 1; }
 .numeral[data-on] { font-size: calc(23px * var(--az-scale)); }
+.each { margin: 6px 0 0; padding: 0; list-style: none; border-top: 1.5px solid var(--az-ink); border-bottom: 1.5px solid var(--az-ink); }
+.each li { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; font-size: calc(15px * var(--az-scale)); line-height: 1.4; }
+.each li + li { border-top: 1px dashed var(--az-line-strong); }
+.each b { font-weight: 600; white-space: nowrap; }
 .progress { display: flex; justify-content: space-between; gap: 10px; font-size: calc(14px * var(--az-scale)); font-weight: 600; line-height: 1.4; }
 .familySub { font-size: calc(14px * var(--az-scale)); line-height: 1.45; color: var(--az-ink-muted); }
 .family { padding: 0; list-style: none; }

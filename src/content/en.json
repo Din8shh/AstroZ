@@ -892,5 +892,12 @@
   "quick.add.dates": "Add {name} to these dates",
   "quick.add.dates.empty": "Add to these dates",
   "todo.askElders.text": "Ask the elders what else they weigh",
-  "todo.steadyRoutine.text": "Keep one steady routine, the same each day"
+  "todo.steadyRoutine.text": "Keep one steady routine, the same each day",
+  "worry.place": "Birthplace not known. The clock there decides the rasi, so there are two answers.",
+  "worry.place.same": "Birthplace not known, so the rasi is {a} or {b}. The answer is the same for both.",
+  "worry.name": "The first sound of this name fits more than one star, and each gives its own answer.",
+  "worry.name.same": "The first sound of this name fits more than one star. The answer is the same for each.",
+  "worry.fam.several": "Several possible answers",
+  "worry.shani.nextEach": "The next Elinati Shani starts on",
+  "mh.whichStar": "Which star is {name}’s? The first sound fits more than one."
 }

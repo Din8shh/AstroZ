@@ -126,7 +126,7 @@ export function AnswerHead({ testId, kicker, lead, date, dateTestId, status, sup
         {date ? <><span className={s.lead}>{lead}</span>{' '}<span className={s.date} data-testid={dateTestId}>{date}</span></> : lead}
       </h1>
       {status ? <span className={land ? s.stamp : `${s.stamp} ${s.landed}`}><VerdictStamp status={status} /></span> : null}
-      <p className={s.support} data-testid={supportTestId}>{support}</p>
+      {support ? <p className={s.support} data-testid={supportTestId}>{support}</p> : null}
     </div>
   );
 }

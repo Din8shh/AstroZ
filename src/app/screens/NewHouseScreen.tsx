@@ -39,12 +39,13 @@ export function NewHouseScreen() {
   const [state, run] = useMuhurthamSearch();
   const town = place ?? home;
   const range = rangeOf(preset, town.tz, custom);
-  const key = JSON.stringify([door, range, town.id, town.lat, peopleIds]);
+  const people = participantsOf(profiles, peopleIds);
+  const key = JSON.stringify([door, range, town.id, town.lat, people]);
 
   useEffect(() => {
-    const q: Search = { event: 'gruhapravesam', preset, from: range.from, days: range.days, place: town, peopleIds, door };
-    if (prev && JSON.stringify([prev.door, { from: prev.from, days: prev.days }, prev.place.id, prev.place.lat, prev.peopleIds]) === key && store.result) return;
-    void run({ event: 'gruhapravesam', from: q.from, days: q.days, place: { lat: town.lat, lon: town.lon, tz: town.tz }, people: participantsOf(profiles, peopleIds), door })
+    const q: Search = { event: 'gruhapravesam', preset, from: range.from, days: range.days, place: town, peopleIds, door, asked: key };
+    if (prev?.asked === key && store.result) return;
+    void run({ event: 'gruhapravesam', from: q.from, days: q.days, place: { lat: town.lat, lon: town.lon, tz: town.tz }, people, door })
       .then((result) => { if (result) store.setResult('house', q, result); });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key, profiles.length]);

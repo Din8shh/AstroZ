@@ -58,7 +58,7 @@ export function useWorryText(kind: WorryKind) {
     };
     const all = r.answers.map(one), first = all[0]!;
     if (all.every((x) => x.text === first.text)) return first;
-    return { text: t('worry.fam.two'), mark: 'two', change: all.map((x) => x.change).sort()[0]! };
+    return { text: t(all.length > 2 ? 'worry.fam.several' : 'worry.fam.two'), mark: 'two', change: all.map((x) => x.change).sort()[0]! };
   };
 
   /** What one stretch of the long view is. */

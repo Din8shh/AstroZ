@@ -145,8 +145,18 @@ export function namaNakshatra(fullName: string): NamaResult | null {
   return { aksharam: parsed.aksharam, script: telugu ? 'telugu' : 'latin', candidates: dedupe(lookup(parsed.sound)).sort((a, b) => a.nakshatra - b.nakshatra || a.pada - b.pada) };
 }
 
-/** The star and rasi a name alone stands for: the first of its candidates, as in name matching. Nine padas make a rasi. */
-export function nameStar(name: string): { nakshatra: number; pada: number; rasi: number } | null {
-  const c = namaNakshatra(name)?.candidates[0];
-  return c ? { nakshatra: c.nakshatra, pada: c.pada, rasi: Math.floor(((c.nakshatra - 1) * 4 + c.pada - 1) / 9) + 1 } : null;
+export type NameStar = { nakshatra: number; pada: number; rasi: number };
+
+/**
+ * The stars a name alone can stand for, each with its rasi (nine padas make a rasi), in the order of the candidates. Latin
+ * letters do not tell the dental sounds from the retroflex ones, so one name can fit two or three stars: nobody but the
+ * reader can say which.
+ */
+export const nameStars = (name: string): NameStar[] =>
+  (namaNakshatra(name)?.candidates ?? []).map(({ nakshatra, pada }) => ({ nakshatra, pada, rasi: Math.floor(((nakshatra - 1) * 4 + pada - 1) / 9) + 1 }));
+
+/** The one the reader chose, else the first, as in matching by names. */
+export function nameStar(name: string, chosen?: { nakshatra: number; pada: number }): NameStar | null {
+  const all = nameStars(name);
+  return all.find((c) => c.nakshatra === chosen?.nakshatra && c.pada === chosen.pada) ?? all[0] ?? null;
 }

@@ -17,7 +17,7 @@ import { TYPED, useAsked, type Asked } from '../hooks/useWorry';
 import { buildIcs, downloadIcs } from '../ics';
 import type { MessageKey } from '../i18n';
 import { worryId, type KeptWorry } from '../keptStore';
-import { firstTime, useMind } from '../mindStore';
+import { firstTime, openAnswer, useMind } from '../mindStore';
 import { relationChoice, useProfiles } from '../profiles';
 import { cameFrom, hrefFor } from '../router';
 import { useWorryText } from '../worryText';
@@ -98,9 +98,9 @@ function Answered({ kind, reading, readings, who, people, today, bar, back, orig
   const saved = useProfiles((st) => st.profiles.find((p) => p.id === who.id));
   const byName = reading.basis === 'name';
   const two = reading.answers.length > 1;
-  // Two rasis with one answer need no switch: the screen says so and gives it once.
+  // Rasis with one answer between them need no switch: the screen says so and gives it once.
   const same = two && reading.agree;
-  const a = reading.answers.find((r) => r.rasi === picked) ?? reading.answers[0]!;
+  const a = openAnswer(reading, picked, saved);
   const rasis = reading.answers.map((r) => word(r.rasiName));
   const name = who.name;
   const [first] = useState(() => firstTime(`${kind}|${who.id}`));
@@ -108,11 +108,15 @@ function Answered({ kind, reading, readings, who, people, today, bar, back, orig
   const said = x.head(a, name);
   const lines = x.why(a);
   let support = said.support;
-  if (byName) support = `${t('worry.fromName', { star: word(reading.star!.name), rasi: rasis[0]! })} ${guru ? t('worry.guru.short', x.h(a.now.house)) : said.support}`;
-  else if (same && !a.ashtama) {
-    const [p, q] = reading.answers as [WorryAnswer, WorryAnswer];
-    support = t('worry.shani.both', { rasi: word(p.now.rasiName), a: rasis[0]!, h1: String(p.now.house), b: rasis[1]!, h2: String(q.now.house) });
-    lines[1] = t('worry.shani.why2same', { a: rasis[0]!, b: rasis[1]! });
+  if (same) {
+    // Nothing that is counted from one of the rasis only.
+    const [p, q, ...more] = reading.answers as [WorryAnswer, WorryAnswer, ...WorryAnswer[]];
+    const pair = !guru && !more.length;
+    support = pair ? t('worry.shani.both', { rasi: word(p.now.rasiName), a: rasis[0]!, h1: String(p.now.house), b: rasis[1]!, h2: String(q.now.house) }) : '';
+    lines.splice(1, 1, ...(pair ? [t('worry.shani.why2same', { a: rasis[0]!, b: rasis[1]! })] : []));
+  } else if (byName) {
+    const stars = [...new Set(reading.stars!.filter((c) => c.rasi === a.rasi).map((c) => word(c.name)))].join(' / ');
+    support = `${t('worry.fromName', { star: stars, rasi: word(a.rasiName) })} ${guru ? t('worry.guru.short', x.h(a.now.house)) : said.support}`;
   } else if (two && guru) support = t('worry.guru.short2', { rasi: word(a.now.rasiName), from: word(a.rasiName), ...x.h(a.now.house) });
 
   const doubt = two && !same;
@@ -147,10 +151,10 @@ function Answered({ kind, reading, readings, who, people, today, bar, back, orig
         {bar}
         <AnswerOffline />
         {byName ? <Pill>{t('match.namesApprox')}</Pill> : null}
-        {same ? <p className={s.doubt} data-testid="two-same">{t('worry.two.same', { a: rasis[0]!, b: rasis[1]! })}</p> : null}
+        {same ? <p className={s.doubt} data-testid="two-same">{t(reading.open === 'name' ? 'worry.name.same' : reading.open === 'place' ? 'worry.place.same' : 'worry.two.same', { a: rasis[0]!, b: rasis[1]! })}</p> : null}
         {doubt ? (
           <div className={s.two}>
-            <p className={s.doubt} data-testid="two-note">{t('worry.two')}</p>
+            <p className={s.doubt} data-testid="two-note">{t(reading.open === 'name' ? 'worry.name' : reading.open === 'place' ? 'worry.place' : 'worry.two')}</p>
             <div className={s.switch} role="group" aria-label={t('worry.two.label')} data-testid="rasi-switch">
               {reading.answers.map((r) => <button key={r.rasi} type="button" aria-pressed={r === a} onClick={() => useMind.getState().setRasi(who.id, r.rasi)}>{t('worry.if', { rasi: word(r.rasiName) })}</button>)}
             </div>
@@ -166,14 +170,20 @@ function Answered({ kind, reading, readings, who, people, today, bar, back, orig
         <section className={s.block} aria-labelledby="rd">
           <Heading id="rd" aside={<More href={road} testId="road-more">{t('worry.years', { years: String(a.view.years) })}</More>}>{t('worry.road')}</Heading>
           {ledger.length ? <Ledger rows={ledger} label={t('worry.road')} />
-            : <p className={s.text}>{same || !a.next ? t('worry.shani.nothing') : t('worry.shani.nextLine', { name, date: D(a.next) })}</p>}
+            : same ? (
+              <>
+                <p className={s.text}>{t('worry.shani.nextEach')}</p>
+                <ul className={s.each} data-testid="worry-next-each">{reading.answers.map((r) => <li key={r.rasi}><span>{t('worry.if', { rasi: word(r.rasiName) })}</span><b>{r.next ? D(r.next) : ''}</b></li>)}</ul>
+              </>
+            ) : <p className={s.text}>{a.next ? t('worry.shani.nextLine', { name, date: D(a.next) }) : t('worry.shani.nothing')}</p>}
           {a.run ? <div className={s.progress} data-testid="worry-progress"><span>{t('worry.behind', { time: x.time(a.run.behind) })}</span><span>{t('worry.togo', { time: x.time(a.run.ahead) })}</span></div> : null}
         </section>
         <section className={s.block} aria-labelledby="dd" data-testid="worry-todos">
           <Heading id="dd">{t('worry.do')}</Heading>
           {a.state === 'with' ? <Go href={hrefFor('wishes', 'muhurtham')} testId="worry-muhurtham">{t(wedding ? 'match.findMuhurtham' : 'worry.dates')}</Go> : null}
           {byName ? <Second href={saved ? hrefFor('family', saved.id, 'edit') : hrefFor('family', 'new')} testId="worry-birth">{t('family.addBirth')}</Second>
-            : doubt ? <Second onClick={() => setElder(true)} testId="ask-elder">{t('ask.elder.time')}</Second> : null}
+            : doubt && reading.open === 'place' ? <Second href={hrefFor('family', who.id, 'edit')} testId="worry-place">{t('reveal.addPlace')}</Second>
+              : doubt ? <Second onClick={() => setElder(true)} testId="ask-elder">{t('ask.elder.time')}</Second> : null}
           {todos.length ? <Todos items={todos} /> : <p className={s.text}>{t(a.ashtama ? 'worry.shani.steady' : 'worry.none')}</p>}
           {guru ? <CareLine /> : null}
         </section>

@@ -48,7 +48,7 @@ export type Answer = {
 };
 export type Stretch = Piece & { kind: StretchKind };
 
-export const worryRule = (kind: WorryKind) => table.kinds[kind];
+export const worryRule = (kind: WorryKind) => ({ ...table.kinds[kind], planet: table.kinds[kind].planet as 'jupiter' | 'saturn' });
 /** The houses the question is about, from gochara.json. */
 export const worryHouses = (kind: WorryKind): number[] => (kind === 'guru-balam' ? gochara.planets.jupiter.good : gochara.planets.saturn.phases.sadeSati);
 
@@ -57,7 +57,7 @@ const partOf = (house: number) => (table.kinds.shani.parts as Record<string, num
 /** The stays as seen from a janma rasi. */
 export function staysFrom(kind: WorryKind, janmaRasi: number, stays: RasiStay[]): Stay[] {
   return stays.map((s, i) => {
-    const t = transit(kind === 'guru-balam' ? 'jupiter' : 'saturn', janmaRasi, s.rasi);
+    const t = transit(worryRule(kind).planet, janmaRasi, s.rasi);
     const good = t.status === 'good';
     const back = i > 0 && (s.rasi - stays[i - 1]!.rasi + 12) % 12 === 11;
     if (kind === 'guru-balam') return { ...s, house: t.house, kind: good ? 'with' : 'between', back };

@@ -9,7 +9,8 @@ import { BackIcon } from '../components/SkyGlyphs';
 import { ArrowIcon } from '../components/ArrowIcon';
 import { monthYear, plusDays } from '../dates';
 import { useAsked } from '../hooks/useWorry';
-import { useMind } from '../mindStore';
+import { openAnswer, useMind } from '../mindStore';
+import { useProfiles } from '../profiles';
 import { hrefFor, replaceWith } from '../router';
 import { useWorryText } from '../worryText';
 import n from '../styles/night.module.css';
@@ -31,11 +32,12 @@ export function WorryRoadScreen({ kind }: { kind: WorryKind }) {
   const { who, today, loaded, state } = useAsked(kind);
   const { t, guru, title } = useWorryText(kind);
   const picked = useMind((st) => (who ? st.rasi[who.id] : undefined));
+  const saved = useProfiles((st) => st.profiles.find((p) => p.id === who?.id));
   const reading = state.status === 'ready' ? state.readings.find((r) => r.id === who?.id) : undefined;
   // Nobody to draw a road for: the answer's own screen says what is missing.
   const none = loaded && (!who || state.status === 'error' || (state.status === 'ready' && !reading));
   useEffect(() => { if (none) replaceWith('wishes', kind); }, [none, kind]);
-  const a = reading?.answers.find((x) => x.rasi === picked) ?? reading?.answers[0];
+  const a = reading && openAnswer(reading, picked, saved);
   return (
     <main className={s.screen} id="main">
       {a && who ? <LongRoad key={`${who.id}|${a.rasi}`} kind={kind} a={a} name={who.name} today={today} two={!!reading && reading.answers.length > 1} />

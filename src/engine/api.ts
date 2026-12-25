@@ -148,11 +148,10 @@ export type DayGlanceSegment = {
   /** Which calm line fits; its words are in src/content. */
   line: DayLine;
   reasons: Reason[];
-  /** A weaker part of this day came before. */
+  /** The part just before this one was weaker. */
   turned: boolean;
-  /** Set when a better, or a weaker, mark follows later in this panchangam day. */
-  betterFrom?: LocalTime;
-  weakerFrom?: LocalTime;
+  /** Set when what `line` says ends before the day does. */
+  lineUntil?: LocalTime;
 };
 export type DayGlance = DayStrength & { id: string; segments: DayGlanceSegment[] };
 
@@ -207,8 +206,8 @@ export type MuhurthamQuery = {
   from: string;
   days: number;
   place: GeoPlace;
-  /** Everyone whose tarabalam / chandrabalam counts: birth star and Moon rasi, or a name alone, which stands for the star of its first sound. */
-  people: (Participant | { id: string; name: string })[];
+  /** Everyone whose tarabalam / chandrabalam counts: birth star and Moon rasi, or a name alone, which stands for a star of its first sound: the one given, else the first. */
+  people: (Participant | { id: string; name: string; star?: { nakshatra: number; pada: number } })[];
   /** Gruhapravesam: the direction the main door faces. */
   door?: Door;
 };
@@ -317,14 +316,16 @@ export type WorryReading = {
   id: string;
   kind: WorryKind;
   basis: 'birth' | 'name';
-  /** Name basis: the star of the first sound. */
-  star?: { number: number; name: Name };
+  /** Name basis: every star the first sound fits, each with its rasi. */
+  stars?: { number: number; pada: number; name: Name; rasi: number }[];
+  /** Why more than one rasi is open: the birth time or the birthplace is missing, or the name fits several stars. */
+  open?: 'time' | 'place' | 'name';
   /** False when the birth details leave two rasis open, and for a name alone. Only then is the answer approximate. */
   rasiCertain: boolean;
   approximate: boolean;
-  /** One answer, or one for each rasi the Moon can have been in. */
+  /** One answer, or one for each rasi that is open. */
   answers: WorryAnswer[];
-  /** The answers name the same state and the same date. */
+  /** The answers name the same state and the same dates. Not `next`, which differs from rasi to rasi. */
   agree: boolean;
 };
 

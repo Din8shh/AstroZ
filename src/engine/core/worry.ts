@@ -5,7 +5,7 @@ import type { BirthInput, WorryAnswer, WorryInput, WorryPerson, WorryReading } f
 import type { Ephemeris } from '../ephemeris/types';
 import { angles } from './panchangam';
 import { nakshatraName, rasiName, rasiOf } from './chart';
-import { nameStar } from './nama';
+import { nameStars } from './nama';
 import { addDays, jdFromUnixMs, resolveLocal, startOfLocalDay, toLocal } from './time';
 import { worryAnswer, worryRule, type Answer, type Piece, type RasiStay } from '../rules/worry';
 
@@ -65,11 +65,10 @@ function yearsMonths(from: string, to: string): { years: number; months: number 
 const shift = (jd: number, by: { years?: number; months?: number }) => jdFromUnixMs(DateTime.fromMillis(Math.round((jd - 2440587.5) * 86_400_000), { zone: 'UTC' }).plus(by).toMillis());
 
 export function worry(e: Ephemeris, staysOf: (planet: 'jupiter' | 'saturn', from: number, to: number) => RasiStay[], q: WorryInput): WorryReading[] {
-  const { view } = worryRule(q.kind);
-  const planet = q.kind === 'guru-balam' ? 'jupiter' : 'saturn';
+  const { view, planet } = worryRule(q.kind);
   const now = resolveLocal({ date: q.from, time: '12:00', tz: q.tz }).jdUt;
-  // Far enough back for the start of a running Elinati Shani (about eight years), and past the end of the long view.
-  const stays = staysOf(planet, shift(now, { years: -12 }), shift(now, { years: view.years + 4 }));
+  // Far enough on both sides for a whole Elinati Shani (up to nine years) that is running now, or at the end of the long view.
+  const stays = staysOf(planet, shift(now, { years: -12 }), shift(now, { years: view.years + 10 }));
   const L = (jd: number) => toLocal(jd, q.tz);
   const piece = ({ start, end }: Piece) => ({ start: L(start), end: L(end) });
 
@@ -102,15 +101,28 @@ export function worry(e: Ephemeris, staysOf: (planet: 'jupiter' | 'saturn', from
     if (!who) return [];
     const answers = who.rasis.map(answerView);
     const first = answers[0]!;
-    const agree = answers.every((a) => a.state === first.state && a.date?.date === first.date?.date && a.ashtama?.until.date === first.ashtama?.until.date);
+    const agree = answers.every((a) => sameAnswer(a, first));
     const rasiCertain = who.basis === 'birth' && who.rasis.length === 1;
-    return [{ id: p.id, kind: q.kind, basis: who.basis, ...(who.star && { star: who.star }), rasiCertain, approximate: !rasiCertain, answers, agree }];
+    return [{ id: p.id, kind: q.kind, basis: who.basis, ...(who.stars && { stars: who.stars }), ...(who.open && { open: who.open }), rasiCertain, approximate: !rasiCertain, answers, agree }];
   });
 }
 
-/** Birth details first; a name alone gives the rasi of its first sound (the first of several, as in name matching). */
-function rasisOf(e: Ephemeris, p: WorryPerson): { basis: WorryReading['basis']; rasis: number[]; star?: WorryReading['star'] } | null {
-  if (p.birth) return { basis: 'birth', rasis: birthRasis(e, p.birth) };
-  const c = p.name ? nameStar(p.name) : null;
-  return c && { basis: 'name', rasis: [c.rasi], star: { number: c.nakshatra, name: nakshatraName(c.nakshatra) } };
+/** The same state with the same dates. When the next Elinati Shani starts is left out: it is never the same from two rasis. */
+function sameAnswer(a: WorryAnswer, b: WorryAnswer): boolean {
+  const dates = (x: WorryAnswer) => JSON.stringify([x.state, x.date?.date, x.returns?.date, x.ashtama?.until.date, x.ledger.map((r) => [r.kind, r.part, r.pieces.map((p) => [p.start.date, p.end.date])])]);
+  return dates(a) === dates(b);
+}
+
+type Who = { basis: WorryReading['basis']; rasis: number[]; stars?: WorryReading['stars']; open?: WorryReading['open'] };
+
+/** Birth details first; a name alone gives the rasis of the stars its first sound fits. */
+function rasisOf(e: Ephemeris, p: WorryPerson): Who | null {
+  if (p.birth) {
+    const rasis = birthRasis(e, p.birth);
+    return { basis: 'birth', rasis, ...(rasis.length > 1 && { open: p.birth.timeKnown && p.birth.time ? 'place' : 'time' }) };
+  }
+  const stars = (p.name ? nameStars(p.name) : []).map((c) => ({ number: c.nakshatra, pada: c.pada, name: nakshatraName(c.nakshatra), rasi: c.rasi }));
+  if (!stars.length) return null;
+  const rasis = [...new Set(stars.map((c) => c.rasi))];
+  return { basis: 'name', rasis, stars, ...(rasis.length > 1 && { open: 'name' }) };
 }

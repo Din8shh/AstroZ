@@ -32,17 +32,14 @@ type Props = {
   timeWords: (x: LocalTime) => string;
 };
 
-const hm = (x: LocalTime) => x.time.slice(0, 5);
-
 /** The part of the day running now, else the one at sunrise. */
 function current<S extends { start: LocalTime; end: LocalTime }>(parts: S[], nowJd: number): S | undefined {
   return parts.find((x) => nowJd >= x.start.jdUt && nowJd < x.end.jdUt) ?? parts[0];
 }
 
-/** The calm line for a part of the day. A line says "until" when the day weakens later, so it never promises too much. */
-export function lineOf(g: DayGlanceSegment): { key: MessageKey; vars?: Record<string, string> } {
-  if (g.line === 'gentle') return g.betterFrom ? { key: 'glance.line.gentle.until', vars: { time: hm(g.betterFrom) } } : { key: 'glance.line.gentle' };
-  if (g.weakerFrom) return { key: `glance.line.${g.line}.until`, vars: { time: hm(g.weakerFrom) } };
+/** The calm line for a part of the day. A line says "until" when what it names ends today, so it never promises too much. */
+function lineOf(g: DayGlanceSegment, timeWords: Props['timeWords']): { key: MessageKey; vars?: Record<string, string> } {
+  if (g.lineUntil) return { key: `glance.line.${g.line}.until`, vars: { time: timeWords(g.lineUntil) } };
   return { key: g.turned ? 'glance.line.turned' : `glance.line.${g.line}` };
 }
 
@@ -67,7 +64,7 @@ export function YourDay({ date, place, nowJd, live, endJd, timeWords }: Props) {
   const until = (x: { end: LocalTime }) => (x.end.jdUt < endJd ? ` · ${t('today.until', { time: timeWords(x.end) })}` : '');
   // Telugu has "your day" for the reader; everyone else goes by name.
   const title = lang === 'te' && person.relation === 'self' ? t('today.yourDay') : t('today.dayOf', { name: person.name });
-  const line = now && lineOf(now);
+  const line = now && lineOf(now, timeWords);
   const approx = approxKey(person.birth);
   const fade = switched ? s.fade : undefined;
 

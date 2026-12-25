@@ -9,6 +9,7 @@ import { WhySheet, type Factor } from '../components/WhySheet';
 import { buildIcs, downloadIcs } from '../ics';
 import { useName, useT, type MessageKey } from '../i18n';
 import { muhurthamId, type KeptMuhurtham } from '../keptStore';
+import { useNameStar } from '../hooks/useBirthSky';
 import { useMhText } from '../muhurthamText';
 import { placeName, type Place } from '../places';
 import { relationChoice, useProfiles, type Profile } from '../profiles';
@@ -45,7 +46,7 @@ function bornStar(p: Profile): { nakshatra: number; rasi: number } | null {
 
 /** What the engine asks about each person: the star of the birth details, or the name when there are none. */
 export function participantsOf(profiles: Profile[], ids: string[]): MuhurthamQuery['people'] {
-  return profiles.filter((p) => ids.includes(p.id)).map((p) => ({ id: p.id, ...(bornStar(p) ?? { name: p.name }) }));
+  return profiles.filter((p) => ids.includes(p.id)).map((p) => ({ id: p.id, ...(bornStar(p) ?? { name: p.name, ...(p.nameStar && { star: p.nameStar }) }) }));
 }
 
 /** Default people: self and spouse when saved, else the first person; and whoever was just added from this screen.
@@ -83,8 +84,29 @@ export function PeoplePicker({ profiles, ids, home, onChange }: { profiles: Prof
         })}
         <AddProfileChip label={t('mh.addPerson')} testId="mh-add" onClick={() => setAdding(true)} />
       </div>
+      {profiles.filter((p) => ids.includes(p.id) && !bornStar(p)).map((p) => <WhichStar key={p.id} person={p} />)}
       <p className={s.joined} role="status">{joined && !adding ? <span data-testid="mh-added-note"><Icon name="check" size={18} />{t('mh.joined', { name: joined.name })}</span> : null}</p>
       {adding ? <QuickAdd home={home} onSaved={(p) => { setJoined(p); onChange([...ids, p.id]); }} onClose={() => setAdding(false)} /> : null}
+    </div>
+  );
+}
+
+/** A name alone can fit more than one star. The one counted is shown, and the reader can say which it is, once for good. */
+function WhichStar({ person }: { person: Profile }) {
+  const t = useT();
+  const word = useName();
+  const { nama } = useNameStar(person.name);
+  const save = useProfiles((st) => st.save);
+  if (!nama || nama.candidates.length < 2) return null;
+  const id = (c: { nakshatra: number; pada: number }) => `${c.nakshatra}-${c.pada}`;
+  const all = nama.candidates.map((c) => ({ id: id(c), text: `${word(c.name)} · ${c.pada}` }));
+  const own = person.nameStar && id(person.nameStar);
+  const label = t('mh.whichStar', { name: person.name });
+  return (
+    <div className={s.whichStar} data-testid="mh-which-star">
+      <p className={s.note}>{label}</p>
+      <Choices label={label} options={all} value={all.some((c) => c.id === own) ? own! : all[0]!.id}
+        onChange={(x) => { const [nakshatra, pada] = x.split('-').map(Number) as [number, number]; void save({ ...person, nameStar: { nakshatra, pada } }); }} />
     </div>
   );
 }
