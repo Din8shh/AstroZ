@@ -69,6 +69,67 @@ for (const scheme of ['light', 'dark'] as const) for (const lang of ['te', 'en']
   });
 }
 
+for (const scheme of ['light', 'dark'] as const) for (const lang of ['te', 'en'] as const) {
+  test(`axe: answers, their long view, sheets and kept dates (${lang}, ${scheme})`, async ({ browser }) => {
+    test.setTimeout(120_000);
+    const ctx = await browser.newContext({ colorScheme: scheme, viewport: { width: 390, height: 800 } });
+    const page = await ctx.newPage();
+    await page.clock.install({ time: new Date('2026-11-22T10:00:00+05:30') });
+    await openApp(page);
+    // Meena rasi, in Elinati Shani; the time is not known, so the approximate marks show as well.
+    await addPerson(page, { name: 'Sravani', date: '1968-11-02', city: ['Guntu', 'Guntur'], relation: 'Me', gender: 'Female' });
+    const problems: string[] = [];
+    const look = async (name: string, wait = 1200) => { await page.waitForTimeout(wait); problems.push(...await issues(page, `${scheme} ${lang} ${name}`)); };
+    await inLanguage(page, lang);
+
+    await page.getByTestId('mood-switch').getByRole('link').nth(1).click();
+    await expect(page.getByTestId('mind-card').first()).toBeVisible();
+    await look('on your mind');
+    for (const kind of ['guru-balam', 'shani']) {
+      await page.goto(`./#/wishes/${kind}`);
+      await expect(page.getByTestId('worry-answer')).toBeVisible({ timeout: 15_000 });
+      for (const f of await page.getByTestId('fold').all()) await f.click();
+      await look(kind, 2500);
+    }
+    await page.getByTestId('keep-switch').click();
+    await page.getByTestId('why').click();
+    await look('why sheet');
+    await page.goto('./#/wishes/shani/road');
+    await expect(page.getByTestId('road-readout')).toBeVisible({ timeout: 15_000 });
+    await look('long view');
+    await page.goto('./#/today');
+    await expect(page.getByTestId('kept-card')).toBeVisible();
+    await look('today with a kept date', 2500);
+
+    await page.goto('./#/future');
+    const chapter = page.getByTestId('future-period').first();
+    const person = (await chapter.getAttribute('href'))?.split('/')[2] ?? '';
+    await chapter.click();
+    await expect(page.getByTestId('future-detail')).toBeVisible({ timeout: 15_000 });
+    await look('a chapter');
+    await page.goto(`./#/future/${person}/2027-05-01/2027-05-31`);
+    await expect(page.getByTestId('month-grid')).toBeVisible({ timeout: 15_000 });
+    await look('a month');
+
+    for (const id of ['job', 'income', 'house']) {
+      await page.goto(`./#/wishes/${id}`);
+      await expect(page.getByTestId('outlook-answer')).toBeVisible({ timeout: 15_000 });
+      await page.waitForTimeout(600);
+      for (const f of await page.getByTestId('fold').all()) await f.click();
+      await look(`${id}, everything open`);
+    }
+    await page.getByTestId('mh-ranked-row').first().click();
+    await expect(page.getByTestId('door-note').or(page.getByTestId('person-strength')).first()).toBeVisible({ timeout: 15_000 });
+    await look('a date of one\'s own');
+
+    await page.goto('./#/more');
+    await page.getByTestId('delete-all').click();
+    await look('delete sheet');
+    await ctx.close();
+    expect(problems, problems.join('\n')).toEqual([]);
+  });
+}
+
 test('axe: Welcome (first run) has no serious or critical issues', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 780 });
   await page.goto('./');

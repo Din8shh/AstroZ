@@ -117,7 +117,7 @@ Status 2026-11-22 (Phase 8). Evidence for each line: docs/launch.md.
 - [ ] Golden fixtures pass (Hyderabad, Vijayawada, Tirupati, Dallas) — every row passes, including Tirupati (added 2026-11-23, with a Hyderabad Thursday and a Hyderabad adhika-masa row); **no row is confirmed by a person** (all `verified: false`). Matching: 7 of 13 published reports reproduce exactly, 6 differ on recorded kootas (docs/pending-inputs.md)
 - [ ] Pandit review of tables and dosha copy — not done (needs a pandit)
 - [ ] Installs on Android Chrome + iOS Safari; works offline after first visit — Chromium: installable (Lighthouse PWA 100) and offline after first visit (e2e); **real Android and iOS Safari devices not tested**
-- [ ] Lighthouse ≥ 90 (PWA, a11y, perf) on throttled mobile — Phase 8: performance 99 (median of 5, simulated) and 98 (DevTools throttling); accessibility and PWA 100. **Design 2.0 re-run (18 Dec 2026): Today 87–88 simulated, level with `main` (87) in the same run but below 90 in that container; accessibility, best practices and PWA 100** (docs/launch.md)
+- [ ] Lighthouse ≥ 90 (PWA, a11y, perf) on throttled mobile — Phase 8: performance 99 (median of 5, simulated) and 98 (DevTools throttling); accessibility and PWA 100. **Design 2.0 re-run (18 Dec 2026): Today 87–88 simulated, level with `main` (87) in the same run but below 90 in that container; accessibility, best practices and PWA 100.** Design 3.0 (25 Dec 2026): Today 98 against `main`'s 90 in the same session, the others 100 (docs/launch.md)
 - [x] te/en at 360 px with elder text
 - [x] Disclaimer, methodology, privacy pages
 - [x] LICENSE matches ephemeris choice (AGPL-3.0-or-later)
