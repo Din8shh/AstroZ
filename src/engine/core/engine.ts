@@ -6,13 +6,13 @@ import { addDays, resolveLocal, startOfLocalDay, toLocal, type LocalMoment } fro
 import { amantaMasa, angles, ayana, findCrossing, fiveAngas, names as angaNames, paksha, ruthu, samvatsara, vara, type AngaSpan, type Masa } from './panchangam';
 import { dayPeriods, type DayFrame } from './dayPeriods';
 import { chartAt, nakshatraName, nakshatraOf, rasiName, rasiOf, vimshottariDashas, type Placement } from './chart';
-import { namaNakshatra } from './nama';
+import { namaNakshatra, nameStar } from './nama';
 import { chandrabalam, tarabalam } from '../rules/strength';
 import { dayGlance } from '../rules/dayGlance';
 import { LOOKAHEAD_DAYS, nextGoodWindow } from '../rules/goodWindow';
 import { guidanceFor, matchCore, type MatchSide } from '../rules/matching';
 import { verdict } from '../rules/verdict';
-import { dayExclusions, scoreDay, type DayContext, type DayHead, type VaraId, type Window } from '../rules/muhurtham';
+import { dayExclusions, scoreDay, type DayContext, type DayHead, type Participant, type VaraId, type Window } from '../rules/muhurtham';
 import muhurthamTable from '../tables/muhurtham.json';
 import futureTable from '../tables/future.json';
 import tarabalamTable from '../tables/tarabalam.json';
@@ -168,7 +168,9 @@ export function createEngine(load: () => Promise<Ephemeris>): AstroEngine {
     return { ctx, d };
   };
 
-  const windowView = (e: Ephemeris, raw: Window, ctx: DayContext, d: ReturnType<typeof computeDay>, place: GeoPlace, event: MuhurthamQuery['event']): MuhurthamWindowView => {
+  /** Someone whose strength counts; `approximate` when only a name was given. */
+  type Asked = Participant & { approximate?: true };
+  const windowView = (e: Ephemeris, raw: Window, ctx: DayContext, d: ReturnType<typeof computeDay>, place: GeoPlace, event: MuhurthamQuery['event'], asked: Asked[]): MuhurthamWindowView => {
     const L = (jd: number) => toLocal(jd, place.tz);
     // Shown to the minute: round inward so the displayed window never touches a neighbouring avoid period.
     const w = { ...raw, start: Math.ceil(raw.start * 1440 - 1e-6) / 1440, end: Math.floor(raw.end * 1440 + 1e-6) / 1440 };
@@ -196,7 +198,10 @@ export function createEngine(load: () => Promise<Ephemeris>): AstroEngine {
         ...(before && before.number !== w.panchanga.karana && { karanaBefore: { number: before.number, name: angaNames.karana(before.number), end: L(before.end) } }),
         moonRasi: { number: w.panchanga.moonRasi, name: rasiName(w.panchanga.moonRasi) },
       },
-      people: w.people.map((p) => ({ id: p.id, tara: { number: p.tara, name: taraName(p.tara) }, taraStatus: p.taraStatus, house: p.house, chandraStatus: p.chandraStatus })),
+      people: w.people.map((p) => {
+        const { nakshatra, rasi, approximate } = asked.find((x) => x.id === p.id)!;
+        return { id: p.id, nakshatra, rasi, ...(approximate && { approximate }), tara: { number: p.tara, name: taraName(p.tara) }, taraStatus: p.taraStatus, house: p.house, chandraStatus: p.chandraStatus };
+      }),
       lagna: { rasi: lagnaRasi, name: rasiName(lagnaRasi) },
       ...(w.door && { door: w.door }),
       sun: { sunrise: L(ctx.sunrise), sunset: L(ctx.sunset), nextSunrise: L(ctx.nextSunrise) },
@@ -402,6 +407,12 @@ export function createEngine(load: () => Promise<Ephemeris>): AstroEngine {
     async findMuhurtham(q: MuhurthamQuery): Promise<MuhurthamResult> {
       const e = await ready();
       const t0 = performance.now();
+      // A name alone stands for the star of its first sound; a name with no known sound counts for nothing.
+      const people = q.people.flatMap((p): Asked[] => {
+        if ('nakshatra' in p) return [p];
+        const star = nameStar(p.name);
+        return star ? [{ id: p.id, nakshatra: star.nakshatra, rasi: star.rasi, approximate: true }] : [];
+      });
       const counts = new Map<string, { days: number; values: Record<string, unknown> }>();
       const scan = (date: string) => {
         let ctx: DayContext, d: ReturnType<typeof computeDay>;
@@ -417,7 +428,7 @@ export function createEngine(load: () => Promise<Ephemeris>): AstroEngine {
           if (whole.length) return { r: { best: null, windows: [], excluded: whole.slice(0, 1) } };
           ({ ctx, d } = dayContext(e, date, q.place));
         } catch (err) { if (err instanceof NoSunriseError) return null; throw err; }
-        const r = scoreDay(q.event, ctx, q.people, q.door);
+        const r = scoreDay(q.event, ctx, people, q.door);
         return { r, ctx, d };
       };
       const views: MuhurthamWindowView[] = [];
@@ -438,12 +449,12 @@ export function createEngine(load: () => Promise<Ephemeris>): AstroEngine {
         }
       }
       kept.sort((a, b) => b.w.score - a.w.score || a.w.start - b.w.start);
-      for (const k of kept) views.push(windowView(e, k.w, k.ctx, k.d, q.place, q.event));
+      for (const k of kept) views.push(windowView(e, k.w, k.ctx, k.d, q.place, q.event, people));
       let nearest: MuhurthamWindowView | undefined;
       if (!views.length) {
         for (let i = 0; i < muhurthamTable.nearestDays && !nearest; i++) {
           const s = scan(addDays(q.from, q.days + i));
-          if (s?.r.best && s.ctx && s.d) nearest = windowView(e, s.r.best, s.ctx, s.d, q.place, q.event);
+          if (s?.r.best && s.ctx && s.d) nearest = windowView(e, s.r.best, s.ctx, s.d, q.place, q.event, people);
         }
       }
       return {

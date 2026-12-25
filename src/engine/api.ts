@@ -207,8 +207,8 @@ export type MuhurthamQuery = {
   from: string;
   days: number;
   place: GeoPlace;
-  /** Everyone whose tarabalam / chandrabalam counts (birth star and Moon rasi). */
-  people: Participant[];
+  /** Everyone whose tarabalam / chandrabalam counts: birth star and Moon rasi, or a name alone, which stands for the star of its first sound. */
+  people: (Participant | { id: string; name: string })[];
   /** Gruhapravesam: the direction the main door faces. */
   door?: Door;
 };
@@ -234,7 +234,7 @@ export type MuhurthamWindowView = {
     karanaBefore?: { number: number; name: Name; end: LocalTime };
     moonRasi: { number: number; name: Name };
   };
-  people: { id: string; tara: { number: number; name: Name }; taraStatus: Status; house: number; chandraStatus: Status }[];
+  people: { id: string; /** The star and rasi counted from. */ nakshatra: number; rasi: number; /** From a name alone. */ approximate?: true; tara: { number: number; name: Name }; taraStatus: Status; house: number; chandraStatus: Status }[];
   /** Lagna rising at the window's start: information only, not scored yet. */
   lagna: { rasi: number; name: Name };
   door?: { door: Door; group: string | null; fits: boolean };

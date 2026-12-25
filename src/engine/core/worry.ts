@@ -3,10 +3,9 @@
 import { DateTime } from 'luxon';
 import type { BirthInput, WorryAnswer, WorryInput, WorryPerson, WorryReading } from '../api';
 import type { Ephemeris } from '../ephemeris/types';
-import nakshatras from '../tables/nakshatras.json';
 import { angles } from './panchangam';
 import { nakshatraName, rasiName, rasiOf } from './chart';
-import { namaNakshatra } from './nama';
+import { nameStar } from './nama';
 import { addDays, jdFromUnixMs, resolveLocal, startOfLocalDay, toLocal } from './time';
 import { worryAnswer, worryRule, type Answer, type Piece, type RasiStay } from '../rules/worry';
 
@@ -112,8 +111,6 @@ export function worry(e: Ephemeris, staysOf: (planet: 'jupiter' | 'saturn', from
 /** Birth details first; a name alone gives the rasi of its first sound (the first of several, as in name matching). */
 function rasisOf(e: Ephemeris, p: WorryPerson): { basis: WorryReading['basis']; rasis: number[]; star?: WorryReading['star'] } | null {
   if (p.birth) return { basis: 'birth', rasis: birthRasis(e, p.birth) };
-  const c = p.name ? namaNakshatra(p.name)?.candidates[0] : undefined;
-  if (!c) return null;
-  const rasi = rasiOf((c.nakshatra - 1) * nakshatras.spanDegrees + (c.pada - 0.5) * (nakshatras.spanDegrees / 4));
-  return { basis: 'name', rasis: [rasi], star: { number: c.nakshatra, name: nakshatraName(c.nakshatra) } };
+  const c = p.name ? nameStar(p.name) : null;
+  return c && { basis: 'name', rasis: [c.rasi], star: { number: c.nakshatra, name: nakshatraName(c.nakshatra) } };
 }

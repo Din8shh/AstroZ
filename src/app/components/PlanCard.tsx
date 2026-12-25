@@ -19,7 +19,7 @@ type Props = {
 export function PlanCard({ plan, title, subtitle, href, last }: Props) {
   const hero = plan === 'marriage';
   return (
-    <a className={hero ? `${s.card} ${s.hero}` : s.card} href={href} data-testid="plan-card" data-plan={plan}>
+    <a className={hero ? `${s.card} ${s.hero}` : s.card} href={href} data-testid="plan-card" data-wish={plan}>
       {hero ? <Rings /> : <><span className={s.art}><Art plan={plan} /></span><span className={s.arrow} aria-hidden="true"><ArrowIcon size={15} /></span></>}
       <span className={s.text}>
         <span className={s.title}>{title}</span>

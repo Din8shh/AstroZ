@@ -2,8 +2,8 @@
    to share one view with the switch and the people. Heights are minimums, so larger text grows the card. */
 .card { position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; min-width: 0; padding: 10px 14px 12px; border-radius: 26px; background: #fdf0c4; color: var(--az-sky-ink); text-decoration: none; animation: global(az2-rise) 600ms var(--az-ease-out) backwards; transition: transform var(--az-dur-fast) var(--az-ease-out); -webkit-tap-highlight-color: transparent; }
 .card:active { transform: scale(0.97); }
-.card[data-plan='muhurtham'] { animation-delay: 60ms; }
-.card[data-plan='house'] { background: #dff0dc; animation-delay: 120ms; }
+.card[data-wish='muhurtham'] { animation-delay: 60ms; }
+.card[data-wish='house'] { background: #dff0dc; animation-delay: 120ms; }
 .art { margin-left: -8px; line-height: 0; }
 .text { position: relative; display: block; }
 .title { display: block; font-family: var(--az-font-display); font-weight: var(--fw-display); font-size: min(calc(19px * var(--az-scale-q)), 4.5vw); line-height: 1.25; overflow-wrap: anywhere; }

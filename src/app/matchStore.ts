@@ -7,6 +7,8 @@ import type { Profile } from './profiles';
 export type MatchBasis = 'chart' | 'names';
 export type Slot = 'bride' | 'groom';
 
+type Pair = { brideId: string; groomId: string };
+
 type State = {
   basis: MatchBasis;
   /** Profile ids (chart basis). */
@@ -19,8 +21,8 @@ type State = {
   groomChoice: number;
   /** The last reading shown (score and the two names), for the Wishes marriage card. In memory only. */
   last: LastMatch | null;
-  /** The two saved people of the last chart match, by id; null when there was none. */
-  pair: { brideId: string; groomId: string } | null;
+  /** The two saved people of the last chart match, by id; null when there was none, undefined until the phone's storage was read. */
+  pair: Pair | null | undefined;
   loadPair: () => Promise<void>;
   setBasis: (b: MatchBasis) => void;
   assign: (slot: Slot, id: string | null) => void;
@@ -36,6 +38,14 @@ export type LastMatch = { score: number; max: number; a: string; b: string };
 
 const PAIR = 'lastPair';
 
+/** The two saved people a match starts with when nobody was chosen: the last pair, else the first woman and man with birth details. */
+export function usualPair(profiles: Profile[], pair: Pair | null): Pair | null {
+  const born = profiles.filter((p) => p.birth);
+  if (pair && [pair.brideId, pair.groomId].every((id) => born.some((p) => p.id === id))) return pair;
+  const bride = born.find((p) => p.gender === 'f'), groom = born.find((p) => p.gender === 'm');
+  return bride && groom ? { brideId: bride.id, groomId: groom.id } : null;
+}
+
 export const useMatch = create<State>()((set, get) => ({
   basis: 'chart',
   brideId: null,
@@ -45,9 +55,9 @@ export const useMatch = create<State>()((set, get) => ({
   brideChoice: 0,
   groomChoice: 0,
   last: null,
-  pair: null,
+  pair: undefined,
   loadPair: async () => {
-    try { set({ pair: (await read<State['pair']>(PAIR)) ?? null }); } catch { /* storage blocked */ }
+    try { set({ pair: (await read<Pair>(PAIR)) ?? null }); } catch { set({ pair: null }); /* storage blocked */ }
   },
   setBasis: (basis) => set({ basis }),
   assign: (slot, id) => set(slot === 'bride' ? { brideId: id } : { groomId: id }),

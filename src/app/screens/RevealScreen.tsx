@@ -41,6 +41,8 @@ const TASKS: Record<string, { back: MessageKey; task?: MessageKey }> = {
   'wishes/house': { back: 'exit.task', task: 'wish.house' },
   'wishes/job': { back: 'exit.task', task: 'wish.job' },
   'wishes/income': { back: 'exit.task', task: 'wish.income' },
+  'wishes/guru-balam': { back: 'exit.task', task: 'worry.guru' },
+  'wishes/shani': { back: 'exit.task', task: 'worry.shani' },
   future: { back: 'exit.task', task: 'nav.future' },
 };
 

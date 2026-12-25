@@ -4,6 +4,7 @@
 import { useEffect, useState } from 'react';
 import type { Door, EventId, MuhurthamWindowView, Status } from '../../engine/api';
 import { buttonClass } from '../components/Button';
+import { GuruLink } from '../components/Door';
 import { Icon } from '../components/Icon';
 import { KeepSwitch } from '../components/KeepSwitch';
 import { MiniDayWheel } from '../components/MiniDayWheel';
@@ -170,22 +171,23 @@ function Detail({ w, event, place, peopleIds, door, base, back }: Shown & { base
             <div className={`${s.card} ${s.rows}`}>
               {w.people.map((p) => {
                 const who = people.find((x) => x.id === p.id);
-                const star = who?.derived?.nakshatra;
                 return (
                   <div key={p.id} className={s.person} data-testid="person-strength">
                     <div className={s.personHead}>
                       <span className={s.avatar} aria-hidden="true">{initialOf(who?.name ?? '')}</span>
-                      <span className={s.personName}>{who?.name}<span className={s.personSub}>{star ? nak(star) : ''}{who?.derived?.rasi ? ` · ${rasi(who.derived.rasi)}` : ''}</span></span>
+                      <span className={s.personName}>{who?.name}<span className={s.personSub}>{nak(p.nakshatra)}{names ? ` · ${rasi(p.rasi)}` : ''}{p.approximate ? ` · ${t('approx')}` : ''}</span></span>
                     </div>
                     <div className={s.rowHead}><span>{t('today.tarabalam')}</span><StatusChip status={p.taraStatus} /></div>
-                    <span className={s.rowNote}>{t('mhd.taraText', { n: String(p.tara.number), star: star ? nak(star) : '', tara: name(p.tara.name) })}</span>
+                    <span className={s.rowNote}>{t('mhd.taraText', { n: String(p.tara.number), star: nak(p.nakshatra), tara: name(p.tara.name) })}</span>
                     <div className={s.rowHead}><span>{t('today.chandrabalam')}</span><StatusChip status={p.chandraStatus === 'good' ? 'good' : 'mixed'} /></div>
                     <span className={s.rowNote}>{t(p.chandraStatus === 'good' ? 'mhd.chandraGood' : 'mhd.chandraWeak', { house: String(p.house) })}</span>
+                    {event === 'vivaham' && who ? <GuruLink person={who} /> : null}
                   </div>
                 );
               })}
               <div className={s.rowsFoot}><WhyLink label={t('match.why')} onClick={() => setWhy(true)} /></div>
             </div>
+            {event === 'vivaham' ? <p className={s.rowNote} data-testid="door-note">{t('door.note')}</p> : null}
           </section>
         ) : null}
 

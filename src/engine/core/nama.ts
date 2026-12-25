@@ -144,3 +144,9 @@ export function namaNakshatra(fullName: string): NamaResult | null {
   if (!parsed) return null;
   return { aksharam: parsed.aksharam, script: telugu ? 'telugu' : 'latin', candidates: dedupe(lookup(parsed.sound)).sort((a, b) => a.nakshatra - b.nakshatra || a.pada - b.pada) };
 }
+
+/** The star and rasi a name alone stands for: the first of its candidates, as in name matching. Nine padas make a rasi. */
+export function nameStar(name: string): { nakshatra: number; pada: number; rasi: number } | null {
+  const c = namaNakshatra(name)?.candidates[0];
+  return c ? { nakshatra: c.nakshatra, pada: c.pada, rasi: Math.floor(((c.nakshatra - 1) * 4 + c.pada - 1) / 9) + 1 } : null;
+}

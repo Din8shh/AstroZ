@@ -181,10 +181,10 @@ export function MuhurthamScreen() {
             </div>
             <div className={s.q}>
               <span className={s.qLabel}>{t('mh.who')}</span>
-              <PeoplePicker profiles={profiles} ids={peopleIds} onChange={setPeopleIds} />
+              <PeoplePicker profiles={profiles} ids={peopleIds} home={home} onChange={setPeopleIds} />
               {!peopleIds.length ? <p className={s.note}>{t('mh.noPeople')}</p> : null}
             </div>
-            <button type="button" className={buttonClass('primary', true)} disabled={loading} onClick={() => void search()}>
+            <button type="button" className={buttonClass('primary', true)} data-testid="mh-find" disabled={loading} onClick={() => void search()}>
               <Icon name="search" size={20} />{t('mh.cta')}
             </button>
           </section>

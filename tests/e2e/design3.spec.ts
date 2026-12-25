@@ -1,5 +1,5 @@
 // Design 3.0 acceptance tests, in the style of design2.spec.ts.
-// Every test starts as test.fixme and loses the mark as its screen lands (waves A and B have landed).
+// Every test starts as test.fixme and loses the mark as its screen lands (waves A to C have landed).
 // The test ids are the contract in design/handoff-3/acceptance.md; keep them stable.
 // Values are engine output for Hyderabad on Thu 24 Dec 2026 and the three sample people of the boards.
 import { expect, test, type Page } from '@playwright/test';
@@ -218,7 +218,7 @@ test.describe('Wave A · back to the task', () => {
     await page.getByTestId('reveal-exit').click();
     await expect(page.getByTestId('person-title')).toContainText('Kiran');
   });
-  test.fixme('a person added from muhurtham returns there, filled in', async ({ page }) => { // quick add reaches Muhurtham in wave C
+  test('a person added from muhurtham returns there, filled in', async ({ page }) => {
     await page.goto('./#/wishes/muhurtham');
     await page.getByTestId('mh-add').click();
     await quick(page); await page.getByTestId('quick-back').click();
@@ -374,11 +374,11 @@ test.describe('Wave B · Home', () => {
   });
 });
 
-// Dates of a worry come from an engine method that does not exist yet, so these tests check the shape of an answer, not its date.
-// Add the dates here from the worry fixtures once a person has confirmed them.
+// These tests check the shape of an answer. The dates are checked against published ones in tests/unit/engine/worry.test.ts;
+// no person has confirmed them yet (docs/pending-inputs.md).
 test.describe('Wave C · the Ask tab', () => {
   for (const mood of ['Planning', 'On your mind'] as const) {
-    test.fixme(`${mood} fits 360 × 740 with no scroll`, async ({ page }) => {
+    test(`${mood} fits 360 × 740 with no scroll`, async ({ page }) => {
       await page.setViewportSize({ width: 360, height: 740 });
       await household(page);
       await page.goto('./#/wishes');
@@ -390,7 +390,7 @@ test.describe('Wave C · the Ask tab', () => {
     });
   }
 
-  test.fixme('a worry card asks and never answers, for whoever is chosen', async ({ page }) => {
+  test('a worry card asks and never answers, for whoever is chosen', async ({ page }) => {
     await household(page);
     await page.goto('./#/wishes');
     await page.getByTestId('mood-switch').getByRole('link', { name: 'On your mind' }).click();
@@ -398,12 +398,13 @@ test.describe('Wave C · the Ask tab', () => {
     for (const who of ['Meghana', 'Kiran', 'Amma']) {
       await page.getByTestId('ask-people').getByText(who, { exact: true }).click();
       await expect(page.getByTestId('mind-card').first()).toContainText(who);
-      await expect(page.getByTestId('mind-cards')).not.toContainText(/\d|Good|Mixed|Avoid/);
+      const words = (await page.getByTestId('mind-cards').innerText()).replaceAll('next 90 days', ''); // the span the Job card asks about
+      expect(words).not.toMatch(/\d|Good|Mixed|Avoid/);
       await expect(page.getByTestId('mind-cards').locator('[data-status]')).toHaveCount(0);
     }
   });
 
-  test.fixme('the dot shows once and never again', async ({ page }) => {
+  test('the dot shows once and never again', async ({ page }) => {
     await household(page);
     await page.goto('./#/wishes');
     await expect(page.getByTestId('mind-dot')).toBeVisible();
@@ -415,7 +416,7 @@ test.describe('Wave C · the Ask tab', () => {
   });
 
   for (const [route, id] of [['wishes/marriage', 'orb-bride'], ['wishes/muhurtham', 'mh-find'], ['wishes/house', 'h1'], ['wishes/job', 'h1'], ['wishes/income', 'h1'], ['wishes/guru-balam', 'worry-title'], ['wishes/shani', 'worry-title']] as const) {
-    test.fixme(`#/${route} opens its screen`, async ({ page }) => {
+    test(`#/${route} opens its screen`, async ({ page }) => {
       await household(page);
       await page.goto(`./#/${route}`);
       await expect(id === 'h1' ? page.getByRole('heading', { level: 1 }) : page.getByTestId(id)).toBeVisible({ timeout: 15_000 });
@@ -429,7 +430,7 @@ test.describe('Wave C · an answer', () => {
     ['guru-balam', 'Kiran', ['worry-answer', 'road', 'ledger', 'worry-todos', 'care-line', ...REST]],
     ['shani', 'Amma', ['worry-answer', 'road', 'care-line', 'ledger', 'worry-todos', ...REST]],
   ] as const) {
-    test.fixme(`${route}: seven blocks in order, one current row, the date is the largest text`, async ({ page }) => {
+    test(`${route}: seven blocks in order, one current row, the date is the largest text`, async ({ page }) => {
       await page.clock.setFixedTime(at('13:13'));
       await household(page);
       await page.goto(`./#/wishes/${route}`);
@@ -450,7 +451,7 @@ test.describe('Wave C · an answer', () => {
     });
   }
 
-  test.fixme('stamps: good or mixed only, and none for a person who is not in Elinati Shani', async ({ page }) => {
+  test('stamps: good or mixed only, and none for a person who is not in Elinati Shani', async ({ page }) => {
     await page.clock.setFixedTime(at('13:13'));
     await household(page);
     await page.goto('./#/wishes/shani');
@@ -463,7 +464,7 @@ test.describe('Wave C · an answer', () => {
     }
   });
 
-  test.fixme('the care line is there without opening anything, and nothing says avoid', async ({ page }) => {
+  test('the care line is there without opening anything, and nothing says avoid', async ({ page }) => {
     await household(page, 'Amma');
     await page.goto('./#/wishes/shani');
     await page.setViewportSize({ width: 390, height: 844 });
@@ -473,7 +474,7 @@ test.describe('Wave C · an answer', () => {
     await expect(page.locator('main')).not.toContainText(/avoid|danger|harm|bad/i);
   });
 
-  test.fixme('nobody saved: a name alone answers in place', async ({ page }) => {
+  test('nobody saved: a name alone answers in place', async ({ page }) => {
     await firstRun(page);
     await page.goto('./#/wishes/guru-balam');
     await page.getByTestId('worry-name').fill('Shiva');
@@ -483,7 +484,7 @@ test.describe('Wave C · an answer', () => {
     expect(page.url()).not.toMatch(/shiva/i);
   });
 
-  test.fixme('a birth time that cannot change the rasi does not make a worry approximate', async ({ page }) => {
+  test('a birth time that cannot change the rasi does not make a worry approximate', async ({ page }) => {
     await household(page, 'Amma');
     for (const route of ['guru-balam', 'shani']) {
       await page.goto(`./#/wishes/${route}`);
@@ -492,7 +493,7 @@ test.describe('Wave C · an answer', () => {
     }
   });
 
-  test.fixme('Elinati Shani: every "until" is the last exit, and the family rows carry no mark', async ({ page }) => {
+  test('Elinati Shani: every "until" is the last exit, and the family rows carry no mark', async ({ page }) => {
     await page.clock.setFixedTime(at('13:13'));
     await household(page);
     await page.goto('./#/wishes/shani');
@@ -504,7 +505,7 @@ test.describe('Wave C · an answer', () => {
     await expect(page.getByTestId('worry-family').locator('[data-status]')).toHaveCount(0);
   });
 
-  test.fixme('the main button names a wedding only when the reader came from Marriage or Muhurtham', async ({ page }) => {
+  test('the main button names a wedding only when the reader came from Marriage or Muhurtham', async ({ page }) => {
     await page.clock.setFixedTime(at('13:13'));
     await household(page);
     await page.goto('./#/wishes/guru-balam');
@@ -516,7 +517,7 @@ test.describe('Wave C · an answer', () => {
     await expect(page.getByTestId('worry-muhurtham')).toHaveText('Find a wedding muhurtham');
   });
 
-  test.fixme('keeping an answer is off until the person turns it on', async ({ page }) => {
+  test('keeping an answer is off until the person turns it on', async ({ page }) => {
     await household(page, 'Amma');
     await page.goto('./#/wishes/shani');
     await expect(page.getByTestId('keep-switch')).toHaveAttribute('aria-checked', 'false');
@@ -527,7 +528,7 @@ test.describe('Wave C · an answer', () => {
 });
 
 test.describe('Wave C · the long view, the family and the doors', () => {
-  test.fixme('the road slides by keyboard and comes back to now', async ({ page }) => {
+  test('the road slides by keyboard and comes back to now', async ({ page }) => {
     await household(page, 'Amma');
     await page.goto('./#/wishes/shani');
     await page.getByTestId('road-more').click();
@@ -541,14 +542,14 @@ test.describe('Wave C · the long view, the family and the doors', () => {
     expect(await handle.getAttribute('aria-valuetext')).toBe(now);
   });
 
-  test.fixme('doors ask about Guru balam and never name Elinati Shani', async ({ page }) => {
+  test('doors ask about Guru balam and never name Elinati Shani', async ({ page }) => {
     await household(page);
     await page.goto('./#/wishes/marriage/result');
     await expect(page.getByTestId('door-guru')).toHaveCount(2);
     await expect(page.locator('main')).not.toContainText(/Elinati|Sade ?sati/i);
   });
 
-  test.fixme('a person added from Muhurtham comes back to the same form, chosen', async ({ page }) => {
+  test('a person added from Muhurtham comes back to the same form, chosen', async ({ page }) => {
     await household(page, 'Amma');
     await page.goto('./#/wishes/muhurtham');
     await page.getByTestId('mh-add').click();

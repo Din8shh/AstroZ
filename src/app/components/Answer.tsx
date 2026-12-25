@@ -45,8 +45,11 @@ export function AnswerBar({ title, backHref, testId, children }: { title: string
 
 export type Who = { id: string; name: string; sub?: string | undefined };
 
-/** The person, on a chip that opens the list of everyone saved. */
-export function PersonSwitch({ current, people, onPick, testId }: { current: Who; people: Who[]; onPick: (id: string) => void; testId: string }) {
+/**
+ * The person, on a chip that opens the list of everyone saved. The chip goes in the bar; the screen keeps the list at one
+ * place of its own, so that a list opened while the dates are worked out stays open when the answer arrives.
+ */
+export function usePersonSwitch({ current, people, onPick, testId }: { current: Who | undefined; people: Who[]; onPick: (id: string) => void; testId: string }): { chip: ReactNode; list: ReactNode } {
   const t = useT();
   const [open, setOpen] = useState(false);
   const pick = (id: string) => { setOpen(false); onPick(id); };
@@ -57,35 +60,36 @@ export function PersonSwitch({ current, people, onPick, testId }: { current: Who
     const all = [...e.currentTarget.querySelectorAll<HTMLElement>('[role=option]')];
     all[(all.indexOf(document.activeElement as HTMLElement) + step + all.length) % all.length]?.focus();
   };
-  return (
-    <>
+  if (!current) return { chip: null, list: null };
+  return {
+    chip: (
       <button type="button" className={s.who} data-testid={testId} aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(true)}>
         <span className="az-sr">{t('worry.switch')}: </span>
         <span className={s.whoName}>{current.name}</span>{current.sub ? <span className={s.whoSub}> · {current.sub}</span> : null}
         <Icon name="chevron-down" size={17} />
       </button>
-      {open ? (
-        <Sheet labelledBy="people-h" testId="people-sheet" closeLabel={t('form.close')} onClose={() => setOpen(false)} {...(people.length && { initialFocus: '[aria-selected=true], [role=option]' })}>
-          <div className={s.sheetHead}>
-            <h2 className={n.h2} id="people-h">{t('worry.switch')}</h2>
-            <button type="button" className={n.rnd} aria-label={t('form.close')} onClick={() => setOpen(false)}><Icon name="close" size={20} /></button>
+    ),
+    list: open ? (
+      <Sheet labelledBy="people-h" testId="people-sheet" closeLabel={t('form.close')} onClose={() => setOpen(false)} {...(people.length && { initialFocus: '[aria-selected=true], [role=option]' })}>
+        <div className={s.sheetHead}>
+          <h2 className={n.h2} id="people-h">{t('worry.switch')}</h2>
+          <button type="button" className={n.rnd} aria-label={t('form.close')} onClick={() => setOpen(false)}><Icon name="close" size={20} /></button>
+        </div>
+        {people.length ? (
+          <div role="listbox" aria-labelledby="people-h" className={s.options} onKeyDown={move}>
+            {people.map((p) => (
+              <button key={p.id} type="button" role="option" aria-selected={p.id === current.id} className={s.option} onClick={() => pick(p.id)}>
+                <Initial name={p.name} on={p.id === current.id} />
+                <span className={s.optionWords}><b>{p.name}</b>{p.sub ? <span>{p.sub}</span> : null}</span>
+                {p.id === current.id ? <Icon name="check" size={20} /> : null}
+              </button>
+            ))}
           </div>
-          {people.length ? (
-            <div role="listbox" aria-labelledby="people-h" className={s.options} onKeyDown={move}>
-              {people.map((p) => (
-                <button key={p.id} type="button" role="option" aria-selected={p.id === current.id} className={s.option} onClick={() => pick(p.id)}>
-                  <Initial name={p.name} on={p.id === current.id} />
-                  <span className={s.optionWords}><b>{p.name}</b>{p.sub ? <span>{p.sub}</span> : null}</span>
-                  {p.id === current.id ? <Icon name="check" size={20} /> : null}
-                </button>
-              ))}
-            </div>
-          ) : null}
-          <a className={n.sec} href={hrefFor('family', 'new')}><Icon name="plus" size={18} />{t('family.add')}</a>
-        </Sheet>
-      ) : null}
-    </>
-  );
+        ) : null}
+        <a className={n.sec} href={hrefFor('family', 'new')}><Icon name="plus" size={18} />{t('family.add')}</a>
+      </Sheet>
+    ) : null,
+  };
 }
 
 export const Initial = ({ name, on }: { name: string; on?: boolean }) => <span className={s.av} data-on={on || undefined} aria-hidden="true">{initialOf(name)}</span>;

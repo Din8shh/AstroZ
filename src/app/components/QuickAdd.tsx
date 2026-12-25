@@ -26,9 +26,10 @@ import s from './QuickAdd.module.css';
 export type QuickPreview = { name: string; nakshatra?: number | undefined; sub?: string | undefined; done: boolean };
 
 type Props = {
-  slot: Slot;
+  /** The place in the match being filled. Left out: someone these dates are for. */
+  slot?: Slot | undefined;
   home: Place;
-  onPreview: (p: QuickPreview | null) => void;
+  onPreview?: (p: QuickPreview | null) => void;
   /** Saved: the person now belongs to the task. */
   onSaved: (p: Profile) => void;
   onClose: () => void;
@@ -64,6 +65,7 @@ export function QuickAdd({ slot, home, onPreview, onSaved, onClose }: Props) {
   const nameStar = nama?.candidates[0];
   const nameStars = [...new Set((nama?.candidates ?? []).map((c) => word(c.name)))].join(' / ');
   useEffect(() => {
+    if (!onPreview) return;
     if (!typed) onPreview(null);
     else if (done) onPreview({ name: typed, nakshatra: done.moon.nakshatra, sub: birthStar, done: true });
     else onPreview({ name: typed, nakshatra: nameStar?.nakshatra, sub: nameStars || undefined, done: false });
@@ -82,7 +84,7 @@ export function QuickAdd({ slot, home, onPreview, onSaved, onClose }: Props) {
     }
     const timeKnown = timeCheck.state === 'ok';
     const p: Profile = {
-      id, createdAt, name: typed, relation: 'other', gender: slot === 'bride' ? 'f' : 'm',
+      id, createdAt, name: typed, relation: 'other', ...(slot && { gender: slot === 'bride' ? 'f' as const : 'm' as const }),
       ...(dateCheck.state === 'ok' && { birth: { date: dateCheck.date, ...(timeKnown && { time: timeCheck.time }), timeKnown, placeId: born.id, ...(!place && { placeKnown: false as const }) } }),
     };
     let chart: BirthChart | null = null;
@@ -119,14 +121,14 @@ export function QuickAdd({ slot, home, onPreview, onSaved, onClose }: Props) {
             : timeKnown ? <AskTile testId="quick-add-place" label={t('reveal.lagna')} segments={12} delay={250} ask={t('reveal.addPlace')} onClick={() => reopen('place')} />
               : <AskTile testId="quick-add-time" label={t('reveal.lagna')} segments={12} delay={250} ask={t('quick.addTime')} onClick={() => reopen('time')} />}
         </div>
-        <button type="button" className={n.go} data-testid="quick-back" onClick={onClose}>{t('exit.match')}<ArrowIcon /></button>
+        <button type="button" className={n.go} data-testid="quick-back" onClick={onClose}>{t(slot ? 'exit.match' : 'exit.muhurtham')}<ArrowIcon /></button>
       </Sheet>
     );
   }
   return (
     <Sheet labelledBy="quick-h" testId="quick-sheet" closeLabel={t('form.close')} onClose={onClose} initialFocus="[data-testid=quick-name]">
       <div className={s.top}>
-        <h2 className={n.h2} id="quick-h">{t(slot === 'bride' ? 'quick.title.bride' : 'quick.title.groom')}</h2>
+        <h2 className={n.h2} id="quick-h">{t(slot ? `quick.title.${slot}` : 'quick.title.with')}</h2>
         <button type="button" className={n.rnd} aria-label={t('form.close')} onClick={onClose}><Icon name="close" size={20} /></button>
       </div>
       <form className={s.form} onSubmit={submit} noValidate autoComplete="off">
@@ -165,7 +167,7 @@ export function QuickAdd({ slot, home, onPreview, onSaved, onClose }: Props) {
             {more.place ? null : <button type="button" className={n.chip} onClick={() => { setMore({ ...more, place: true }); focusIn('place'); }}><Icon name="plus" size={18} />{t('form.place')}</button>}
           </div>
         )}
-        <button type="submit" className={n.go} data-testid="quick-add" aria-disabled={!ready || undefined}>{typed ? t('quick.add', { name: typed }) : t('quick.add.empty')}<ArrowIcon /></button>
+        <button type="submit" className={n.go} data-testid="quick-add" aria-disabled={!ready || undefined}>{slot ? (typed ? t('quick.add', { name: typed }) : t('quick.add.empty')) : typed ? t('quick.add.dates', { name: typed }) : t('quick.add.dates.empty')}<ArrowIcon /></button>
       </form>
       <p className={`${n.priv} ${n.mut}`}><Icon name="lock" size={16} /><span>{t('form.privacy')}</span></p>
     </Sheet>

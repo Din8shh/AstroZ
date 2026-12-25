@@ -72,7 +72,7 @@ export function NewHouseScreen() {
             ) : null}
             <p className={s.note}>{longDate(range.from, lang)} – {longDate(plusDays(range.from, range.days - 1), lang)}</p>
           </div>
-          <PeoplePicker profiles={profiles} ids={peopleIds} onChange={setPeopleIds} />
+          <PeoplePicker profiles={profiles} ids={peopleIds} home={home} onChange={setPeopleIds} />
         </section>
 
         {state.status === 'loading' ? <p className={s.status} role="status">{t('today.calculating')}</p> : null}

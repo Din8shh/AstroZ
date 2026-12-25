@@ -3,7 +3,7 @@
 // is chosen on screen and never goes into the route.
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import type { WorryAnswer, WorryKind, WorryReading } from '../../engine/api';
-import { AnswerBar, AnswerHead, AnswerMini, AnswerOffline, AnswerSky, CalendarButton, CareLine, Disclaimer, Go, Heading, Initial, Ledger, More, Paper, PersonSwitch, Pill, Second, Span, Todos, type LedgerLine } from '../components/Answer';
+import { AnswerBar, AnswerHead, AnswerMini, AnswerOffline, AnswerSky, CalendarButton, CareLine, Disclaimer, Go, Heading, Initial, Ledger, More, Paper, usePersonSwitch, Pill, Second, Span, Todos, type LedgerLine } from '../components/Answer';
 import { ArrowIcon } from '../components/ArrowIcon';
 import { DayMark, MARK_KEY } from '../components/DayMark';
 import { ElderSheet } from '../components/ElderSheet';
@@ -41,47 +41,50 @@ export function WorryScreen({ kind }: { kind: WorryKind }) {
   const setActive = useProfiles((st) => st.setActive);
   const back = `#/${origin}`;
   const tone = kind === 'shani' ? 'shani' : 'guru';
-  if (loaded && !who) return <Nobody kind={kind} back={back} />;
-
   const readings = state.status === 'ready' ? state.readings : [];
   const reading = readings.find((r) => r.id === who?.id);
   const pick = (id: string) => { void setActive(id); window.scrollTo(0, 0); };
   const rasiOf = (r: WorryReading | undefined) => (r && r.answers.length === 1 ? word(r.answers[0]!.rasiName) : undefined);
-  const bar = (
-    <AnswerBar title={title} backHref={back} testId="worry-title">
-      {who ? <PersonSwitch testId="worry-person" current={{ id: who.id, name: who.name, sub: rasiOf(reading) }} onPick={pick}
-        people={who.id === TYPED ? [] : people.map((p) => ({ id: p.id, name: p.name, sub: rasiOf(readings.find((r) => r.id === p.id)) }))} /> : null}
-    </AnswerBar>
-  );
-  if (reading && who) {
-    return <Answered key={`${who.id}|${reading.answers.map((a) => a.rasi).join()}`} kind={kind} reading={reading} readings={readings} who={who} people={people} today={today} bar={bar} back={back} origin={origin} onPick={pick} />;
-  }
-  if (state.status === 'loading') {
+  const { chip, list } = usePersonSwitch({
+    testId: 'worry-person', onPick: pick,
+    current: who && { id: who.id, name: who.name, sub: rasiOf(reading) },
+    people: who?.id === TYPED ? [] : people.map((p) => ({ id: p.id, name: p.name, sub: rasiOf(readings.find((r) => r.id === p.id)) })),
+  });
+  if (loaded && !who) return <Nobody kind={kind} back={back} />;
+
+  const bar = <AnswerBar title={title} backHref={back} testId="worry-title">{chip}</AnswerBar>;
+  const screen = () => {
+    if (reading && who) {
+      return <Answered key={`${who.id}|${reading.answers.map((a) => a.rasi).join()}`} kind={kind} reading={reading} readings={readings} who={who} people={people} today={today} bar={bar} back={back} origin={origin} onPick={pick} />;
+    }
+    if (state.status === 'loading') {
+      return (
+        <main className={s.screen} id="main">
+          <AnswerSky tone={tone}>
+            {bar}
+            <div className={s.waiting}><i /><i /><i /><i /><p role="status" data-testid="worry-pending">{t('today.calculating')}</p></div>
+            <div className={s.road}><RoadBed /></div>
+          </AnswerSky>
+          <Paper busy>
+            <Heading id="rd">{t('worry.road')}</Heading>
+            <div className={s.waitRows} aria-hidden="true"><i /><i /><i /></div>
+            <Heading id="dd">{t('worry.do')}</Heading>
+          </Paper>
+        </main>
+      );
+    }
+    // No star is known for the first sound of the name, or the dates could not be worked out.
     return (
       <main className={s.screen} id="main">
-        <AnswerSky tone={tone}>
-          {bar}
-          <div className={s.waiting}><i /><i /><i /><i /><p role="status" data-testid="worry-pending">{t('today.calculating')}</p></div>
-          <div className={s.road}><RoadBed /></div>
-        </AnswerSky>
-        <Paper busy>
-          <Heading id="rd">{t('worry.road')}</Heading>
-          <div className={s.waitRows} aria-hidden="true"><i /><i /><i /></div>
-          <Heading id="dd">{t('worry.do')}</Heading>
+        <AnswerSky tone={tone}>{bar}<h1 className={s.ask}>{t(state.status === 'error' ? 'error.screen' : 'worry.noSound')}</h1></AnswerSky>
+        <Paper>
+          {state.status === 'error' ? null : <Second href={who && who.id !== TYPED ? hrefFor('family', who.id, 'edit') : hrefFor('family', 'new')} testId="worry-birth">{t('family.addBirth')}</Second>}
+          <Disclaimer />
         </Paper>
       </main>
     );
-  }
-  // No star is known for the first sound of the name, or the dates could not be worked out.
-  return (
-    <main className={s.screen} id="main">
-      <AnswerSky tone={tone}>{bar}<h1 className={s.ask}>{t(state.status === 'error' ? 'error.screen' : 'worry.noSound')}</h1></AnswerSky>
-      <Paper>
-        {state.status === 'error' ? null : <Second href={who && who.id !== TYPED ? hrefFor('family', who.id, 'edit') : hrefFor('family', 'new')} testId="worry-birth">{t('family.addBirth')}</Second>}
-        <Disclaimer />
-      </Paper>
-    </main>
-  );
+  };
+  return <>{screen()}{list}</>;
 }
 
 type AnsweredProps = { kind: WorryKind; reading: WorryReading; readings: WorryReading[]; who: Asked; people: Asked[]; today: string; bar: ReactNode; back: string; origin: string; onPick: (id: string) => void };

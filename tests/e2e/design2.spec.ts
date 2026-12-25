@@ -198,10 +198,10 @@ test.describe('People screens', () => {
     expect(page.url()).not.toMatch(/1996|05:42|Vijayawada/);
   });
 
-  test('Wishes: five living cards, the marriage card links to matching', async ({ page }) => {
+  test('Ask tab: three living planning cards, the marriage card links to matching', async ({ page }) => { // five wishes until Design 3.0
     await page.goto('./#/wishes');
-    await expect(page.getByTestId('wish-card')).toHaveCount(5);
-    await page.locator('[data-testid="wish-card"][data-wish="marriage"]').click();
+    await expect(page.getByTestId('plan-card')).toHaveCount(3);
+    await page.locator('[data-testid="plan-card"][data-wish="marriage"]').click();
     await expect(page).toHaveURL(/#\/wishes\/marriage/);
   });
 

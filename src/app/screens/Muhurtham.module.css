@@ -10,6 +10,8 @@
 .choice { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 4px 16px; border-radius: var(--az-radius-pill); border: 1.5px solid var(--az-line-strong); background: var(--az-surface); color: var(--az-ink); font: inherit; font-size: calc(var(--fs-label) * var(--az-scale)); cursor: pointer; }
 .choice[aria-checked='true'] { border-color: var(--az-kumkum); background: var(--az-kumkum-soft); box-shadow: inset 0 0 0 1px var(--az-kumkum); color: var(--az-kumkum-ink); font-weight: 600; }
 .people { display: flex; flex-wrap: wrap; gap: 8px; }
+.joined { margin: 0; }
+.joined > span { display: flex; align-items: center; gap: 7px; padding-top: 9px; font-size: calc(14px * var(--az-scale)); font-weight: 600; line-height: 1.35; color: var(--az-leaf-ink); }
 .range { display: flex; gap: 8px; flex-wrap: wrap; }
 .dateField { display: flex; flex-direction: column; gap: 4px; font-size: calc(var(--fs-caption) * var(--az-scale)); color: var(--az-ink-muted); }
 .dateInput { min-height: 44px; padding: 6px 10px; border-radius: var(--az-radius-md); border: 1.5px solid var(--az-line-strong); background: var(--az-surface); color: var(--az-ink); font: inherit; }

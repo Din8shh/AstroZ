@@ -1,5 +1,6 @@
 // Muhurtham scorer (tables/muhurtham.json, rules/muhurtham.ts, engine.findMuhurtham).
 // SPEC §9 Phase 6 done-when: a 90-day search < 2 s, and no suggested window overlaps an avoid period (property test).
+import { nameStar } from '../../../src/engine/core/nama';
 import { describe, expect, it } from 'vitest';
 import table from '../../../src/engine/tables/muhurtham.json';
 import dayPeriodTable from '../../../src/engine/tables/day-periods.json';
@@ -176,6 +177,18 @@ describe('engine.findMuhurtham', () => {
     console.log(`findMuhurtham vivaham 90 days: ${ms.toFixed(0)} ms (engine ${r.ms} ms), ${r.results.length} days`);
     expect(ms).toBeLessThan(2000);
     expect(r.results.length).toBeGreaterThan(0);
+  }, 20_000);
+
+  it('a name alone counts as the star of its first sound, marked approximate; a name with no known sound counts for nothing', async () => {
+    const q = { event: 'vivaham' as const, from: '2027-01-15', days: 40, place: PLACES.hyderabad };
+    const star = nameStar('Kiran')!;
+    const byName = await engine.findMuhurtham({ ...q, people: [couple[0]!, { id: 'k', name: 'Kiran' }, { id: 'x', name: '??' }] });
+    const byStar = await engine.findMuhurtham({ ...q, people: [couple[0]!, { id: 'k', nakshatra: star.nakshatra, rasi: star.rasi }] });
+    const plain = (r: typeof byName) => r.results.map((w) => ({ ...w, people: w.people.map(({ approximate: _, ...p }) => p) }));
+    expect(byName.results.length).toBeGreaterThan(0);
+    expect(plain(byName)).toEqual(plain(byStar));
+    for (const w of byName.results) expect(w.people.map((p) => [p.id, p.approximate ?? false])).toEqual([['a', false], ['k', true]]);
+    for (const w of byStar.results) expect(w.people.every((p) => !p.approximate)).toBe(true);
   }, 20_000);
 
   it('results are ranked and carry three reasons, panchanga, people and lagna', async () => {
