@@ -3,6 +3,7 @@ import type { BirthChart, BirthInput, FutureDetail, FutureOutlook, JobOutlook, M
 import { getEngine, initEngine } from '../../engine/client';
 import { placeById, type Place } from '../places';
 import type { Profile } from '../profiles';
+import { answerTo, ask } from '../work';
 
 /** A profile's birth details as the engine takes them: the place resolved to coordinates and time zone. */
 export const birthInput = (b: NonNullable<Profile['birth']>, place: Place): BirthInput => ({
@@ -123,91 +124,61 @@ export function useMuhurthamSearch(): [MuhurthamState, (q: MuhurthamQuery) => Pr
 
 export type Load<T> = { status: 'idle' } | { status: 'loading' } | { status: 'ready'; data: T } | { status: 'error' };
 
-/** Job outlook for a saved person (needs birth details) over `days` from `from`, in the worker. */
-export function useJobOutlook(profile: Profile | undefined, from: string, days: number, place: { lat: number; lon: number; tz: string }): Load<JobOutlook> {
-  const [state, setState] = useState<Load<JobOutlook>>({ status: 'idle' });
-  const key = JSON.stringify([profile?.id, profile?.birth, from, days, place.lat, place.lon, place.tz]);
+export type Town = { lat: number; lon: number; tz: string };
+type Work<T> = { key: string; run: () => Promise<T> };
+
+/** Several questions of one kind to the worker, answered one by one in the order given; a missing one stays idle. */
+function useWorks<T>(works: (Work<T> | null)[]): Load<T>[] {
+  const [done, setDone] = useState<Record<string, Load<T>>>({});
+  const keys = works.map((w) => w?.key ?? '');
   useEffect(() => {
-    if (!profile?.birth) { setState({ status: 'idle' }); return; }
     let live = true;
-    setState({ status: 'loading' });
-    (async () => {
-      const bp = await placeById(profile.birth!.placeId);
-      if (!bp) throw new Error('no birthplace');
-      await initEngine();
-      const data = await getEngine().jobOutlook({
-        person: { id: profile.id, birth: birthInput(profile.birth!, bp) },
-        from, days, place: { lat: place.lat, lon: place.lon, tz: place.tz },
-      });
-      if (live) setState({ status: 'ready', data });
-    })().catch(() => { if (live) setState({ status: 'error' }); });
+    const put = (key: string, load: Load<T>) => { if (live) setDone((d) => ({ ...d, [key]: load })); };
+    for (const w of works) {
+      if (w && answerTo(w.key) === undefined) ask(w.key, w.run).then((data) => put(w.key, { status: 'ready', data }), () => put(w.key, { status: 'error' }));
+    }
     return () => { live = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key]);
-  return state;
+  }, [keys.join('\n')]);
+  return works.map((w): Load<T> => {
+    if (!w) return { status: 'idle' };
+    const data = answerTo<T>(w.key);
+    return data !== undefined ? { status: 'ready', data } : done[w.key] ?? { status: 'loading' };
+  });
 }
 
-/** The Ugadi year containing `date` for a janma rasi, in the worker. */
-export function useYearOutlook(rasi: number | undefined, date: string, place: { lat: number; lon: number; tz: string }): Load<YearOutlook> {
-  const [state, setState] = useState<Load<YearOutlook>>({ status: 'idle' });
-  useEffect(() => {
-    if (!rasi) { setState({ status: 'idle' }); return; }
-    let live = true;
-    setState({ status: 'loading' });
-    (async () => {
+/** A question about one saved person: the birthplace is looked up, then the worker is asked. */
+function about<T>(what: string, p: Profile | undefined, rest: unknown[], place: Town, run: (person: { id: string; birth: BirthInput }, town: Town) => Promise<T>): Work<T> | null {
+  const birth = p?.birth;
+  if (!p || !birth) return null;
+  const town = { lat: place.lat, lon: place.lon, tz: place.tz };
+  return {
+    key: JSON.stringify([what, p.id, birth, ...rest, town]),
+    run: async () => {
+      const at = await placeById(birth.placeId);
+      if (!at) throw new Error('no birthplace');
       await initEngine();
-      const data = await getEngine().yearOutlook({ rasi, date, place: { lat: place.lat, lon: place.lon, tz: place.tz } });
-      if (live) setState({ status: 'ready', data });
-    })().catch(() => { if (live) setState({ status: 'error' }); });
-    return () => { live = false; };
-  }, [rasi, date, place.lat, place.lon, place.tz]);
-  return state;
+      return run({ id: p.id, birth: birthInput(birth, at) }, town);
+    },
+  };
 }
 
-/** Future tab: dasha timeline and transits for a saved person (needs birth details), in the worker. */
-export function useFutureOutlook(profile: Profile | undefined, from: string, years: number | null, place: { lat: number; lon: number; tz: string }): Load<FutureOutlook> {
-  const [state, setState] = useState<Load<FutureOutlook>>({ status: 'idle' });
-  const key = JSON.stringify([profile?.id, profile?.birth, from, years, place.lat, place.lon, place.tz]);
-  useEffect(() => {
-    if (!profile?.birth || years === null) { setState({ status: 'idle' }); return; }
-    let live = true;
-    setState({ status: 'loading' });
-    (async () => {
-      const bp = await placeById(profile.birth!.placeId);
-      if (!bp) throw new Error('no birthplace');
-      await initEngine();
-      const data = await getEngine().futureOutlook({
-        person: { id: profile.id, birth: birthInput(profile.birth!, bp) },
-        from, years, place: { lat: place.lat, lon: place.lon, tz: place.tz },
-      });
-      if (live) setState({ status: 'ready', data });
-    })().catch(() => { if (live) setState({ status: 'error' }); });
-    return () => { live = false; };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key]);
-  return state;
-}
+/** Job outlook for saved people (each needs birth details) over `days` from `from`. */
+export const useJobOutlooks = (people: (Profile | undefined)[], from: string, days: number, place: Town): Load<JobOutlook>[] =>
+  useWorks(people.map((p) => about('job', p, [from, days], place, (person, town) => getEngine().jobOutlook({ person, from, days, place: town }))));
 
-/** One Future period in detail (year, month or mahadasha), in the worker. */
-export function useFutureDetail(profile: Profile | undefined, start: string, end: string, place: { lat: number; lon: number; tz: string }): Load<FutureDetail> {
-  const [state, setState] = useState<Load<FutureDetail>>({ status: 'idle' });
-  const key = JSON.stringify([profile?.id, profile?.birth, start, end, place.lat, place.lon, place.tz]);
-  useEffect(() => {
-    if (!profile?.birth) { setState({ status: 'idle' }); return; }
-    let live = true;
-    setState({ status: 'loading' });
-    (async () => {
-      const bp = await placeById(profile.birth!.placeId);
-      if (!bp) throw new Error('no birthplace');
-      await initEngine();
-      const data = await getEngine().futureDetail({
-        person: { id: profile.id, birth: birthInput(profile.birth!, bp) },
-        start, end, place: { lat: place.lat, lon: place.lon, tz: place.tz },
-      });
-      if (live) setState({ status: 'ready', data });
-    })().catch(() => { if (live) setState({ status: 'error' }); });
-    return () => { live = false; };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key]);
-  return state;
-}
+/** The Ugadi year containing `date` for each janma rasi given. */
+export const useYearOutlooks = (rasis: (number | undefined)[], date: string, place: Town): Load<YearOutlook>[] =>
+  useWorks(rasis.map((rasi) => {
+    if (!rasi) return null;
+    const town = { lat: place.lat, lon: place.lon, tz: place.tz };
+    return { key: JSON.stringify(['year', rasi, date, town]), run: async () => { await initEngine(); return getEngine().yearOutlook({ rasi, date, place: town }); } };
+  }));
+
+/** Dasha timeline and transits for a saved person (needs birth details). */
+export const useFutureOutlook = (profile: Profile | undefined, from: string, years: number | null, place: Town): Load<FutureOutlook> =>
+  useWorks([years === null ? null : about('future', profile, [from, years], place, (person, town) => getEngine().futureOutlook({ person, from, years, place: town }))])[0]!;
+
+/** One Future period in detail (a year, a month, a chapter or a mahadasha). */
+export const useFutureDetail = (profile: Profile | undefined, start: string, end: string, place: Town): Load<FutureDetail> =>
+  useWorks([about('period', profile, [start, end], place, (person, town) => getEngine().futureDetail({ person, start, end, place: town }))])[0]!;

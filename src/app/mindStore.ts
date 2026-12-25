@@ -19,6 +19,8 @@ type State = {
   /** The route each answer was opened from, as "tab/rest". */
   from: Partial<Record<WorryKind, string>>;
   setFrom: (kind: WorryKind, route: string) => void;
+  /** Everyone was deleted: nothing asked about them stays. */
+  forget: () => void;
 };
 
 export const useMind = create<State>()((set) => ({
@@ -30,6 +32,7 @@ export const useMind = create<State>()((set) => ({
   setRasi: (id, rasi) => set((st) => ({ rasi: { ...st.rasi, [id]: rasi } })),
   from: {},
   setFrom: (kind, route) => set((st) => ({ from: { ...st.from, [kind]: route } })),
+  forget: () => set({ typed: null, rasi: {}, from: {} }),
 }));
 
 /** Where more than one rasi is open: the answer being looked at. It starts with the star the reader gave this name. */

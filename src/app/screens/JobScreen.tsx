@@ -1,251 +1,273 @@
-// Job (design/handoff JobTe / JobEn): dasha now, Guru/Shani/Rahu transits from janma rasi, best windows in the
-// next 90 days, joining days, hold-off days, free to-dos. All values from engine.jobOutlook.
+// Job (Design 3.0, boards Job-*): the day to apply first, the 90 days as a road, what can be done, and behind it the
+// dashas, the slow planets and the family. All values from engine.jobOutlook. The date that leads is the soonest one the
+// engine marks good; with none, the soonest there is, and the screen says so.
 import { useState } from 'react';
-import type { DashaSpan, JobOutlook, Name, TransitView } from '../../engine/api';
-import { buttonClass } from '../components/Button';
+import type { DashaSpan, JobOutlook } from '../../engine/api';
+import { AnswerBar, AnswerMini, AnswerOffline, AnswerSky, CalendarButton, CareLine, Disclaimer, Heading, More, Paper, Pill, Second, Span, Todos, usePersonSwitch } from '../components/Answer';
 import { Icon } from '../components/Icon';
-import { STATUS_ICON, StatusChip } from '../components/StatusChip';
-import { SubHeader } from '../components/SubHeader';
-import { TodoList, type TodoItem } from '../components/TodoList';
-import { WhyLink, WhySheet } from '../components/WhySheet';
-import { dayMonth, dayRange, monthYear, plusDays, todayIn, yearOf } from '../dates';
+import { Behind, Door, FamilyRows, Mark, markOf, NeedBirth, NoAnswer, OutlookHead, Rows, useWho, Waiting, WorryDoor, type Row } from '../components/Outlook';
+import o3 from '../components/Outlook.module.css';
+import { Road } from '../components/Road';
+import type { TodoItem } from '../components/TodoList';
+import { WhySheet } from '../components/WhySheet';
+import { dayMonth, dayRange, daysBetween, monthTitle, monthYear, plusDays, shortDayMonth, todayIn, weekdayName, yearOf } from '../dates';
 import { usePlace } from '../hooks/useDay';
-import { useJobOutlook, useNames } from '../hooks/useEngine';
-import { buildIcs, downloadIcs } from '../ics';
-import en from '../../content/en.json';
+import { useJobOutlooks, useNames } from '../hooks/useEngine';
+import { useStay } from '../hooks/useStay';
 import { useName, useT, type MessageKey } from '../i18n';
-import { placeName } from '../places';
+import { buildIcs, downloadIcs } from '../ics';
+import { firstTime } from '../mindStore';
+import { placeName, type Place } from '../places';
+import type { Profile } from '../profiles';
 import { hrefFor } from '../router';
 import { useSettings } from '../store/settings';
-import { windowLabel } from './muhurthamShared';
-import { PersonPicker, remedyItems, usePerson } from './OutlookShared';
+import { remedyItems } from './OutlookShared';
 import s from './Outlook.module.css';
 
 const DAYS = 90;
+const BACK = hrefFor('wishes');
+
+/** The window an answer leads with. */
+const leading = (o: JobOutlook) => o.windows.find((w) => w.status === 'good') ?? o.windows[0];
 
 export function JobScreen() {
   const t = useT();
-  const place = usePlace(useSettings((st) => st.homePlaceId));
-  const [people, person, pick] = usePerson((p) => !!p.birth);
-  const from = todayIn(place.tz);
-  const state = useJobOutlook(person, from, DAYS, place);
-  return (
-    <div className={s.screen}>
-      <SubHeader title={t('job.title')} backHref={hrefFor('wishes')} />
-      <main className={s.main} id="main">
-        {people.length ? <PersonPicker people={people} selected={person} onPick={pick} /> : (
-          <div className={`${s.card} ${s.pad}`}>
-            <p className={s.text}>{t('job.needsBirth')}</p>
-            <a className={buttonClass('secondary')} href={hrefFor('family', 'new')}>{t('family.addBirth')}</a>
-          </div>
-        )}
-        {state.status === 'loading' ? <p className={s.status} role="status">{t('today.calculating')}</p> : null}
-        {state.status === 'error' ? <p className={s.status} role="alert">—</p> : null}
-        {state.status === 'ready' && person ? <Outlook o={state.data} timeKnown={!!person.birth?.timeKnown} name={person.name} from={from} place={place} /> : null}
-        <p className={s.disclaimer}>{t('disclaimer.body')}</p>
-      </main>
-    </div>
-  );
-}
-
-type Sheet = null | 'dasha' | 'transit' | 'windows' | 'days';
-
-function Outlook({ o, timeKnown, name: personName, from, place }: { /** false: the time is what is missing; true: the birthplace is. */ timeKnown: boolean; o: JobOutlook; name: string; from: string; place: import('../places').Place }) {
-  const t = useT();
   const name = useName();
-  const lang = useSettings((st) => st.lang);
   const names = useNames();
-  const [sheet, setSheet] = useState<Sheet>(null);
-  const nak = names ? name(names.nakshatras[o.person.nakshatra - 1]!) : '';
-  const rasiC = names ? name(names.rasisCompound[o.person.rasi - 1]!) : '';
-  const rasi = (n: number) => (names ? name(names.rasis[n - 1]!) : String(n));
-  const d = o.dasha;
-  const lord = (x: DashaSpan) => name(x.name);
-
-  const head = o.status === 'good' ? t('job.head.good') : d.nextMaha ? t('job.head.mixedSoon') : t('job.head.mixed');
-  const body = d.nextMaha
-    ? t('job.body.change', { lord: lord(d.current), next: lord(d.nextMaha), date: monthYear(d.nextMaha.start.date, lang) })
-    : t('job.body.steady', { lord: lord(d.current), antar: lord(d.currentAntar), date: monthYear(d.currentAntar.end.date, lang) });
-
-  // Mahadasha bar: two before the current one, two after.
-  const ci = d.mahadashas.findIndex((m) => m.lord === d.current.lord && m.start.jdUt === d.current.start.jdUt);
-  const shown = d.mahadashas.slice(Math.max(0, ci - 2), ci + 3);
-  const nowJd = Date.now() / 86_400_000 + 2440587.5;
-  const bar = (spans: DashaSpan[], current: DashaSpan, short: boolean) => {
-    const a = spans[0]!.start.jdUt, z = spans[spans.length - 1]!.end.jdUt;
-    const pct = (jd: number) => `${(((jd - a) / (z - a)) * 100).toFixed(2)}%`;
-    return (
-      <div className={s.bar} aria-hidden="true">
-        {spans.map((x, i) => (
-          <span key={i} style={{ width: pct(a + (x.end.jdUt - x.start.jdUt)) }}
-            className={[s.seg, x.start.jdUt === current.start.jdUt ? s.segOn : x.end.jdUt <= current.start.jdUt ? s.segPast : ''].join(' ')}>
-            {short ? name(x.short) : ''}
-          </span>
-        ))}
-        <span className={s.marker} style={{ left: pct(Math.min(z, Math.max(a, nowJd))) }} />
-      </div>
-    );
-  };
-  const ticks = (spans: DashaSpan[], marks: string[]) => (
-    <div className={s.ticks} aria-hidden="true">
-      {marks.map((m, i) => {
-        const a = spans[0]!.start.jdUt, z = spans[spans.length - 1]!.end.jdUt;
-        const jd = i === 0 ? a : i === marks.length - 1 ? z : d.current.end.jdUt;
-        return <span key={i} style={{ left: `${(((jd - a) / (z - a)) * 100).toFixed(2)}%` }}>{m}</span>;
-      })}
-    </div>
-  );
-  const ai = d.antardashas.findIndex((x) => x.start.jdUt === d.currentAntar.start.jdUt);
-  const prevAntar = ai > 0 ? d.antardashas[ai - 1] : undefined;
-  const range = (x: DashaSpan) => `${monthYear(x.start.date, lang)} – ${monthYear(x.end.date, lang)}`;
-  const meaningLord = d.nextMaha ?? d.current;
-
-  // To-dos come from the engine (outlook.json job.todos); remedies after the first to-do, as in the design.
-  const KEYS = new Set(Object.keys(en));
-  const todoItem = ({ id }: { id: string }): TodoItem => ({
-    id,
-    text: t(`${id}.text` as MessageKey, { date: dayMonth(o.windows[0]?.start ?? plusDays(from, 7), lang) }),
-    when: KEYS.has(`${id}.when`) ? t(`${id}.when` as MessageKey) : undefined,
-    free: true,
+  const place = usePlace(useSettings((st) => st.homePlaceId));
+  const { people, who, all, loaded, pick } = useWho((p) => !!p.birth);
+  const from = todayIn(place.tz);
+  const [state] = useJobOutlooks([who], from, DAYS, place);
+  const rasi = (p: Profile | undefined) => (names && p?.derived?.rasi ? name(names.rasis[p.derived.rasi - 1]!) : undefined);
+  const { chip, list } = usePersonSwitch({
+    testId: 'outlook-person', onPick: pick, current: who && { id: who.id, name: who.name, sub: rasi(who) },
+    people: people.map((p) => ({ id: p.id, name: p.name, sub: rasi(p) })),
   });
-  const [firstTodo, ...restTodos] = o.todos.map(todoItem);
-  const todos: TodoItem[] = [...(firstTodo ? [firstTodo] : []), ...remedyItems(o.remedies, lang), ...restTodos];
-
-  const exportAll = () => {
-    const ics = buildIcs([
-      ...o.windows.map((w) => ({ uid: `job-${w.start}@astroz`, title: t('job.icsWindow'), allDay: { start: w.start, end: w.end }, description: t('ics.description') })),
-      ...o.joining.map((w) => ({ uid: `join-${w.date}@astroz`, title: t('event.job.muhurtham'), start: w.start.jdUt, end: w.end.jdUt, location: placeName(place, lang), description: t('ics.description') })),
-    ]);
-    downloadIcs(ics, 'astroz-job.ics');
-  };
-
+  if (loaded && !who) {
+    return <NeedBirth tone="job" title={t('job.title')} ask={t('job.ask')} gives={[t('need.job1'), t('need.job2'), t('need.job3')]} back={BACK} saved={all[0]} />;
+  }
+  const bar = <AnswerBar title={t('job.title')} backHref={BACK} testId="outlook-title">{chip}</AnswerBar>;
   return (
     <>
-      <p className={s.sub} data-testid="job-sub">{t('job.sub', { name: personName, nakshatra: nak, rasi: rasiC })}</p>
-
-      <section className={s.hero} aria-labelledby="job-head" data-testid="job-hero">
-        <StatusChip status={o.status} />
-        <h2 className={s.heroTitle} id="job-head">{head}</h2>
-        <p className={s.text}>{body}</p>
-        {o.approximate ? <p className={s.note}>{t(timeKnown ? 'approx' : 'job.approx')}</p> : null}
-        <WhyLink label={t('match.why')} onClick={() => setSheet('dasha')} />
-      </section>
-
-      <section className={`${s.card} ${s.pad}`} aria-labelledby="dasha-h" data-testid="dashas">
-        <div>
-          <h2 className={s.h2} id="dasha-h">{t('job.dashas')}</h2>
-          <p className={s.sub}>{t('job.dashasSub', { nakshatra: nak })}</p>
-        </div>
-        <span className={s.label}>{t('job.mahadasha')}</span>
-        {bar(shown, d.current, true)}
-        {ticks(shown, [yearOf(shown[0]!.start.date), yearOf(d.current.end.date), yearOf(shown[shown.length - 1]!.end.date)])}
-        <span className={s.label}>{t('job.antarIn', { lord: lord(d.current) })}</span>
-        {bar(d.antardashas, d.currentAntar, false)}
-        {ticks(d.antardashas, [yearOf(d.current.start.date), yearOf(d.current.end.date)])}
-        <div className={s.rows}>
-          {prevAntar ? <DRow label={t('job.antarRow', { maha: lord(d.current), antar: lord(prevAntar) })} when={range(prevAntar)} /> : null}
-          <DRow now label={t('job.antarRow', { maha: lord(d.current), antar: lord(d.currentAntar) })} when={range(d.currentAntar)} />
-          {d.nextAntar ? (
-            <DRow label={d.nextAntar.start.jdUt >= d.current.end.jdUt - 1e-6
-              ? t('job.antarNext', { maha: lord(d.nextMaha ?? d.nextAntar), antar: lord(d.nextAntar) })
-              : t('job.antarRow', { maha: lord(d.current), antar: lord(d.nextAntar) })} when={range(d.nextAntar)} />
-          ) : null}
-        </div>
-        <p className={s.meaning}><Icon name="lotus" size={18} /><span>{t('dasha.lasts', { lord: lord(meaningLord), years: String(meaningLord.years), meaning: t(`dasha.meaning.${meaningLord.lord}` as MessageKey) })}</span></p>
-      </section>
-
-      <section className={s.section} aria-labelledby="tr-h">
-        <div>
-          <h2 className={s.h2} id="tr-h">{t('job.transits')}</h2>
-          <p className={s.sub}>{t('job.transitsSub', { rasi: rasiC })}</p>
-        </div>
-        {o.transits.map((tr) => <Transit key={tr.planet} tr={tr} rasi={rasi} onWhy={() => setSheet('transit')} />)}
-      </section>
-
-      <section className={s.section} aria-labelledby="win-h">
-        <div>
-          <h2 className={s.h2} id="win-h">{t('job.windows', { days: String(DAYS) })}</h2>
-          <p className={s.cat}>{t('job.windowsSub')}</p>
-        </div>
-        <div className={`${s.card} ${s.list}`} data-testid="job-windows">
-          {o.windows.length ? o.windows.map((w, i) => {
-            const good = (w.reasons.find((r) => r.ruleId === 'job.transits')?.values.good as number) ?? 0;
-            const taraGood = w.reasons.find((r) => r.ruleId === 'job.tarabalam')?.values.status === 'good';
-            return (
-              <div key={w.start} className={`${s.wrow} ${i === 0 ? s.wrowTop : ''}`} data-testid="job-window">
-                <div className={s.wHead}><span className={s.wDate}>{dayRange(w.start, w.end, lang)}</span><StatusChip status={w.status} /></div>
-                <span>{t('job.windowLabel')}</span>
-                <span className={s.note}>{taraGood ? `${t('mhr.tara.all')} · ` : ''}{t('job.windowNote', { good: String(good) })}</span>
-              </div>
-            );
-          }) : <div className={s.wrow}><span className={s.note}>{t('job.noWindows')}</span></div>}
-          <div className={s.wFoot}><WhyLink label={t('job.whyTimes')} onClick={() => setSheet('windows')} /></div>
-        </div>
-
-        <p className={s.cat}>{t('job.joining')}</p>
-        <div className={`${s.card} ${s.list}`} data-testid="job-joining">
-          {o.joining.map((w, i) => (
-            <div key={w.date} className={`${s.wrow} ${i === 0 ? s.wrowTop : ''}`} data-testid="join-day">
-              <div className={s.wHead}><span className={s.wDate}>{dayMonth(w.date, lang)}, {name(w.panchanga.vara.name)}</span><StatusChip status={w.status} /></div>
-              <span>{t('job.joinDay', { time: windowLabel(w) })}</span>
-              <span className={s.note}>{t('job.joinSub', { vara: name(w.panchanga.vara.name), nakshatra: name(w.panchanga.nakshatra.name) })}</span>
-            </div>
-          ))}
-          {o.holdOff.map((h) => (
-            <div key={h.start} className={s.wrow} data-testid="hold-off">
-              <div className={s.wHead}><span className={s.wDate}>{dayRange(h.start, h.end, lang)}</span><StatusChip status="mixed" /></div>
-              <span>{t('job.holdOff')}</span>
-              <span className={s.note}>{t('job.holdOffNote')}</span>
-            </div>
-          ))}
-          <div className={s.wFoot}><WhyLink label={t('job.whyDays')} onClick={() => setSheet('days')} /></div>
-        </div>
-      </section>
-
-      <TodoList title={t('match.todos')} items={todos} freeLabel={t('free')} />
-      <button type="button" className={buttonClass('primary', true)} onClick={exportAll}><Icon name="calendar" size={20} />{t('job.calendar')}</button>
-
-      {sheet ? (
-        <WhySheet title={sheet === 'dasha' ? t('job.dashas') : sheet === 'transit' ? t('job.transits') : sheet === 'windows' ? t('job.whyTimes') : t('job.whyDays')}
-          kicker={t('why.kicker')} closeLabel={t('form.close')} method={t('job.method')} onClose={() => setSheet(null)}
-          factors={[
-            { label: t('job.mahadasha'), value: `${lord(d.current)} · ${lord(d.currentAntar)}` },
-            ...o.transits.map((tr) => ({ label: t('job.transitTitle', { planet: name(tr.name) }), value: t('job.transitWhere', { rasi: rasi(tr.rasi), house: String(tr.house) }), status: tr.status })),
-          ]} />
-      ) : null}
+      {state?.status === 'ready' && who ? <Answered key={who.id} o={state.data} who={who} people={people} from={from} place={place} bar={bar} onPick={pick} />
+        : state?.status === 'error' ? <NoAnswer tone="job" bar={bar} />
+          : <Waiting tone="job" bar={bar} lead={t('job.best')} title={t('job.windows', { days: String(DAYS) })} groups={[{ label: t('job.windowsSub'), rows: 3 }, { label: t('job.joining'), rows: 2 }]} />}
+      {list}
     </>
   );
 }
 
-function DRow({ label, when, now }: { label: string; when: string; now?: boolean }) {
-  const t = useT();
-  return (
-    <div className={`${s.drow} ${now ? s.drowNow : ''}`} data-testid={now ? 'antar-now' : 'antar-row'}>
-      <span className={s.drowName}>{label}</span>
-      <span className={s.drowSide}>{now ? <span className={s.nowTag}>{t('job.now')}</span> : null}<span className="az-times">{when}</span></span>
-    </div>
-  );
-}
+type AnsweredProps = { o: JobOutlook; who: Profile; people: Profile[]; from: string; place: Place; bar: React.ReactNode; onPick: (id: string) => void };
 
-function Transit({ tr, rasi, onWhy }: { tr: TransitView; rasi: (n: number) => string; onWhy: () => void }) {
+function Answered({ o, who, people, from, place, bar, onPick }: AnsweredProps) {
   const t = useT();
   const name = useName();
   const lang = useSettings((st) => st.lang);
-  const short = (n: Name) => (lang === 'te' ? Array.from(n.te ?? n.en)[0] : n.en.slice(0, 2));
-  return (
-    <article className={`${s.card} ${s.transit}`} data-testid="transit">
-      <div className={s.tHead}>
-        <span className={s.avatar} aria-hidden="true">{short(tr.name)}</span>
-        <span className={s.tName}>{t('job.transitTitle', { planet: name(tr.name) })}<span className={s.tSub}>{t('job.transitWhere', { rasi: rasi(tr.rasi), house: String(tr.house) })}</span></span>
-      </div>
-      <div><StatusChip status={tr.status} /></div>
-      <h3 className={s.h3}>{t(`gochara.${tr.planet}.${tr.status === 'good' ? 'good' : 'mixed'}` as MessageKey)}</h3>
-      <p className={s.text}>{t(`gochara.${tr.planet}.${tr.status === 'good' ? 'good' : 'mixed'}.body` as MessageKey)}</p>
-      {tr.phase ? <p className={s.meaning}><Icon name={STATUS_ICON.mixed} size={18} /><span>{t(`gochara.saturn.${tr.phase}` as MessageKey)}</span></p> : null}
-      <div className={s.tFoot}>
-        <span>{tr.until ? t('job.until', { date: monthYear(tr.until.date, lang) }) : ''}</span>
-        <WhyLink label={t('match.why')} onClick={onWhy} />
-      </div>
-    </article>
+  const names = useNames();
+  const [stay, setStay] = useStay('job', { open: [] as string[] }, true);
+  const [why, setWhy] = useState(false);
+  const [first] = useState(() => firstTime(`job|${who.id}`));
+  const rasi = (n: number, compound?: boolean) => (names ? name((compound ? names.rasisCompound : names.rasis)[n - 1]!) : String(n));
+  const d = o.dasha;
+  const lord = (x: DashaSpan) => name(x.name);
+  const w = leading(o);
+
+  /** "in 3 days", said on its own or after a weekday. */
+  const inDays = (date: string, after?: boolean) => {
+    const n = daysBetween(from, date);
+    const words = n <= 0 ? t('nav.today') : n === 1 ? t('plan.tomorrow') : t('plan.inDays', { n: String(n) });
+    return after ? words.charAt(0).toLowerCase() + words.slice(1) : words;
+  };
+  const when = (a: string, b: string) => (a === b ? `${weekdayName(a, lang)} · ${inDays(a, true)}` : inDays(a));
+
+  const kicker = o.status === 'good' ? t('job.head.good') : d.nextMaha ? t('job.head.mixedSoon') : t('job.head.mixed');
+  const long = (date: string) => monthTitle(date.slice(0, 7), lang);
+  const dasha = d.nextMaha
+    ? t('job.body.change', { lord: lord(d.current), next: lord(d.nextMaha), date: long(d.nextMaha.start.date) })
+    : `${t('job.antarNext', { maha: lord(d.current), antar: lord(d.currentAntar) })}, ${t('today.until', { time: long(d.currentAntar.end.date) })}.`;
+
+  const windowRows = o.windows.map((x): Row => ({ key: x.start, mark: <Mark status={x.status} />, title: dayRange(x.start, x.end, lang), side: when(x.start, x.end) }));
+  // Days to join and days to hold off from joining, in the order they come. A stretch that is running already is first,
+  // by the day it ends.
+  const joinRows = [
+    ...o.joining.map((x) => ({
+      at: x.date,
+      row: { key: x.date, mark: <Mark status={x.status} />, title: dayMonth(x.date, lang), side: when(x.date, x.date), note: <><span className="az-times">{x.start.time.slice(0, 5)} – {x.end.time.slice(0, 5)}</span> · {name(x.panchanga.nakshatra.name)}</> } satisfies Row,
+    })),
+    ...o.holdOff.map((h) => ({
+      at: h.start,
+      row: {
+        key: `hold-${h.start}`, mark: <Mark status="mixed" />, title: h.start <= from ? t('today.until', { time: dayMonth(h.end, lang) }) : dayRange(h.start, h.end, lang),
+        side: h.start <= from ? '' : inDays(h.start), note: <><span data-testid="hold-off">{t('job.holdOff')}</span>. {t('job.holdOffNote')}</>,
+      } satisfies Row,
+    })),
+  ].sort((x, y) => (x.at < y.at ? -1 : 1)).map((x) => x.row);
+
+  // A to-do that needs a date is given only when there is one.
+  const todos = o.todos.filter(({ id }) => (id === 'todo.resume' ? o.windows.length : id === 'todo.joinBlessings' ? o.joining.length : true))
+    .map(({ id }): TodoItem => ({ id, text: t(`${id}.text` as MessageKey, { date: dayMonth(o.windows[0]?.start ?? from, lang) }), free: true }));
+  // The remedies name their own weekday.
+  const remedies = remedyItems(o.remedies, lang).map(({ when: _, ...r }) => r);
+  const things = o.windows.length ? [...todos.slice(0, 1), ...remedies, ...todos.slice(1)] : [...remedies, ...todos];
+
+  const exportAll = () => {
+    const ics = buildIcs([
+      ...o.windows.map((x) => ({ uid: `job-${x.start}@astroz`, title: t('job.icsWindow'), allDay: { start: x.start, end: x.end }, description: t('ics.description') })),
+      ...o.joining.map((x) => ({ uid: `join-${x.date}@astroz`, title: t('event.job.muhurtham'), start: x.start.jdUt, end: x.end.jdUt, location: placeName(place, lang), description: t('ics.description') })),
+    ]);
+    downloadIcs(ics, 'astroz-job.ics');
+  };
+
+  const single = o.windows.filter((x) => x.start === x.end), spans = o.windows.filter((x) => x.start !== x.end);
+  const road = (
+    <Road calm draw={first} wide={lang === 'te'} from={plusDays(from, -8)} to={plusDays(from, DAYS + 4)} now={from} hereLabel={t('worry.here')}
+      dots={single.map((x) => ({ at: x.start, good: x.status === 'good' }))} lit={spans.map((x) => ({ start: x.start, end: x.end, hollow: x.status !== 'good' }))} rings={o.joining.map((x) => x.date)}
+      tags={[...(w ? [w.start] : []), ...o.joining.map((x) => x.date)].map((at) => ({ at, text: shortDayMonth(at, lang) }))}
+      label={`${t('job.windows', { days: String(DAYS) })}: ${o.windows.map((x) => dayRange(x.start, x.end, lang)).join(', ') || t('job.noWindows')}. ${o.joining.length ? `${t('job.joining')}: ${o.joining.map((x) => dayMonth(x.date, lang)).join(', ')}` : ''}`} />
   );
+
+  return (
+    <main className={o3.screen} id="main">
+      <AnswerSky tone="job">
+        {bar}
+        <AnswerOffline />
+        {o.approximate ? <Pill>{t(who.birth?.timeKnown ? 'approx' : 'family.approxTimeUnknown')}</Pill> : null}
+        {w ? (
+          <OutlookHead kicker={kicker} stamp={markOf(w.status)} reading={o.status} land={first} long={w.start !== w.end}
+            lead={t(w.status === 'good' ? (w.start === w.end ? 'job.next' : 'job.nextDays') : w.start === w.end ? 'job.best' : 'job.bestDays')}
+            date={dayRange(w.start, w.end, lang)} line={when(w.start, w.end)} support={dasha} />
+        ) : <OutlookHead kicker={kicker} stamp={markOf(o.status)} land={first} lead={t('job.noWindows')} support={dasha} />}
+        <div className={o3.road}>{road}</div>
+      </AnswerSky>
+      <AnswerMini title={t('job.title')} who={who.name} backHref={BACK} after="outlook-answer" />
+      <Paper>
+        <section aria-labelledby="wd">
+          <Heading id="wd">{t('job.windows', { days: String(DAYS) })}</Heading>
+          {w ? (
+            <>
+              {w.status === 'good' ? null : <p className={s.text} data-testid="none-good">{t('job.noneGood')}</p>}
+              <h3 className={o3.label}>{t('job.windowsSub')}</h3>
+              <Rows rows={windowRows} label={t('job.windowsSub')} testId="job-windows" />
+            </>
+          ) : (
+            <>
+              <p className={`${s.text} ${s.after}`}>{t('job.none.p')}</p>
+              <Second href={hrefFor('today')} testId="none-today"><Icon name="sunrise" size={20} />{t('job.none.today')}</Second>
+            </>
+          )}
+          {joinRows.length ? <><h3 className={o3.label}>{t('job.joining')}</h3><Rows rows={joinRows} label={t('job.joining')} testId="job-joining" /></> : null}
+          <div className={s.whyRow}><More onClick={() => setWhy(true)} testId="why">{t('job.whyTimes')}</More></div>
+        </section>
+        <section className={s.do} aria-labelledby="dd" data-testid="outlook-todos">
+          <Heading id="dd">{t('worry.do')}</Heading>
+          <Todos items={things} />
+          <CareLine />
+        </section>
+        <Behind open={stay.open} onChange={(open) => setStay({ open })} items={[
+          { id: 'dasha', icon: 'nakshatram', title: t('job.dashas'), line: t('job.antarNext', { maha: lord(d.current), antar: lord(d.currentAntar) }), body: () => <Dashas o={o} timeKnown={!!who.birth?.timeKnown} /> },
+          { id: 'transits', icon: 'sunrise', title: t('job.transits'), line: t('job.transitsSub', { rasi: rasi(o.person.rasi, true) }), body: () => <Transits o={o} who={who} rasi={rasi} /> },
+          ...(people.length > 1 ? [{ id: 'family', icon: 'family' as const, title: t('worry.family'), line: t('job.family'), body: () => <Family people={people} active={who.id} from={from} place={place} onPick={onPick} /> }] : []),
+        ]} />
+        <section className={s.last} aria-label={t('job.calendar')}>
+          {o.windows.length || o.joining.length ? <CalendarButton testId="outlook-calendar" label={t('job.calendar')} onClick={exportAll} /> : null}
+          <Disclaimer />
+        </section>
+      </Paper>
+      {why ? (
+        <WhySheet title={t('job.whyTimes')} kicker={t('why.kicker')} closeLabel={t('form.close')} method={t('job.method')} onClose={() => setWhy(false)}
+          factors={[
+            ...o.windows.map((x) => {
+              const good = x.reasons.find((r) => r.ruleId === 'job.transits')?.values.good as number | undefined;
+              const tara = x.reasons.find((r) => r.ruleId === 'job.tarabalam')?.values.status === 'good';
+              return { label: dayRange(x.start, x.end, lang), value: `${tara ? `${t('mhr.tara.all')} · ` : ''}${t('job.windowNote', { good: String(good ?? 0) })}`, status: x.status };
+            }),
+            { label: t('job.mahadasha'), value: `${lord(d.current)} · ${lord(d.currentAntar)}` },
+            ...o.transits.map((tr) => ({ label: t('job.transitTitle', { planet: name(tr.name) }), value: t('job.transitWhere', { rasi: rasi(tr.rasi), house: String(tr.house) }), status: tr.status })),
+          ]} />
+      ) : null}
+    </main>
+  );
+}
+
+/** Two bars, the great periods and the periods inside the one running now, then where the person stands in them. */
+function Dashas({ o, timeKnown }: { o: JobOutlook; /** false: the time is what is missing; true: the birthplace is. */ timeKnown: boolean }) {
+  const t = useT();
+  const name = useName();
+  const lang = useSettings((st) => st.lang);
+  const d = o.dasha;
+  const lord = (x: DashaSpan) => name(x.name);
+  const at = d.mahadashas.findIndex((m) => m.start.jdUt === d.current.start.jdUt);
+  const shown = d.mahadashas.slice(Math.max(0, at - 2), at + 3);
+  const span = (x: DashaSpan) => <Span from={monthYear(x.start.date, lang)} to={monthYear(x.end.date, lang)} />;
+  const bar = (spans: DashaSpan[], now: DashaSpan, words: boolean) => {
+    const all = spans[spans.length - 1]!.end.jdUt - spans[0]!.start.jdUt;
+    return (
+      <div aria-hidden="true">
+        <div className={s.bar} data-words={words || undefined}>
+          {spans.map((x) => (
+            <span key={x.start.jdUt} style={{ width: `${((100 * (x.end.jdUt - x.start.jdUt)) / all).toFixed(2)}%` }} data-state={x.start.jdUt === now.start.jdUt ? 'here' : x.end.jdUt <= now.start.jdUt ? 'passed' : undefined}>{words ? name(x.short) : ''}</span>
+          ))}
+        </div>
+        <div className={s.years}><span>{yearOf(spans[0]!.start.date)}</span><span>{yearOf(spans[spans.length - 1]!.end.date)}</span></div>
+      </div>
+    );
+  };
+  const next = d.nextAntar, told = d.nextMaha ?? d.current;
+  return (
+    <>
+      <h4 className={s.barName}>{t('job.mahadasha')}</h4>
+      {bar(shown, d.current, true)}
+      <h4 className={s.barName}>{t('job.antarIn', { lord: lord(d.current) })}</h4>
+      {bar(d.antardashas, d.currentAntar, false)}
+      <div className={s.after}>
+        <Rows label={t('job.dashas')} testId="dasha-rows" rows={[
+          { key: 'now', here: true, mark: <Dot on />, title: t('job.antarRow', { maha: lord(d.current), antar: lord(d.currentAntar) }), note: span(d.currentAntar), side: t('job.now') },
+          ...(next ? [{
+            key: 'next', mark: <Dot />, note: span(next),
+            title: next.start.jdUt >= d.current.end.jdUt - 1e-6 ? t('job.antarNext', { maha: lord(d.nextMaha ?? next), antar: lord(next) }) : t('job.antarRow', { maha: lord(d.current), antar: lord(next) }),
+          }] : []),
+        ]} />
+      </div>
+      <p className={s.told}>{t('dasha.lasts', { lord: lord(told), years: String(told.years), meaning: t(`dasha.meaning.${told.lord}` as MessageKey) })}</p>
+      {o.approximate ? <p className={s.note}>{t(timeKnown ? 'approx' : 'job.approx')}</p> : null}
+      <Door href={hrefFor('future')} testId="to-future">{t('job.toFuture')}</Door>
+    </>
+  );
+}
+const Dot = ({ on }: { on?: boolean }) => (
+  <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7" fill={on ? 'var(--az-ink)' : 'none'} stroke="var(--az-ink)" strokeWidth="1.8" />{on ? <circle cx="10" cy="10" r="2.6" fill="var(--az-bg)" /> : null}</svg>
+);
+
+/** Guru, Shani and Rahu now, each with its house and how long it stays. A slow stretch is stated as a house and never by its name. */
+function Transits({ o, who, rasi }: { o: JobOutlook; who: Profile; rasi: (n: number) => string }) {
+  const t = useT();
+  const name = useName();
+  const lang = useSettings((st) => st.lang);
+  return (
+    <ul className={s.transits} data-testid="outlook-transits">
+      {o.transits.map((tr) => (
+        <li key={tr.planet}>
+          <div className={s.planet}><span className={o3.mark}><Mark status={tr.status} /></span><b>{t('job.transitTitle', { planet: name(tr.name) })}</b><span>{tr.until ? t('today.until', { time: monthYear(tr.until.date, lang) }) : ''}</span></div>
+          <p className={s.note}>{t('job.transitWhere', { rasi: rasi(tr.rasi), house: String(tr.house) })}</p>
+          <p className={s.told}>{t(`gochara.${tr.planet}.${markOf(tr.status)}` as MessageKey)}</p>
+          {tr.planet === 'rahu' ? null : <WorryDoor planet={tr.planet} person={who} />}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** The best days for each person, the soonest first; worked out when this part is opened. */
+function Family({ people, active, from, place, onPick }: { people: Profile[]; active: string; from: string; place: Place; onPick: (id: string) => void }) {
+  const t = useT();
+  const lang = useSettings((st) => st.lang);
+  const all = useJobOutlooks(people, from, DAYS, place);
+  if (all.some((x) => x.status === 'loading')) return <p className={s.text} role="status">{t('today.calculating')}</p>;
+  const rows = people.flatMap((person, k) => {
+    const x = all[k]!;
+    if (x.status !== 'ready') return [];
+    const w = leading(x.data);
+    return [{ at: w?.start ?? '9999', person, text: w ? dayRange(w.start, w.end, lang) : t('job.noWindows'), status: w?.status ?? x.data.status, approximate: x.data.approximate }];
+  }).sort((x, y) => (x.at < y.at ? -1 : x.at > y.at ? 1 : 0));
+  return <FamilyRows rows={rows} active={active} onPick={onPick} />;
 }

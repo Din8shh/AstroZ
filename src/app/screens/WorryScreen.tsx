@@ -227,18 +227,18 @@ function RoadOf({ a, kind, name, today, draw, quiet }: { a: WorryAnswer; kind: W
     const back = (a.state === 'with' ? a.returns! : a.date!).date;
     const far = plusDays(back, 180), usual = plusDays(today, 656);
     return <Road from={plusDays(today, -80)} to={far > usual ? far : usual} now={today} hereLabel={here} label={`${t('worry.road')}. ${here}`} draw={draw} wide={wide}
-      lit={a.stretches.map((x) => ({ start: x.start.date, end: x.end.date })).filter((x) => x.start < (far > usual ? far : usual))} diya={a.state === 'with'} tag={{ at: back, text: D({ date: back }) }} />;
+      lit={a.stretches.map((x) => ({ start: x.start.date, end: x.end.date })).filter((x) => x.start < (far > usual ? far : usual))} diya={a.state === 'with'} tags={[{ at: back, text: D({ date: back }) }]} />;
   }
   if (a.run) {
     // The third and fourth beads: the first day of parts 2 and 3, and the last day of all.
     const starts = a.ledger.map((r) => r.pieces[0]?.start.date).filter((d): d is string => !!d);
     const end = a.run.end.date;
     return <Road calm from={plusDays(a.run.start.date, -200)} to={plusDays(end, 240)} now={today} walked={a.run.start.date} beads={[...starts, end]} hereLabel={here} draw={draw} wide={wide}
-      tag={{ at: end, text: D(a.run.end) }} label={t('worry.shani.roadLabel', { name, n: String(a.part) })} />;
+      tags={[{ at: end, text: D(a.run.end) }]} label={t('worry.shani.roadLabel', { name, n: String(a.part) })} />;
   }
   const next = quiet ? undefined : a.next?.date;
   return <Road calm from={plusDays(today, -350)} to={next ? plusDays(next, 330) : plusDays(today, 2350)} now={today} hereLabel={here} label={t('worry.road')} wide={wide}
-    beads={next ? [next] : []} tag={next ? { at: next, text: t('worry.shani.next', { date: D({ date: next }) }) } : undefined} />;
+    beads={next ? [next] : []} tags={next ? [{ at: next, text: t('worry.shani.next', { date: D({ date: next }) }) }] : []} />;
 }
 
 /** Everyone, one line each, the soonest change first. Elinati Shani's rows are words only: not being in it is no verdict. */

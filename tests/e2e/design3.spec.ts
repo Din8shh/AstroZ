@@ -564,7 +564,7 @@ test.describe('Wave C · the long view, the family and the doors', () => {
 test.describe('Wave D · Job, Money and Future', () => {
   const SCREENS = [['wishes/job', 'outlook-date'], ['wishes/income', 'inc-numbers'], ['future', 'outlook-date']] as const;
   for (const [route, answer] of SCREENS) {
-    test.fixme(`#/${route}: the answer is above the fold and the folded page is at most 1,700 px`, async ({ page }) => {
+    test(`#/${route}: the answer is above the fold and the folded page is at most 1,700 px`, async ({ page }) => {
       await page.setViewportSize({ width: 390, height: 844 });
       await page.clock.setFixedTime(at('13:13'));
       await household(page);
@@ -576,7 +576,7 @@ test.describe('Wave D · Job, Money and Future', () => {
       expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThanOrEqual(1700);
     });
 
-    test.fixme(`#/${route}: Sade sati is not named, with every fold open`, async ({ page }) => {
+    test(`#/${route}: Sade sati is not named, with every fold open`, async ({ page }) => {
       await household(page);
       await page.goto(`./#/${route}`);
       await expect(page.getByTestId(answer)).toBeVisible({ timeout: 15_000 });
@@ -585,7 +585,7 @@ test.describe('Wave D · Job, Money and Future', () => {
     });
   }
 
-  test.fixme('Job: the days on the sample date, and a worry door that asks and does not answer', async ({ page }) => {
+  test('Job: the days on the sample date, and a worry door that asks and does not answer', async ({ page }) => {
     await page.clock.setFixedTime(at('13:13'));
     await household(page);
     await page.goto('./#/wishes/job');
@@ -597,7 +597,7 @@ test.describe('Wave D · Job, Money and Future', () => {
     await expect(page.getByTestId('door-worry')).toHaveCount(2);
   });
 
-  test.fixme('Job: leads with the soonest Good window, and the stamp is that date’s own mark', async ({ page }) => {
+  test('Job: leads with the soonest Good window, and the stamp is that date’s own mark', async ({ page }) => {
     await page.clock.setFixedTime(at('13:13'));
     await household(page, 'Amma');
     await page.goto('./#/wishes/job');
@@ -608,7 +608,7 @@ test.describe('Wave D · Job, Money and Future', () => {
     await expect(page.getByTestId('job-windows').getByRole('listitem').first()).toContainText('29 – 30 January');
   });
 
-  test.fixme('Future: a good stretch gives the count and does not claim support', async ({ page }) => {
+  test('Future: a good stretch gives the count and does not claim support', async ({ page }) => {
     await page.clock.setFixedTime(at('13:13'));
     await household(page);
     await page.goto('./#/future');
@@ -617,7 +617,7 @@ test.describe('Wave D · Job, Money and Future', () => {
     for (const row of await good.all()) await expect(row).toContainText('2 of 3 transits good');
   });
 
-  test.fixme('approximate: said on Job and Future without a birth time, not on Money', async ({ page }) => {
+  test('approximate: said on Job and Future without a birth time, not on Money', async ({ page }) => {
     await household(page, 'Amma');
     for (const [route, n] of [['wishes/job', 1], ['future', 1], ['wishes/income', 0]] as const) {
       await page.goto(`./#/${route}`);
@@ -626,7 +626,7 @@ test.describe('Wave D · Job, Money and Future', () => {
     }
   });
 
-  test.fixme('Money: a year without its table still shows the months and says what is missing', async ({ page }) => {
+  test('Money: a year without its table still shows the months and says what is missing', async ({ page }) => {
     await page.clock.setFixedTime(at('10:00', '2027-04-10'));
     await household(page);
     await page.goto('./#/wishes/income');
@@ -635,7 +635,7 @@ test.describe('Wave D · Job, Money and Future', () => {
     await expect(page.getByTestId('month').first()).toBeVisible();
   });
 
-  test.fixme('Future: three scales, one row for now, a new mahadasha has its own row', async ({ page }) => {
+  test('Future: three scales, one row for now, a new mahadasha has its own row', async ({ page }) => {
     await page.clock.setFixedTime(at('13:13'));
     await household(page);
     await page.goto('./#/future');
@@ -650,8 +650,56 @@ test.describe('Wave D · Job, Money and Future', () => {
     await expect(rows.locator('[data-kind="turn"]')).toHaveCount(1);
   });
 
+  test('Job: with no window in the 90 days it says so and offers Today', async ({ page }) => {
+    // None of 102 births tried gives this, so the engine's answer is emptied on its way to the screen.
+    await page.addInitScript(() => {
+      const add = Worker.prototype.addEventListener;
+      Worker.prototype.addEventListener = function (this: Worker, type: string, fn: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions) {
+        add.call(this, type, type !== 'message' ? fn : (e: Event) => {
+          const value = (e as MessageEvent).data?.value;
+          if (value?.windows && value.holdOff) Object.assign(value, { windows: [], joining: [], holdOff: [] });
+          (fn as EventListener)(e);
+        }, options);
+      } as typeof add;
+    });
+    await page.clock.setFixedTime(at('13:13'));
+    await household(page);
+    await page.goto('./#/wishes/job');
+    await expect(page.getByTestId('outlook-answer')).toContainText('No clear stretch in these days', { timeout: 15_000 });
+    await expect(page.getByTestId('outlook-date')).toHaveCount(0);
+    await expect(page.getByTestId('job-windows')).toHaveCount(0);
+    await expect(page.getByTestId('outlook-calendar')).toHaveCount(0);
+    await expect(page.getByTestId('outlook-todos')).not.toContainText(/résumé|joining day/);
+    await page.getByTestId('none-today').click();
+    await expect(page).toHaveURL(/#\/today$/);
+  });
+
+  test('Future: going back returns to the same scale, folds and place on the page', async ({ page }) => {
+    await page.clock.setFixedTime(at('13:13'));
+    await household(page);
+    await page.goto('./#/future');
+    await page.getByTestId('future-scale').getByRole('radio', { name: '3 years' }).check({ force: true });
+    await page.locator('[data-fold="months"]').click();
+    const may = page.getByTestId('future-month').filter({ hasText: 'May' }).first();
+    await may.scrollIntoViewIfNeeded();
+    const top = (await may.boundingBox())!.y;
+    await may.click();
+    await expect(page.getByTestId('outlook-date')).toHaveText('May 2027', { timeout: 15_000 });
+    // The number of good days is the number marked on the calendar and listed under it.
+    const said = Number((await page.getByTestId('outlook-answer').innerText()).match(/(\d+) good days/)![1]);
+    await expect(page.getByTestId('month-grid').locator('[data-good]')).toHaveCount(said);
+    await expect(page.getByTestId('fd-gooddays').getByRole('listitem')).toHaveCount(said);
+    await page.getByTestId('fd-next').click();
+    await expect(page.getByTestId('outlook-date')).toHaveText('June 2027', { timeout: 15_000 });
+    await page.getByRole('link', { name: 'Back' }).first().click();
+    await expect(page).toHaveURL(/#\/future$/);
+    await expect(page.getByTestId('future-scale').getByRole('radio', { name: '3 years' })).toBeChecked();
+    await expect(page.locator('[data-fold="months"]')).toHaveAttribute('aria-expanded', 'true');
+    await expect.poll(async () => Math.abs((await may.boundingBox())!.y - top)).toBeLessThan(3);
+  });
+
   for (const route of ['wishes/job', 'wishes/income', 'future']) {
-    test.fixme(`#/${route}: with nobody saved there is one question and one button`, async ({ page }) => {
+    test(`#/${route}: with nobody saved there is one question and one button`, async ({ page }) => {
       await firstRun(page);
       await page.goto(`./#/${route}`);
       await expect(page.getByTestId('need-add')).toHaveCount(1);

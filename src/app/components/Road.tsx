@@ -1,6 +1,8 @@
 // The road (Design 3.0, boards Guru-*, Shani-*): the time around now, drawn by hand from left to right in the sky of an
 // answer. A stretch that is with the person is a solid gold line, time between is dotted, the part of Elinati Shani
-// already walked is cream. The bead is now. It draws itself once; dates and words come from the screen.
+// already walked is cream. The bead is now. Single days are dots: full where the day is marked good, hollow where it is
+// mixed, ringed where it is a day to join or the start of a new mahadasha. It draws itself once; dates and words come
+// from the screen.
 import s from './Road.module.css';
 
 /** The hand-drawn line, in the drawing's 390 px width. */
@@ -20,12 +22,17 @@ type Props = {
   from: string;
   to: string;
   now: string;
-  /** Solid gold stretches. */
-  lit?: { start: string; end: string }[];
+  /** Gold stretches: solid, or hollow where the stretch is mixed. */
+  lit?: { start: string; end: string; hollow?: boolean }[];
   /** Walked since this date, up to now. */
   walked?: string | undefined;
   beads?: string[];
-  tag?: RoadTag | undefined;
+  /** Days of their own. */
+  dots?: { at: string; good: boolean }[];
+  /** Days that stand out from the others. */
+  rings?: string[];
+  /** Dates above the road, the most important first. One that would touch another is left out. */
+  tags?: RoadTag[];
   hereLabel: string;
   /** What the drawing says, for a reader who cannot see it. */
   label: string;
@@ -39,22 +46,28 @@ type Props = {
   wide?: boolean;
 };
 
-export function Road({ from, to, now, lit = [], walked, beads = [], tag, hereLabel, label, diya, calm, draw, wide }: Props) {
+export function Road({ from, to, now, lit = [], walked, beads = [], dots = [], rings = [], tags = [], hereLabel, label, diya, calm, draw, wide }: Props) {
   const at = (d: string) => 22 + (346 * (ms(d) - ms(from))) / (ms(to) - ms(from));
   const x = at(now);
+  const half = (text: string) => (text.length * (wide ? 9 : 7.4)) / 2 + 6;
+  const centre = (px: number, text: string) => Math.max(half(text), Math.min(390 - half(text), px));
   // A date right above the bead makes room for its glow.
-  const words = (px: number, text: string, up: boolean) => {
-    const half = (text.length * (wide ? 9 : 7.4)) / 2 + 6;
-    return <text className={s.tag} x={Math.max(half, Math.min(390 - half, px)).toFixed(1)} y={(up ? y(px) - (Math.abs(px - x) < 40 ? 23 : 18) : y(px) + 31).toFixed(1)} textAnchor="middle">{text}</text>;
-  };
+  const words = (px: number, text: string, up: boolean) => (
+    <text key={`${text}${up}`} className={s.tag} x={centre(px, text).toFixed(1)} y={(up ? y(px) - (Math.abs(px - x) < 40 ? 23 : 18) : y(px) + 31).toFixed(1)} textAnchor="middle">{text}</text>
+  );
+  const shown = tags.reduce<RoadTag[]>((ok, g) => (at(g.at) < 0 || at(g.at) > 390 || ok.some((o) => Math.abs(centre(at(o.at), o.text) - centre(at(g.at), g.text)) < half(o.text) + half(g.text)) ? ok : [...ok, g]), []);
   const drawn = draw ? s.draw : undefined;
   return (
     <svg className={s.road} viewBox="0 0 390 96" role="img" aria-label={label} data-testid="road">
       <path d={WHOLE} className={s.bed} />
       <path d={WHOLE} className={s.between} />
-      {lit.map((r) => <path key={r.start} pathLength={1} className={`${s.lit} ${drawn ?? ''}`} d={line(Math.max(-8, at(r.start)), Math.min(398, at(r.end)))} />)}
+      {lit.map((r) => {
+        const d = line(Math.max(-8, at(r.start)), Math.min(398, at(r.end)));
+        return r.hollow ? <g key={r.start}><path className={s.rim} d={d} /><path className={s.core} d={d} /></g> : <path key={r.start} pathLength={1} className={`${s.lit} ${drawn ?? ''}`} d={d} />;
+      })}
       {walked ? <path pathLength={1} className={`${s.walked} ${drawn ?? ''}`} d={line(at(walked), x)} /> : null}
       {beads.map((d) => <circle key={d} className={s.bead} data-passed={d < now || undefined} cx={at(d).toFixed(1)} cy={y(at(d)).toFixed(1)} r="5" />)}
+      {rings.map((d) => <g key={d} transform={`translate(${at(d).toFixed(1)} ${y(at(d)).toFixed(1)})`}><circle className={s.ring} r="7" /><circle className={s.pip} r="2.4" /></g>)}
       {diya ? (
         <g transform={`translate(${x.toFixed(1)} ${(y(x) - 27).toFixed(1)})`} data-diya>
           <circle className={draw ? `${s.glow} ${s.light}` : s.glow} r="15" cy="-4" />
@@ -67,8 +80,9 @@ export function Road({ from, to, now, lit = [], walked, beads = [], tag, hereLab
         <circle className={s.here} r="8.5" />
         <circle className={s.dot} r="3.2" />
       </g>
+      {dots.map((d) => <circle key={d.at} className={s.day} data-good={d.good || undefined} cx={at(d.at).toFixed(1)} cy={y(at(d.at)).toFixed(1)} r="4.2" />)}
       {words(x, hereLabel, false)}
-      {tag ? words(at(tag.at), tag.text, true) : null}
+      {shown.map((g) => words(at(g.at), g.text, true))}
     </svg>
   );
 }

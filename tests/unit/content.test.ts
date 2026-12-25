@@ -22,7 +22,7 @@ describe('content catalogs', () => {
   });
 
   it('Telugu strings are not left in English (except brand-neutral keys)', () => {
-    const latinOnly = new Set(['lang.en', '$source', ...LISTS, 'ask.date.use', 'reveal.titleOf', 'reveal.saved', 'exit.task', 'why.title', 'future.span', 'future.d.range', 'today.range', 'today.wheel.valueText', 'match.summary.and', 'kept.returns', 'mind.pick', 'worry.if', 'worry.fromName', 'mh.joined']); // why.title is a pure template: {koota} · {points}/{max}; match.summary.and is {a}, {b} (the board's Telugu joins with a comma); the Design 3.0 ones are a bare {name}, {date}, {rasi} or {task}
+    const latinOnly = new Set(['lang.en', '$source', ...LISTS, 'ask.date.use', 'reveal.titleOf', 'reveal.saved', 'exit.task', 'why.title', 'today.range', 'today.wheel.valueText', 'match.summary.and', 'kept.returns', 'mind.pick', 'worry.if', 'worry.fromName', 'mh.joined', 'inc.of']); // why.title is a pure template: {koota} · {points}/{max}; match.summary.and is {a}, {b} (the board's Telugu joins with a comma); the Design 3.0 ones are a bare {name}, {date}, {rasi} or {task}
     for (const [k, v] of Object.entries(te)) {
       if (latinOnly.has(k) || pending.has(k)) continue;
       expect(/[ఀ-౿]/.test(String(v)), `te.${k} has no Telugu script`).toBe(true);

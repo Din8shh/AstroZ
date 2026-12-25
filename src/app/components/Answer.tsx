@@ -16,15 +16,15 @@ import { VerdictStamp } from './VerdictStamp';
 import n from '../styles/night.module.css';
 import s from './Answer.module.css';
 
-export type SkyTone = 'guru' | 'shani';
-const STARS: Record<SkyTone, { seed: number; count: number }> = { guru: { seed: 17, count: 46 }, shani: { seed: 29, count: 26 } };
-const QUIET = [[14, 4, 376, 330]] as const;
+export type SkyTone = 'guru' | 'shani' | 'job' | 'money' | 'future' | 'house';
+const STARS: Record<SkyTone, { seed: number; count: number }> = { guru: { seed: 17, count: 46 }, shani: { seed: 29, count: 26 }, job: { seed: 23, count: 34 }, money: { seed: 41, count: 34 }, future: { seed: 53, count: 34 }, house: { seed: 83, count: 34 } };
+const QUIET = [[14, 4, 376, 372]] as const;
 
 /** The top of an answer, in its own sky. */
 export function AnswerSky({ tone, children }: { tone: SkyTone; children: ReactNode }) {
   return (
     <section className={s.sky} data-tone={tone}>
-      <div className={s.stars} aria-hidden="true"><NightSky {...STARS[tone]} height={380} opacity={0.85} quiet={QUIET} /></div>
+      <div className={s.stars} aria-hidden="true"><NightSky {...STARS[tone]} height={400} opacity={0.85} quiet={QUIET} /></div>
       <div className={s.inner}>{children}</div>
     </section>
   );
@@ -160,8 +160,8 @@ export function Ledger({ rows, label }: { rows: LedgerLine[]; label: string }) {
 /** "26 Nov 2027 – 24 Jan 2028", breaking only before the second date. */
 export const Span = ({ from, to }: { from: string; to: string }) => <><span className={s.whole}>{from} –</span> <span className={s.whole}>{to}</span></>;
 
-/** Small things to do, each with a box to tick for oneself. Nothing is stored. */
-export function Todos({ items }: { items: TodoItem[] }) {
+/** Small things to do, each with a box to tick for oneself. Nothing is stored. `plain`: no remedy among them. */
+export function Todos({ items, plain }: { items: TodoItem[]; plain?: boolean }) {
   const t = useT();
   const [done, setDone] = useState<Record<string, boolean>>({});
   if (!items.length) return null;
@@ -179,7 +179,7 @@ export function Todos({ items }: { items: TodoItem[] }) {
           </li>
         ))}
       </ul>
-      {items.some((x) => x.free) ? <p className={s.fine}>{t('todo.safetyNote')}</p> : null}
+      {!plain && items.some((x) => x.free) ? <p className={s.fine}>{t('todo.safetyShort')}</p> : null}
     </>
   );
 }
@@ -199,9 +199,10 @@ export function CalendarButton({ label, onClick, testId }: { label: string; onCl
   return <button type="button" className={`${n.sec} ${s.second} ${s.calendar}`} data-testid={testId} onClick={onClick}><Icon name="calendar" size={20} />{label}</button>;
 }
 
-export function Disclaimer() {
+/** `before`: where the numbers come from, said first. */
+export function Disclaimer({ before }: { before?: string }) {
   const t = useT();
-  return <p className={s.disclaimer} data-testid="disclaimer">{t('disclaimer.body')} <a href={hrefFor('more', 'method')}>{t('settings.methodTitle')}</a></p>;
+  return <p className={s.disclaimer} data-testid="disclaimer">{before ? `${before}. ` : ''}{t('disclaimer.body')} <a href={hrefFor('more', 'method')}>{t('settings.methodTitle')}</a></p>;
 }
 
 /** The main thing to do next, in ink. */

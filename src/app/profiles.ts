@@ -3,7 +3,9 @@ import { create } from 'zustand';
 import { useAsk } from './askStore';
 import { useKept, type Kept } from './keptStore';
 import { useMatch } from './matchStore';
+import { useMind } from './mindStore';
 import { useMuhurtham } from './muhurthamStore';
+import { forgetWork } from './work';
 import { del, get, set } from 'idb-keyval';
 
 /** Stored relation (SPEC §5). The form's finer labels (son, mother…) come from relation + gender. */
@@ -84,10 +86,12 @@ export const useProfiles = create<State>()((setState, getState) => ({
   },
   deleteAll: async () => {
     setState({ profiles: [], activeId: null });
-    // Typed names and searches held in memory go too.
+    // Typed names, searches and answers held in memory go too.
+    forgetWork();
     useMatch.getState().reset();
     useMuhurtham.getState().clear();
     useAsk.getState().reset();
+    useMind.getState().forget();
     await useKept.getState().clear();
     try {
       await Promise.all([del(KEY), del(ACTIVE)]);

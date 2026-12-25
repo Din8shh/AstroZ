@@ -1,171 +1,179 @@
-// Income & expense (design/handoff IncomeTe / IncomeEn): the Ugadi year's aadayam, vyayam, rajapujyam and avamanam
-// for the janma rasi (tables/yearly), a month-by-month transit strip, money to-dos and free remedies.
-import { useState } from 'react';
+// Income & expense (Design 3.0, boards Money-*): the year's two numbers are the answer, aadayam and vyayam from the
+// panchangam table for the janma rasi, then the year as a road of months. All values from engine.yearOutlook.
+import { useState, type ReactNode } from 'react';
 import type { YearOutlook } from '../../engine/api';
-import { buttonClass } from '../components/Button';
-import { Icon } from '../components/Icon';
-import { STATUS_ICON, StatusChip } from '../components/StatusChip';
-import { SubHeader } from '../components/SubHeader';
-import { TodoList, type TodoItem } from '../components/TodoList';
-import { WhyLink, WhySheet } from '../components/WhySheet';
-import { monthYear, plusDays, todayIn, yearOf } from '../dates';
+import { AnswerBar, AnswerMini, AnswerOffline, AnswerSky, CalendarButton, CareLine, Disclaimer, Heading, More, Paper, Todos, usePersonSwitch } from '../components/Answer';
+import { Behind, FamilyRows, Mark, markOf, NeedBirth, NoAnswer, OutlookHead, Rows, useWho, Waiting } from '../components/Outlook';
+import o3 from '../components/Outlook.module.css';
+import { Road } from '../components/Road';
+import { WhySheet } from '../components/WhySheet';
+import { longDate, plusDays, shortDayMonth, shortMonth, todayIn, yearOf } from '../dates';
 import { usePlace } from '../hooks/useDay';
-import { useNames, useYearOutlook } from '../hooks/useEngine';
-import { buildIcs, downloadIcs } from '../ics';
-import en from '../../content/en.json';
+import { useYearOutlooks } from '../hooks/useEngine';
+import { useStay } from '../hooks/useStay';
 import { useName, useT, type MessageKey } from '../i18n';
+import { buildIcs, downloadIcs } from '../ics';
+import { firstTime } from '../mindStore';
+import type { Place } from '../places';
+import type { Profile } from '../profiles';
 import { hrefFor } from '../router';
 import { useSettings } from '../store/settings';
-import { PersonPicker, remedyItems, usePerson } from './OutlookShared';
+import { remedyItems } from './OutlookShared';
 import s from './Outlook.module.css';
+
+const BACK = hrefFor('wishes');
+type Month = YearOutlook['months'][number];
 
 export function IncomeScreen() {
   const t = useT();
-  const name = useName();
-  const names = useNames();
   const place = usePlace(useSettings((st) => st.homePlaceId));
-  const [people, person, pick] = usePerson((p) => !!p.derived?.rasi);
+  const { people, who, all, loaded, pick } = useWho((p) => !!p.derived?.rasi);
   const date = todayIn(place.tz);
-  const state = useYearOutlook(person?.derived?.rasi, date, place);
-  const rasiSub = (rasi?: number) => (rasi && names ? t('inc.rasiChip', { rasi: name(names.rasisCompound[rasi - 1]!) }) : '');
+  const [state] = useYearOutlooks([who?.derived?.rasi], date, place);
+  const { chip, list } = usePersonSwitch({ testId: 'outlook-person', onPick: pick, current: who && { id: who.id, name: who.name }, people: people.map((p) => ({ id: p.id, name: p.name })) });
+  if (loaded && !who) {
+    return <NeedBirth tone="money" title={t('inc.title')} ask={t('inc.ask')} gives={[`${t('inc.aadayam')} · ${t('inc.vyayam')}`, t('inc.months'), t('inc.remedies')]} back={BACK} saved={all[0]} />;
+  }
+  const bar = <AnswerBar title={t('inc.title')} backHref={BACK} testId="outlook-title">{chip}</AnswerBar>;
   return (
-    <div className={s.screen}>
-      <SubHeader title={t('inc.title')} backHref={hrefFor('wishes')} />
-      <main className={s.main} id="main">
-        {state.status === 'ready' ? (
-          <p className={s.sub} data-testid="inc-sub">{t('inc.sub', { samvatsara: name(state.data.samvatsara.name), y1: yearOf(state.data.ugadi.start), y2: yearOf(state.data.ugadi.end) })}</p>
-        ) : null}
-        {people.length ? <PersonPicker people={people} selected={person} onPick={pick} sub={(p) => rasiSub(p.derived?.rasi)} /> : (
-          <div className={`${s.card} ${s.pad}`}>
-            <p className={s.text}>{t('job.needsBirth')}</p>
-            <a className={buttonClass('secondary')} href={hrefFor('family', 'new')}>{t('family.addBirth')}</a>
-          </div>
-        )}
-        <p className={s.note}>{t('inc.source')}</p>
-        {state.status === 'loading' ? <p className={s.status} role="status">{t('today.calculating')}</p> : null}
-        {state.status === 'error' ? <p className={s.status} role="alert">—</p> : null}
-        {state.status === 'ready' ? <Year y={state.data} date={date} /> : null}
-        <p className={s.disclaimer}>{t('disclaimer.body')}</p>
-      </main>
-    </div>
+    <>
+      {state?.status === 'ready' && who ? <Year key={who.id} y={state.data} who={who} people={people} date={date} place={place} bar={bar} onPick={pick} />
+        : state?.status === 'error' ? <NoAnswer tone="money" bar={bar} />
+          : <Waiting tone="money" bar={bar} lead={t('inc.reads')} title={t('inc.reads')} groups={[{ rows: 2 }]} />}
+      {list}
+    </>
   );
 }
 
-function Gauge({ value, max, tone, label, sub, note }: { value: number; max: number; tone: 'good' | 'mixed'; label: string; sub: string; note: string }) {
-  // A half-ring: the filled part is value / max.
-  const r = 44, c = Math.PI * r, f = Math.max(0, Math.min(1, value / max));
-  const color = tone === 'good' ? 'var(--az-leaf)' : 'var(--az-caution)';
-  return (
-    <div className={`${s.card} ${s.gauge}`} data-testid="gauge">
-      <svg width="120" height="70" viewBox="0 0 120 70" aria-hidden="true">
-        <path d="M 16 62 A 44 44 0 0 1 104 62" fill="none" stroke="var(--az-turmeric-soft)" strokeWidth="14" strokeLinecap="butt" />
-        <path d="M 16 62 A 44 44 0 0 1 104 62" fill="none" stroke={color} strokeWidth="14" strokeDasharray={`${(c * f).toFixed(1)} ${c.toFixed(1)}`} />
-      </svg>
-      <span className={s.gaugeNum}>{value}<small>/{max}</small></span>
-      <span className={s.gaugeName}>{label}</span>
-      <span className={s.note}>{sub}</span>
-      <span className={s.note} style={{ color: 'var(--az-ink)' }}>{note}</span>
-    </div>
-  );
+/** Months in a row the engine marks good, as stretches of the road. */
+function goodStretches(y: YearOutlook) {
+  const out: { start: string; end: string }[] = [];
+  y.months.forEach((m, i) => {
+    if (m.status !== 'good') return;
+    const end = y.months[i + 1]?.start ?? y.ugadi.end;
+    const last = out[out.length - 1];
+    if (last?.end === m.start) last.end = end; else out.push({ start: m.start, end });
+  });
+  return out;
 }
 
-function Year({ y, date }: { y: YearOutlook; date: string }) {
+type YearProps = { y: YearOutlook; who: Profile; people: Profile[]; date: string; place: Place; bar: ReactNode; onPick: (id: string) => void };
+
+function Year({ y, who, people, date, place, bar, onPick }: YearProps) {
   const t = useT();
   const name = useName();
   const lang = useSettings((st) => st.lang);
+  const [stay, setStay] = useStay('income', { open: [] as string[] }, true);
   const [why, setWhy] = useState(false);
-  const tb = y.table;
-  const pct = (v: number, max: number) => `${Math.round((v / max) * 100)}%`;
-  const masaName = (m: YearOutlook['months'][number]) => (m.masa.adhika ? t('inc.adhika', { masa: name(m.masa.name) }) : name(m.masa.name));
-  const ahead = y.months.slice(y.current, y.current + 4);
-
-  // To-dos from the engine (outlook.json income.todos).
-  const KEYS = new Set(Object.keys(en));
-  const todos: TodoItem[] = y.todos.map(({ id }) => ({
-    id, text: t(`${id}.text` as MessageKey), when: KEYS.has(`${id}.when`) ? t(`${id}.when` as MessageKey) : undefined, free: true,
-  }));
+  const [first] = useState(() => firstTime(`income|${who.id}`));
+  const tb = y.table, k = markOf(y.status);
+  const masa = (m: Month) => (m.masa.adhika ? t('inc.adhika', { masa: name(m.masa.name) }) : name(m.masa.name));
+  const good = goodStretches(y), ahead = good.find((g) => g.start > date);
+  const now = y.months[y.current]!;
 
   const fridayReminder = () => {
-    // Next Friday from today (civil date), 18:00 local is not needed: an all-day weekly reminder.
+    // Next Friday from today (civil date): an all-day weekly reminder.
     const dow = new Date(`${date}T00:00:00Z`).getUTCDay(); // 0 Sun … 5 Fri
-    const first = plusDays(date, (5 - dow + 7) % 7);
-    downloadIcs(buildIcs({ uid: `friday-saving-${first}@astroz`, title: t('inc.icsSaving'), allDay: { start: first, end: first }, rrule: 'FREQ=WEEKLY;BYDAY=FR', description: t('ics.description') }), 'astroz-friday-saving.ics');
+    const friday = plusDays(date, (5 - dow + 7) % 7);
+    downloadIcs(buildIcs({ uid: `friday-saving-${friday}@astroz`, title: t('inc.icsSaving'), allDay: { start: friday, end: friday }, rrule: 'FREQ=WEEKLY;BYDAY=FR', description: t('ics.description') }), 'astroz-friday-saving.ics');
   };
 
-  return (
+  // The houses of the slow planets from this month on, one line for each change.
+  const houses = (m: Month) => { const h = (p: string) => String(m.transits.find((x) => x.planet === p)!.house); return t('inc.monthTransits', { g: h('jupiter'), s: h('saturn'), r: h('rahu') }); };
+  const changes = y.months.slice(y.current).filter((m, i, list) => !i || houses(m) !== houses(list[i - 1]!));
+  const months = (
     <>
-      {tb ? (
-        <section className={`${s.card} ${s.bars}`} aria-label={t('inc.aadayam')} data-testid="inc-bars">
-          <div className={s.barRow}>
-            <div className={s.barHead}><span><b>{t('inc.aadayam')}</b><small>{t('inc.aadayamSub')}</small></span><span className={`${s.num} ${s.numIn}`} data-testid="aadayam">{tb.aadayam}</span></div>
-            <div className={s.track}><div className={s.fillIn} style={{ width: pct(tb.aadayam, tb.scale.aadayam) }} /></div>
+      <div className={s.months} data-testid="months">
+        {y.months.map((m, i) => (
+          <div key={`${m.masa.number}-${m.masa.adhika}`} data-testid="month" aria-current={i === y.current ? 'date' : undefined}>
+            <span className={o3.mark} aria-hidden="true"><Mark status={m.status} /></span>
+            <span><b>{masa(m)}</b><small>{t(`status.${markOf(m.status)}`)} · {i === y.current ? t('inc.now') : shortMonth(m.start, lang)}</small></span>
           </div>
-          <div className={s.barRow}>
-            <div className={s.barHead}><span><b>{t('inc.vyayam')}</b><small>{t('inc.vyayamSub')}</small></span><span className={`${s.num} ${s.numOut}`} data-testid="vyayam">{tb.vyayam}</span></div>
-            <div className={s.track}><div className={s.fillOut} style={{ width: pct(tb.vyayam, tb.scale.vyayam) }} /></div>
-            <div className={s.scale}><span>0</span><span>{tb.scale.vyayam}</span></div>
-          </div>
-          <div><StatusChip status={y.status} label={t(`inc.chip.${y.status === 'good' ? 'good' : 'mixed'}`)} /></div>
-          <p className={s.text}>{t(`inc.body.${y.status === 'good' ? 'good' : 'mixed'}`)}</p>
-          <WhyLink label={t('inc.whyNumbers')} onClick={() => setWhy(true)} />
-        </section>
-      ) : (
-        <section className={s.missing} data-testid="inc-missing">
-          <p className={s.text}>{t('inc.missing')}</p>
-        </section>
-      )}
-
-      {tb ? (
-        <div className={s.gauges}>
-          <Gauge value={tb.rajapujyam} max={tb.scale.rajapujyam} tone="good" label={t('inc.rajapujyam')} sub={t('inc.rajapujyamSub')}
-            note={tb.honour === 'good' ? t('inc.rajapujyamNote') : t('inc.rajapujyamLow')} />
-          <Gauge value={tb.avamanam} max={tb.scale.avamanam} tone="mixed" label={t('inc.avamanam')} sub={t('inc.avamanamSub')}
-            note={tb.honour === 'good' ? t('inc.avamanamNote') : t('inc.avamanamHigh')} />
-        </div>
-      ) : null}
-
-      <section className={s.section} aria-labelledby="months-h">
-        <div>
-          <h2 className={s.h2} id="months-h">{t('inc.months')}</h2>
-          <p className={s.sub}>{t('inc.monthsSub')}</p>
-        </div>
-        <div className={s.grid} data-testid="months">
-          {y.months.map((m, i) => (
-            <div key={`${m.masa.number}-${m.masa.adhika}`} data-testid="month" aria-current={i === y.current ? 'date' : undefined}
-              className={[s.month, i > y.current ? s.monthFuture : '', i === y.current ? s.monthNow : ''].join(' ')}>
-              <span className={s.monthName}>{masaName(m)}</span>
-              <span className={m.status === 'good' ? s.mGood : s.mMixed}><Icon name={STATUS_ICON[m.status]} size={18} />{t(`status.${m.status}`)}</span>
-              {i === y.current ? <span className={s.nowTag}>{t('inc.now')}</span> : null}
-            </div>
-          ))}
-        </div>
-        <div className={`${s.card} ${s.list}`}>
-          {ahead.map((m) => {
-            const h = (p: string) => String(m.transits.find((x) => x.planet === p)!.house);
-            return (
-              <div key={`${m.masa.number}-${m.masa.adhika}`} className={s.wrow} data-testid="month-detail">
-                <div className={s.wHead}><span className={s.wDate}>{masaName(m)} · {monthYear(m.start, lang)}</span><StatusChip status={m.status} /></div>
-                <span className={s.note}>{t('inc.monthTransits', { g: h('jupiter'), s: h('saturn'), r: h('rahu') })}</span>
-              </div>
-            );
-          })}
-          <div className={s.wFoot}><WhyLink label={t('match.why')} onClick={() => setWhy(true)} /></div>
-        </div>
-      </section>
-
-      <TodoList title={t('inc.moneyTodos')} items={todos} freeLabel={t('free')} />
-      <TodoList title={t('inc.remedies')} items={remedyItems(y.remedies, lang)} freeLabel={t('free')} />
-      <button type="button" className={buttonClass('primary', true)} onClick={fridayReminder}><Icon name="calendar" size={20} />{t('inc.remind')}</button>
-
-      {why ? (
-        <WhySheet title={t('inc.whyNumbers')} kicker={t('why.kicker')} closeLabel={t('form.close')} method={t('inc.method')} onClose={() => setWhy(false)}
-          factors={tb ? [
-            { label: t('inc.aadayam'), value: `${tb.aadayam}/${tb.scale.aadayam}` },
-            { label: t('inc.vyayam'), value: `${tb.vyayam}/${tb.scale.vyayam}` },
-            { label: t('inc.rajapujyam'), value: `${tb.rajapujyam}/${tb.scale.rajapujyam}` },
-            { label: t('inc.avamanam'), value: `${tb.avamanam}/${tb.scale.avamanam}` },
-          ] : []} />
-      ) : null}
+        ))}
+      </div>
+      <ul className={s.houses}>{changes.map((m) => <li key={m.start} data-testid="month-detail">{masa(m)}: {houses(m)}</li>)}</ul>
     </>
+  );
+  const free = remedyItems(y.remedies, lang).map(({ when: _, ...r }) => r);
+
+  return (
+    <main className={o3.screen} id="main">
+      <AnswerSky tone="money">
+        {bar}
+        <AnswerOffline />
+        <OutlookHead tall kicker={t('inc.sub', { samvatsara: name(y.samvatsara.name), y1: yearOf(y.ugadi.start), y2: yearOf(y.ugadi.end) })}
+          stamp={tb ? k : undefined} land={first} lead={tb ? t(`inc.chip.${k}`) : t('inc.missing.h')} support={tb ? undefined : t('inc.missing')} />
+        {tb ? (
+          <>
+            <div className={s.numbers} data-testid="inc-numbers">
+              <Measure n={tb.aadayam} of={tb.scale.aadayam} name={t('inc.aadayam')} sub={t('inc.aadayamSub')} testId="aadayam" />
+              <Measure n={tb.vyayam} of={tb.scale.vyayam} name={t('inc.vyayam')} sub={t('inc.vyayamSub')} testId="vyayam" out />
+            </div>
+            <p className={o3.line} data-testid="outlook-date">{t('inc.until', { time: longDate(y.ugadi.end, lang) })}</p>
+          </>
+        ) : null}
+        <div className={o3.road}>
+          <Road calm draw={first} wide={lang === 'te'} from={plusDays(y.ugadi.start, -18)} to={plusDays(y.ugadi.end, 21)} now={date} hereLabel={t('worry.here')} lit={good} beads={[y.ugadi.start, y.ugadi.end]}
+            tags={ahead ? [{ at: ahead.start, text: shortDayMonth(ahead.start, lang) }] : []} label={`${t('inc.months')}. ${y.months.map((m) => `${masa(m)}: ${t(`status.${markOf(m.status)}`)}`).join(', ')}`} />
+        </div>
+      </AnswerSky>
+      <AnswerMini title={t('inc.title')} who={who.name} backHref={BACK} after="outlook-answer" />
+      <Paper>
+        {tb ? (
+          <section aria-labelledby="ys">
+            <Heading id="ys">{t('inc.reads')}</Heading>
+            <p className={`${s.text} ${s.after}`}>{t(`inc.body.${k}`)}</p>
+            <Rows ruled label={t('inc.whyNumbers')} testId="inc-ledger" rows={[
+              { key: 'r', mark: <b className={s.numeral}>{tb.rajapujyam}</b>, title: t('inc.rajapujyam'), note: t(tb.honour === 'good' ? 'inc.rajapujyamNote' : 'inc.rajapujyamLow'), side: t('inc.of', { n: String(tb.scale.rajapujyam) }) },
+              { key: 'a', mark: <b className={s.numeral}>{tb.avamanam}</b>, title: t('inc.avamanam'), note: t(tb.honour === 'good' ? 'inc.avamanamNote' : 'inc.avamanamHigh'), side: t('inc.of', { n: String(tb.scale.avamanam) }) },
+            ]} />
+            <div className={s.whyRow}><More onClick={() => setWhy(true)} testId="why">{t('inc.whyNumbers')}</More></div>
+          </section>
+        ) : <section aria-labelledby="mm"><div className={o3.gap}><Heading id="mm">{t('inc.months')}</Heading></div>{months}</section>}
+        <section className={s.do} aria-labelledby="dd" data-testid="outlook-todos">
+          <Heading id="dd">{t('worry.do')}</Heading>
+          <Todos plain items={y.todos.map(({ id }) => ({ id, text: t(`${id}.text` as MessageKey), free: true }))} />
+          <CareLine />
+        </section>
+        <Behind open={stay.open} onChange={(open) => setStay({ open })} items={[
+          ...(tb ? [{ id: 'months', icon: 'calendar' as const, title: t('inc.months'), line: `${t('inc.now')}: ${masa(now)} · ${t(`status.${markOf(now.status)}`)}`, body: () => months }] : []),
+          { id: 'remedies', icon: 'diya', title: t('inc.remedies'), line: t('inc.remLine', { n: String(free.length) }), body: () => <Todos items={free} /> },
+          ...(tb && people.length > 1 ? [{ id: 'family', icon: 'family' as const, title: t('worry.family'), line: people.map((p) => p.name).join(', '), body: () => <Family people={people} active={who.id} date={date} place={place} onPick={onPick} /> }] : []),
+        ]} />
+        <section className={s.last} aria-label={t('inc.remind')}>
+          <CalendarButton testId="outlook-calendar" label={t('inc.remind')} onClick={fridayReminder} />
+          <Disclaimer before={t('inc.source')} />
+        </section>
+      </Paper>
+      {why && tb ? (
+        <WhySheet title={t('inc.whyNumbers')} kicker={t('why.kicker')} closeLabel={t('form.close')} method={t('inc.method')} onClose={() => setWhy(false)}
+          factors={(['aadayam', 'vyayam', 'rajapujyam', 'avamanam'] as const).map((x) => ({ label: t(`inc.${x}`), value: `${tb[x]}/${tb.scale[x]}` }))} />
+      ) : null}
+    </main>
+  );
+}
+
+/** A number of the year, large, and its size in small rounds. */
+function Measure({ n, of, name, sub, testId, out }: { n: number; of: number; name: string; sub: string; testId: string; out?: boolean }) {
+  return (
+    <div className={s.measure} data-out={out || undefined}>
+      <b data-testid={testId}>{n}</b>
+      <div>
+        <p><b>{name}</b> · {sub}</p>
+        <svg viewBox={`0 0 ${of * 18} 14`} style={{ maxWidth: of * 18 }} aria-hidden="true">{Array.from({ length: of }, (_, i) => <circle key={i} cx={i * 18 + 8} cy="7" r="5.4" data-on={i < n || undefined} />)}</svg>
+      </div>
+    </div>
+  );
+}
+
+function Family({ people, active, date, place, onPick }: { people: Profile[]; active: string; date: string; place: Place; onPick: (id: string) => void }) {
+  const t = useT();
+  const all = useYearOutlooks(people.map((p) => p.derived?.rasi), date, place);
+  if (all.some((x) => x.status === 'loading')) return <p className={s.text} role="status">{t('today.calculating')}</p>;
+  return (
+    <FamilyRows active={active} onPick={onPick} rows={people.flatMap((person, k) => {
+      const x = all[k]!;
+      return x.status === 'ready' && x.data.table ? [{ person, text: `${t('inc.aadayam')} ${x.data.table.aadayam} · ${t('inc.vyayam')} ${x.data.table.vyayam}`, status: x.data.status }] : [];
+    })} />
   );
 }

@@ -1,0 +1,72 @@
+/* What Job, Money and Future add to the answer form (boards Job-*, Money-*, Future-*). Sizes follow --az-scale. */
+.screen { display: flex; flex: 1; flex-direction: column; }
+.tabBar { display: flex; align-items: center; justify-content: space-between; gap: 10px; height: 64px; font-size: calc(16px * var(--az-scale)); font-weight: 600; line-height: 1.25; }
+
+.head { position: relative; }
+.kicker { margin: 0; font-size: calc(15px * var(--az-scale)); font-weight: 600; line-height: 1.35; text-wrap: balance; }
+.head[data-stamped] > .kicker, .head[data-stamped] .lead { padding-right: 92px; }
+.h1 { margin: 0; font-family: var(--az-font-display); font-weight: var(--fw-display); }
+.kicker + .h1 { margin-top: 4px; }
+.lead { display: flex; align-items: flex-end; min-height: 34px; font-size: calc(21px * var(--az-scale-q)); line-height: 1.28; text-wrap: balance; }
+.lead[data-tall] { min-height: 58px; }
+.date { display: block; font-family: var(--az-font-numerals); font-weight: 600; font-size: min(calc(var(--az-answer-date) * var(--az-scale-q)), 11.6vw); line-height: 1.22; letter-spacing: -0.4px; white-space: nowrap; }
+.date[data-long] { font-size: min(calc(var(--az-answer-date) * var(--az-scale-q)), 10.2vw); }
+:global(.az-te) .date { font-size: min(calc(var(--az-answer-date) * var(--az-scale-q)), 10.4vw); }
+:global(.az-te) .date[data-long] { font-size: min(calc(var(--az-answer-date) * var(--az-scale-q)), 9.2vw); }
+.date[data-small] { font-size: min(calc(34px * var(--az-scale-q)), 8.6vw); line-height: 1.25; letter-spacing: -0.3px; }
+:global(.az-te) .date[data-small] { font-size: min(calc(34px * var(--az-scale-q)), 7.4vw); }
+.line { margin: 2px 0 0; font-size: calc(16px * var(--az-scale)); font-weight: 600; line-height: 1.4; }
+.support { margin: 3px 0 0; font-size: calc(15px * var(--az-scale)); line-height: 1.45; opacity: 0.94; text-wrap: pretty; }
+.road { margin: 4px -20px 0; }
+
+.rows { padding: 0; list-style: none; }
+.rows li { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; align-items: center; gap: 4px 9px; min-height: 46px; margin: 0 -8px; padding: 5px 8px; }
+.rows li + li { border-top: 1px dashed var(--az-line-strong); }
+.rows li[aria-current] { background: var(--az-turmeric-soft); }
+.rows[data-ruled] { border-top: 1.5px solid var(--az-ink); border-bottom: 1.5px solid var(--az-ink); }
+.mark { flex: none; line-height: 0; }
+.words { min-width: 0; font-size: calc(15px * var(--az-scale)); line-height: 1.4; }
+.words b { font-weight: 600; }
+.words > span { display: block; font-size: calc(13px * var(--az-scale)); line-height: 1.4; color: var(--az-ink-muted); }
+.side { font-size: calc(13px * var(--az-scale)); line-height: 1.3; color: var(--az-ink-muted); text-align: right; }
+.label { padding: 7px 0 3px; font-size: calc(14px * var(--az-scale)); font-weight: 600; line-height: 1.35; }
+
+.gap { margin-bottom: 6px; }
+.fold { border-top: 1px solid var(--az-line); }
+.fold:last-child { border-bottom: 1px solid var(--az-line); }
+.fold button[aria-expanded] { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 7px 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.fold button[aria-expanded] > svg { flex: none; color: var(--az-ink-muted); transition: transform 200ms var(--az-ease-out); }
+.fold button[aria-expanded='true'] > svg { transform: rotate(180deg); }
+.icon { display: flex; flex: none; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 50%; background: var(--az-turmeric-soft); }
+.foldWords { flex: 1; min-width: 0; }
+.foldWords b { display: block; font-size: calc(16px * var(--az-scale)); font-weight: 600; line-height: 1.35; }
+.foldWords > span { display: block; font-size: calc(13px * var(--az-scale)); font-weight: 400; line-height: 1.4; color: var(--az-ink-muted); }
+.body { padding: 4px 0 16px; animation: global(az-fade) 200ms ease-out; }
+.door { display: inline-flex; align-items: center; gap: 3px; min-height: 44px; color: var(--az-ink); font-size: calc(14px * var(--az-scale)); font-weight: 600; line-height: 1.3; text-decoration: none; }
+.door > span { text-decoration: underline; text-underline-offset: 4px; }
+.door svg { flex: none; }
+.showMore { width: 100%; margin-top: 10px; background: var(--az-surface); border-color: var(--az-line-strong); }
+
+.family { padding: 0; list-style: none; }
+.family li + li { border-top: 1px solid var(--az-line); }
+.family button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 5px 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.family button > svg { flex: none; margin-left: -4px; color: var(--az-ink-muted); }
+.familyWords { flex: 1; min-width: 0; }
+.familyWords b { display: block; font-size: calc(15px * var(--az-scale)); font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
+.familyWords i { font-size: calc(13px * var(--az-scale)); font-style: normal; font-weight: 400; color: var(--az-ink-muted); }
+.familyWords > span { display: block; font-size: calc(14px * var(--az-scale)); line-height: 1.35; color: var(--az-ink-muted); }
+
+.ask { margin: 6px 0 0; font-family: var(--az-font-display); font-weight: var(--fw-display); font-size: calc(30px * var(--az-scale-q)); line-height: 1.25; text-wrap: balance; }
+.go { margin-top: 8px; }
+.private { display: flex; align-items: center; gap: 8px; margin: 4px 0 0; font-size: calc(13px * var(--az-scale)); line-height: 1.4; }
+.private svg { flex: none; }
+.gives { margin-top: 6px; padding: 0; list-style: none; }
+.gives li { display: flex; align-items: center; gap: 12px; min-height: 52px; border-top: 1px solid var(--az-line); font-size: calc(15px * var(--az-scale)); line-height: 1.4; }
+.gives svg { flex: none; color: var(--az-caution); }
+
+.bars { display: flex; flex-direction: column; gap: 14px; padding: 14px 0 5px; }
+.bars i { display: block; width: 210px; height: 24px; border-radius: 12px; background: rgba(255, 246, 230, 0.24); }
+.bars i + i { width: 140px; height: 13px; background: rgba(255, 246, 230, 0.2); }
+.waitRows > span { display: flex; align-items: center; gap: 10px; min-height: 46px; border-top: 1px dashed var(--az-line-strong); }
+.waitRows i { width: 18px; height: 18px; border-radius: 9px; background: var(--az-line); }
+.waitRows i + i { width: 134px; height: 13px; }

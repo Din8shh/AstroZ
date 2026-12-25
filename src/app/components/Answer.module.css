@@ -2,6 +2,10 @@
    --az-scale; text that is large already follows --az-scale-q. The sky does not follow the theme. */
 .sky { --fg: 255, 246, 230; --az-focus: var(--az-sun); position: relative; padding: 0 20px 34px; background: var(--az-sky-guru); color: var(--az-starlight); }
 .sky[data-tone='shani'] { background: var(--az-sky-shani); }
+.sky[data-tone='job'] { background: var(--az-sky-job); }
+.sky[data-tone='money'] { background: var(--az-sky-money); }
+.sky[data-tone='future'] { background: var(--az-sky-future); }
+.sky[data-tone='house'] { background: var(--az-sky-house); }
 /* The shared page wrapper lifts a screen's sections in (motion.css). Here the answer is there at once. */
 main > .sky.sky, main > .paper.paper, main > .mini.mini { animation: none; }
 .stars { position: absolute; inset: 0; overflow: clip; pointer-events: none; }
@@ -34,7 +38,7 @@ p.offline { margin: 0; display: inline-flex; align-items: center; align-self: fl
 .landed > * { animation: none; }
 .support { margin: 4px 0 0; font-size: calc(15px * var(--az-scale)); line-height: 1.45; opacity: 0.94; text-wrap: pretty; }
 
-.paper { --fg: 43, 29, 20; position: relative; display: flex; flex: 1; flex-direction: column; gap: 20px; margin-top: -26px; padding: 16px 20px 24px; border-radius: 28px 28px 0 0; background: var(--az-bg); color: var(--az-ink); box-shadow: 0 -8px 30px rgba(10, 8, 34, 0.3); clip-path: inset(-60px 0 0 0); }
+.paper { --fg: 43, 29, 20; position: relative; display: flex; flex: 1; flex-direction: column; gap: 20px; margin-top: -26px; padding: 16px 20px 8px; border-radius: 28px 28px 0 0; background: var(--az-bg); color: var(--az-ink); box-shadow: 0 -8px 30px rgba(10, 8, 34, 0.3); clip-path: inset(-60px 0 0 0); }
 .paper :where(p, h2, h3, ol, ul) { margin: 0; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme='light']) .paper { --fg: 244, 234, 223; } }
 :root[data-theme='dark'] .paper { --fg: 244, 234, 223; }

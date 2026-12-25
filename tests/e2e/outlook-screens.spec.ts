@@ -1,4 +1,4 @@
-// Job and Income at 360/390 px in te and en, for comparison with design/handoff JobTe/JobEn, IncomeTe/IncomeEn.
+// Job and Income at 360/390 px in te and en, for comparison with design/handoff-3 Job and Money.
 import { expect, test, type Page } from '@playwright/test';
 import { addPerson, openApp } from './support/start';
 
@@ -27,10 +27,10 @@ for (const width of [360, 390]) {
       await page.goto('./#/wishes');
       await page.getByRole('radio', { name: lang === 'te' ? 'తెలుగు' : 'English' }).click();
       await page.goto('./#/wishes/job');
-      await expect(page.getByTestId('job-hero')).toBeVisible({ timeout: 20_000 });
+      await expect(page.getByTestId('outlook-answer')).toBeVisible({ timeout: 20_000 });
       await shot(page, `job-${lang}-${width}.png`, width);
       await page.goto('./#/wishes/income');
-      await expect(page.getByTestId('inc-bars')).toBeVisible({ timeout: 20_000 });
+      await expect(page.getByTestId('inc-numbers')).toBeVisible({ timeout: 20_000 });
       await shot(page, `income-${lang}-${width}.png`, width);
     }
     await ctx.close();
