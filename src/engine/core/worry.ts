@@ -43,7 +43,8 @@ export function rasiStays(e: Ephemeris, planet: 'jupiter' | 'saturn', from: numb
 
 /**
  * The rasis the Moon can have been in at birth. One, unless the time is unknown and the Moon changed rasi that day. When
- * the birthplace was skipped, its clock is a stand-in's: Indian time counts too, and a difference is a doubt.
+ * the birthplace was skipped, its clock is a stand-in's: Indian time counts too, and a difference is a doubt. With one
+ * rasi left the answer is still approximate, because the real birthplace can have had another clock again.
  */
 export function birthRasis(e: Ephemeris, birth: BirthInput): number[] {
   const moon = angles(e).moon;
@@ -103,7 +104,7 @@ export function worry(e: Ephemeris, staysOf: (planet: 'jupiter' | 'saturn', from
     const first = answers[0]!;
     const agree = answers.every((a) => sameAnswer(a, first));
     const rasiCertain = who.basis === 'birth' && who.rasis.length === 1;
-    return [{ id: p.id, kind: q.kind, basis: who.basis, ...(who.stars && { stars: who.stars }), ...(who.open && { open: who.open }), rasiCertain, approximate: !rasiCertain, answers, agree }];
+    return [{ id: p.id, kind: q.kind, basis: who.basis, ...(who.stars && { stars: who.stars }), ...(who.open && { open: who.open }), rasiCertain, approximate: !rasiCertain || p.birth?.placeKnown === false, answers, agree }];
   });
 }
 

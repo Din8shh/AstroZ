@@ -320,8 +320,9 @@ export type WorryReading = {
   stars?: { number: number; pada: number; name: Name; rasi: number }[];
   /** Why more than one rasi is open: the birth time or the birthplace is missing, or the name fits several stars. */
   open?: 'time' | 'place' | 'name';
-  /** False when the birth details leave two rasis open, and for a name alone. Only then is the answer approximate. */
+  /** False when the birth details leave two rasis open, and for a name alone. */
   rasiCertain: boolean;
+  /** The rasi is not certain, or the birthplace was skipped and the home town's clock stands in for it. */
   approximate: boolean;
   /** One answer, or one for each rasi that is open. */
   answers: WorryAnswer[];

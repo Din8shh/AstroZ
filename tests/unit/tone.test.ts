@@ -5,7 +5,8 @@ import te from '../../src/content/te.json';
 import en from '../../src/content/en.json';
 import remedies from '../../src/content/remedies.json';
 
-const RESULT_PREFIXES = ['dosha.', 'match.', 'note.', 'todo.', 'band.', 'verdict.', 'why.', 'share.', 'today.chandraText', 'today.taraText'];
+const RESULT_PREFIXES = ['dosha.', 'match.', 'note.', 'todo.', 'band.', 'verdict.', 'why.', 'share.', 'today.chandraText', 'today.taraText',
+  'worry.', 'glance.', 'road.', 'door.', 'mind.', 'kept.', 'plan.', 'job.', 'future.', 'inc.', 'dasha.', 'gochara.', 'nh.', 'kolam.', 'ans.', 'need.'];
 const pick = (cat: Record<string, unknown>) =>
   Object.entries(cat).filter(([k, v]) => typeof v === 'string' && RESULT_PREFIXES.some((p) => k.startsWith(p))) as [string, string][];
 

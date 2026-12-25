@@ -36,10 +36,10 @@ describe('Guru and Shani change rasi when the almanacs say (tests/fixtures/ingre
     });
   }
 
-  it('agrees with one full almanac to two minutes, but for two days when Shani is slow', () => {
+  it('agrees with one full almanac to two minutes, but for one day when Shani is slow', () => {
     const full = published.rows.filter((r) => r.source === 'panchangbodh') as { minutesApart?: number; planet: string; date: string }[];
     expect(full.length).toBeGreaterThan(35);
-    expect(full.filter((r) => r.minutesApart !== undefined).map((r) => `${r.planet} ${r.date}`)).toEqual(['saturn 2029-08-08', 'saturn 2029-10-05']);
+    expect(full.filter((r) => r.minutesApart !== undefined).map((r) => `${r.planet} ${r.date}`)).toEqual(['saturn 2029-10-05']);
   });
 
   it('the stays follow one another without a gap, one rasi at a time', () => {
@@ -196,6 +196,16 @@ describe('whose rasi', () => {
     expect(await noon('1995-01-02', dallas, true)).toBe(1); // born there, so there is no doubt
     const [p] = await engine.worry({ kind: 'shani', people: [{ id: 'x', birth: { ...birth('1995-01-02', '12:00', dallas), placeKnown: false } }], from: '2026-12-24', tz: IST });
     expect(p!.open).toBe('place'); // the time is known: it is the place that is missing
+  });
+
+  it('a skipped birthplace always reads approximate, also when one rasi is left', async () => {
+    const at = async (b: BirthInput) => (await engine.worry({ kind: 'shani', people: [{ id: 'x', birth: b }], from: '2026-12-24', tz: IST }))[0]!;
+    const known = await at(birth('1995-01-04', '12:00', HYD)), skipped = await at({ ...birth('1995-01-04', '12:00', HYD), placeKnown: false });
+    expect([known.approximate, known.rasiCertain, known.answers.length]).toEqual([false, true, 1]);
+    // Noon in Dallas that day is another rasi, so a home town in India proves nothing about the birth.
+    expect([skipped.approximate, skipped.rasiCertain, skipped.answers.length]).toEqual([true, true, 1]);
+    const dallas = await at(birth('1995-01-04', '12:00', { lat: 32.7767, lon: -96.797, tz: 'America/Chicago' }));
+    expect(dallas.answers[0]!.rasi).not.toBe(skipped.answers[0]!.rasi);
   });
 
   it('answers several people at once in the order given and leaves out a person without a rasi', async () => {

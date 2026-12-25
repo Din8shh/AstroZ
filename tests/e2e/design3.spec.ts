@@ -526,6 +526,17 @@ test.describe('Wave C · an answer', () => {
     await expect(page.getByTestId('worry-muhurtham')).toHaveText('Find a wedding muhurtham');
   });
 
+  test('a birthplace that was skipped makes the answer approximate, and one tap adds it', async ({ page }) => {
+    await household(page);
+    await keep(page, [{ id: 'm', name: 'Meghana', relation: 'self', birth: { date: '1996-03-25', time: '05:42', timeKnown: true, placeId: '1269843', placeKnown: false }, derived: { rasi: 2, nakshatra: 4, pada: 3 }, createdAt: 1 }]);
+    await page.goto('./#/wishes/guru-balam');
+    await expect(page.getByTestId('worry-date')).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByTestId('approx')).toHaveText('Approximate');
+    await expect(page.getByTestId('rasi-switch')).toHaveCount(0);
+    await page.getByTestId('worry-place').click();
+    await expect(page).toHaveURL(/#\/family\/m\/edit/);
+  });
+
   test('keeping an answer is off until the person turns it on', async ({ page }) => {
     await household(page, 'Amma');
     await page.goto('./#/wishes/shani');

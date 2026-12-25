@@ -120,6 +120,8 @@ function Answered({ kind, reading, readings, who, people, today, bar, back, orig
   } else if (two && guru) support = t('worry.guru.short2', { rasi: word(a.now.rasiName), from: word(a.rasiName), ...x.h(a.now.house) });
 
   const doubt = two && !same;
+  // One rasi, by the home town's clock: the birthplace itself was skipped.
+  const placeless = reading.approximate && !byName && !two;
   const ledger = (doubt && guru ? a.ledger.slice(0, 2) : a.ledger).map((r, k): LedgerLine => ({
     key: `${r.kind}${k}`,
     state: r.state,
@@ -150,7 +152,7 @@ function Answered({ kind, reading, readings, who, people, today, bar, back, orig
       <AnswerSky tone={guru ? 'guru' : 'shani'}>
         {bar}
         <AnswerOffline />
-        {byName ? <Pill>{t('match.namesApprox')}</Pill> : null}
+        {byName ? <Pill>{t('match.namesApprox')}</Pill> : placeless ? <Pill>{t('approx')}</Pill> : null}
         {same ? <p className={s.doubt} data-testid="two-same">{t(reading.open === 'name' ? 'worry.name.same' : reading.open === 'place' ? 'worry.place.same' : 'worry.two.same', { a: rasis[0]!, b: rasis[1]! })}</p> : null}
         {doubt ? (
           <div className={s.two}>
@@ -182,7 +184,7 @@ function Answered({ kind, reading, readings, who, people, today, bar, back, orig
           <Heading id="dd">{t('worry.do')}</Heading>
           {a.state === 'with' ? <Go href={hrefFor('wishes', 'muhurtham')} testId="worry-muhurtham">{t(wedding ? 'match.findMuhurtham' : 'worry.dates')}</Go> : null}
           {byName ? <Second href={saved ? hrefFor('family', saved.id, 'edit') : hrefFor('family', 'new')} testId="worry-birth">{t('family.addBirth')}</Second>
-            : doubt && reading.open === 'place' ? <Second href={hrefFor('family', who.id, 'edit')} testId="worry-place">{t('reveal.addPlace')}</Second>
+            : placeless || (doubt && reading.open === 'place') ? <Second href={hrefFor('family', who.id, 'edit')} testId="worry-place">{t('reveal.addPlace')}</Second>
               : doubt ? <Second onClick={() => setElder(true)} testId="ask-elder">{t('ask.elder.time')}</Second> : null}
           {todos.length ? <Todos items={todos} /> : <p className={s.text}>{t(a.ashtama ? 'worry.shani.steady' : 'worry.none')}</p>}
           {guru ? <CareLine /> : null}
