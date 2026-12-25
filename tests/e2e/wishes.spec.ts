@@ -6,7 +6,7 @@ import { storedSettings } from './support/start';
 const CARDS = '[data-testid="plan-card"], [data-testid="mind-card"]';
 
 async function askTab(page: Page, lang: 'en' | 'te', larger: boolean) {
-  await page.setViewportSize({ width: 360, height: 780 });
+  await page.setViewportSize({ width: 360, height: 640 }); // the shortest phone the app is drawn for
   await page.goto('./#/more');
   await page.getByRole('radio', { name: lang === 'te' ? 'తెలుగు' : 'English' }).first().click();
   if (larger) {

@@ -11,7 +11,7 @@
 .arrow { position: absolute; top: 12px; right: 12px; display: flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 50%; background: rgba(43, 29, 20, 0.08); }
 
 /* The match: kumkum, always light text (no card of this tab follows the theme: they stand in the night). */
-.hero { flex: 1 1 128px; align-items: flex-start; min-height: 128px; max-height: 176px; padding: 16px 18px; background: linear-gradient(120deg, #a80d27, #cf2138 66%, #ef6b4a); color: var(--az-starlight); }
+.hero { flex: 1 0 auto; align-items: flex-start; min-height: 128px; max-height: 176px; padding: 16px 18px; background: linear-gradient(120deg, #a80d27, #cf2138 66%, #ef6b4a); color: var(--az-starlight); }
 :global(.az-elder) .hero { max-height: none; }
 .hero .text { max-width: min(62%, 230px); }
 .hero .title { font-size: calc(23px * var(--az-scale-q)); }
