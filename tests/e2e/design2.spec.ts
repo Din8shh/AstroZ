@@ -188,7 +188,7 @@ test.describe('People screens', () => {
 
   test('Reveal: four fact tiles for Meghana (Vrishabha, Rohini 3, Meena, Magha)', async ({ page }) => {
     await page.goto('./#/family');
-    await page.getByRole('link', { name: /Meghana/ }).click();
+    await page.getByTestId('person-row').filter({ hasText: 'Meghana' }).click();
     const tiles = page.getByTestId('fact-tile');
     await expect(tiles).toHaveCount(4, { timeout: 15_000 });
     await expect(page.locator('[data-testid="fact-tile"][data-fact="rasi"]')).toContainText('Vrishabha');

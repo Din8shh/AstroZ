@@ -21,7 +21,7 @@ import { activeProfile, useProfiles } from '../profiles';
 import { hrefFor } from '../router';
 import { useSettings } from '../store/settings';
 import n from '../styles/night.module.css';
-import s from './Ask.module.css';
+import s from './Wishes.module.css';
 
 const QUIET = [[12, 62, 378, 218]] as const;
 
