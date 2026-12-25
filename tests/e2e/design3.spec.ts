@@ -1,6 +1,5 @@
 // Design 3.0 acceptance tests, in the style of design2.spec.ts.
-// Every test starts as test.fixme and loses the mark as its screen lands (waves A to C have landed).
-// The test ids are the contract in design/handoff-3/acceptance.md; keep them stable.
+// The test ids are the contract in design/handoff-3/README.md; keep them stable.
 // Values are engine output for Hyderabad on Thu 24 Dec 2026 and the three sample people of the boards.
 import { expect, test, type Page } from '@playwright/test';
 import { askInput, chooseLanguage, openApp, storedSettings } from './support/start';
@@ -438,6 +437,29 @@ test.describe('Wave C · the Ask tab', () => {
 });
 
 test.describe('Wave C · an answer', () => {
+  test('the name and the rasi of the person stand whole beside the title, also with larger text', async ({ page }) => {
+    await page.clock.setFixedTime(at('13:13'));
+    await household(page);
+    await page.setViewportSize({ width: 360, height: 780 });
+    /** The words on the person's button that reach past the box they are drawn in, and whether the title kept one line. */
+    const header = () => page.getByTestId('worry-person').evaluate((chip) => {
+      const cut = [...chip.querySelectorAll('span span')].filter((e) => {
+        const box = e.parentElement!.getBoundingClientRect(), me = e.getBoundingClientRect();
+        return getComputedStyle(e).position !== 'absolute' && (e.scrollWidth > e.clientWidth + 1 || me.right > box.right + 1 || me.bottom > chip.getBoundingClientRect().bottom + 1);
+      }).map((e) => e.textContent);
+      const title = chip.previousElementSibling!;
+      return { cut, words: chip.textContent!.replace(/^.*?: /, ''), lines: Math.round(title.getBoundingClientRect().height / parseFloat(getComputedStyle(title).lineHeight)) };
+    });
+    for (const larger of [false, true]) {
+      await page.goto('./#/wishes');
+      if (larger) await page.getByRole('button', { name: 'Larger text' }).click();
+      for (const route of ['guru-balam', 'shani']) {
+        await page.goto(`./#/wishes/${route}`);
+        await expect(page.getByTestId('worry-date').or(page.getByTestId('worry-answer')).first()).toBeVisible({ timeout: 15_000 });
+        expect(await header(), `${route}, larger ${larger}`).toEqual({ cut: [], words: 'Meghana · Vrishabha', lines: 1 });
+      }
+    }
+  });
   const REST = ['worry-family', 'why', 'worry-calendar', 'disclaimer'];
   for (const [route, who, BLOCKS] of [
     ['guru-balam', 'Kiran', ['worry-answer', 'road', 'ledger', 'worry-todos', 'care-line', ...REST]],

@@ -13,12 +13,19 @@ main > .sky.sky, main > .paper.paper, main > .mini.mini { animation: none; }
 
 .bar { display: flex; align-items: center; gap: 10px; height: 64px; margin: 0 -6px; }
 .barWords { display: flex; flex: 1; align-items: center; justify-content: space-between; gap: 10px; min-width: 0; }
-.title { flex: 1; min-width: 0; font-size: calc(16px * var(--az-scale)); font-weight: 600; line-height: 1.25; }
-.who { display: inline-flex; flex: 0 1 auto; align-items: center; min-width: 0; max-width: 68%; min-height: 44px; padding: 0 10px 0 14px; border-radius: var(--az-radius-pill); border: 1px solid rgba(var(--fg), 0.34); background: rgba(var(--fg), 0.1); color: inherit; font-size: calc(14px * var(--az-scale)); font-weight: 600; line-height: 1.2; white-space: pre; cursor: pointer; }
+.title { flex: 1 1 auto; min-width: 0; font-size: calc(16px * var(--az-scale)); font-weight: 600; line-height: 1.25; }
+/* The title keeps its line and the chip gives way, down to its longest word. The odd number keeps the title from losing
+   even a part of a pixel, which would break its line. */
+.who { display: inline-flex; flex: 0 99999 auto; align-items: center; max-width: 68%; min-height: 44px; padding: 0 10px 0 14px; border-radius: var(--az-radius-pill); border: 1px solid rgba(var(--fg), 0.34); background: rgba(var(--fg), 0.1); color: inherit; font-size: calc(14px * var(--az-scale)); font-weight: 600; line-height: 1.2; white-space: pre; cursor: pointer; }
 .who svg { flex: none; margin-left: 5px; }
-/* Where both do not fit, the rasi is shortened first: the name says whose answer this is. */
-.whoName { flex: 0 1 auto; overflow: hidden; text-overflow: ellipsis; }
-.whoSub { flex: 0 1000 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+/* Name and rasi stand side by side, or the rasi under the name where the line is short. The dot between them hangs left
+   of the rasi, so it is clipped away when the rasi starts a line of its own. Only a very long name is shortened. */
+.whoWords { display: flex; flex: 1 1 auto; flex-wrap: wrap; column-gap: 0.8em; min-width: 0; padding: 3px 0; overflow-x: clip; text-align: left; }
+.whoName, .whoSub { flex: 0 1 auto; min-width: 0; }
+/* Room below the line for the marks that hang under a Telugu letter. */
+.whoName { padding-bottom: 0.3em; margin-bottom: -0.3em; overflow: hidden; text-overflow: ellipsis; }
+.whoSub { position: relative; }
+.whoDot { position: absolute; right: 100%; width: 0.8em; display: flex; justify-content: center; }
 
 .pill { display: inline-flex; align-items: center; align-self: flex-start; gap: 6px; padding: 4px 12px 4px 9px; border-radius: var(--az-radius-pill); border: 1px dashed rgba(var(--fg), 0.55); font-size: calc(13px * var(--az-scale)); font-weight: 600; line-height: 1.35; }
 p.offline { margin: 0; display: inline-flex; align-items: center; align-self: flex-start; gap: 7px; padding: 4px 12px; border-radius: var(--az-radius-pill); border: 1px solid rgba(var(--fg), 0.3); font-size: calc(13px * var(--az-scale)); font-weight: 600; line-height: 1.35; }

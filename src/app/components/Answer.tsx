@@ -65,7 +65,9 @@ export function usePersonSwitch({ current, people, onPick, testId }: { current: 
     chip: (
       <button type="button" className={s.who} data-testid={testId} aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(true)}>
         <span className="az-sr">{t('worry.switch')}: </span>
-        <span className={s.whoName}>{current.name}</span>{current.sub ? <span className={s.whoSub}> · {current.sub}</span> : null}
+        <span className={s.whoWords}>
+          <span className={s.whoName}>{current.name}</span>{current.sub ? <span className={s.whoSub}><span className={s.whoDot}> · </span>{current.sub}</span> : null}
+        </span>
         <Icon name="chevron-down" size={17} />
       </button>
     ),

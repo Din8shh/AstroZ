@@ -12,7 +12,10 @@
 .barName:first-child { margin-top: 0; }
 .bar { display: flex; height: 22px; overflow: hidden; border: 1px solid var(--az-line-strong); border-radius: 12px; }
 .bar[data-words] { height: 38px; }
-.bar span { display: flex; align-items: center; justify-content: center; min-width: 0; overflow: hidden; border-right: 1px solid var(--az-line-strong); font-size: 13px; font-weight: 600; white-space: nowrap; }
+.bar span { display: flex; flex-wrap: wrap; align-content: flex-start; align-items: center; justify-content: center; min-width: 0; overflow: hidden; border-right: 1px solid var(--az-line-strong); font-size: 13px; font-weight: 600; white-space: nowrap; }
+/* A full-height strut: a name wider than its part drops below it, out of sight, instead of showing cut. The bar is a
+   drawing: the rows under it say the running period and the next in words. */
+.bar span::before { content: ''; width: 0; height: 100%; }
 .bar span:last-child { border-right: 0; }
 .bar [data-state='passed'] { background: var(--az-line); }
 .bar [data-state='here'] { background: var(--az-ink); color: var(--az-bg); }

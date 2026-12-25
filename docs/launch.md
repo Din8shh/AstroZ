@@ -21,7 +21,7 @@ Status of each line in docs/SPEC.md §12, with the evidence. Unticked lines need
   - lazily loaded screens open offline because their chunks are precached;
   - a failed engine start is retried rather than stuck.
 - **Updates:** a new version waits for the update toast instead of reloading in the middle of a form.
-- **Tests:** `npm test` 543 passed, 10 todo; `npx playwright test` 96 passed. On 25 Dec 2026, with Design 3.0: `npm test` 1736 passed, 13 todo; `npx playwright test` 180 passed.
+- **Tests:** `npm test` 543 passed, 10 todo; `npx playwright test` 96 passed. On 25 Dec 2026, with Design 3.0: `npm test` 1736 passed, 13 todo; `npx playwright test` 181 passed.
 - **Code review of the full diff:** 12 findings, all fixed and re-checked. That covers the muhurtham date after midnight, Today's date in the home city's zone and before sunrise, engine-start retry, Why sheets and a disclaimer on Today, name initials, the update toast and delete-all clearing memory. Follow-ups also added a worker-load failure retry and an error boundary for lazy screens.
 
 ## Needs a person before an honest launch

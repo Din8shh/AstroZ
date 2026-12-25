@@ -116,7 +116,7 @@
   --az-kolam-open: #241D58;
   --az-motion-turn: 350ms;
   --font-display-te: Ramabhadra, "Noto Sans Telugu", sans-serif;
-  --font-display-en: Fraunces, Georgia, serif;
+  --font-display-en: Fraunces, "Noto Sans Telugu", Georgia, serif;
   --font-body-te: "Noto Sans Telugu", "Noto Sans", sans-serif;
   --font-body-en: "Noto Sans", "Noto Sans Telugu", system-ui, sans-serif;
   --text-te-display-lg: 400 32px/1.3 var(--font-display-te);
